@@ -1,6 +1,6 @@
-# CtrlZed — Beta 54 release record and queue
+# CtrlZed — Beta 55 candidate and release record
 
-Updated 25 November 2026.
+Updated 1 December 2026.
 
 ## Baselines and acceptance
 
@@ -29,6 +29,16 @@ Beta 47 was the preceding development release. Its vector creation was reported 
 Beta 46.2 was the previous accepted baseline. Martyn confirmed it as a pass on 22 November 2026 after retesting Return/navigation. Beta 48 builds forward from Beta 47 and retains that accepted work.
 
 Beta 45.1 (`0.45.1-beta.45.1`) was the previous user-accepted baseline, confirmed as a pass by Martyn on 21 November 2026. Beta 46.2 builds forward from that source.
+
+## Beta 55 candidate — maintained GitHub help
+
+- [x] Add a User Guide entry and route Language Assistance, Coming Soon and Word Choice & Poetry directly to maintained GitHub chapters.
+- [x] Remove duplicate embedded prose while preserving native keyboard-profile help, existing command wrappers and About.
+- [x] Document editing, formats, recovery, protection, styles, pages, images, signatures, fields, macros, language tools, fonts and creative workshops through one manual index.
+- [x] Audit delivered features against the actual source; distinguish partial implementations and remaining work in the current roadmap.
+- [ ] Validate documentation paths/anchors and native routed-click/no-op/failure behaviour, then run every existing Windows release gate.
+
+Verification is in progress. Help content can be corrected on GitHub without an application rebuild; changing application commands still needs a release. No native document format, AI-provider or editing behaviour changes. Beta 52 remains accepted.
 
 ## Implemented in Beta 54 — AI Settings and workshop providers
 
@@ -233,4 +243,4 @@ Status: Beta 54 Windows build, all functional regressions, packaging and publica
 
 ## Remaining queue
 
-The wider Coming Soon work and remaining [language-intelligence backlog](https://github.com/martynwalker/CtrlZed/issues/17) remain separate. This release does not claim to deliver complete page-editing fidelity for fields/comments and advanced layout, broader online font-catalogues and variable-font support, experimental generated fonts, further SVG artwork support, Bitwarden integration or complete Word publishing fidelity.
+The current [Coming Soon page](COMING-SOON.md) and remaining [language-intelligence backlog](https://github.com/martynwalker/CtrlZed/issues/17) remain separate. This release does not claim to deliver complete page-editing fidelity for fields/comments and advanced layout, broader online font-catalogues and variable-font support, experimental generated fonts, further SVG artwork support, Bitwarden integration or complete Word publishing fidelity.

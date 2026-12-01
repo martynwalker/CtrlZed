@@ -1,0 +1,52 @@
+# Coming Soon
+
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 55, 1 December 2026.
+
+This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
+
+## Available now
+
+These capabilities have moved beyond their earlier Coming Soon descriptions:
+
+| Capability | Current use |
+| --- | --- |
+| Finding installed fonts by name or description, with optional AI ranking | [Find a Font](FONT-FINDER.md) provides installed-family discovery and real previews |
+| Online font discovery, preview downloads and Windows-user installation | [Google Fonts](ONLINE-FONTS.md) supplies a supported static-family catalogue with licence information, verified previews and optional installation |
+| Named styles and paragraph settings | [Editing and formatting](EDITING.md) covers style sets, custom styles, following styles and document reformatting |
+| Text colour | [Text Colour](TEXT-COLOUR.md) is available through Format and the toolbar palette icon |
+| Vector signatures | [Pictures and signatures](EDITING.md) covers supported SVG import and raster tracing, resizing, placement and native retention |
+| Sentence endings with stylistic inflections | [Finish Sentence](SENTENCE-COMPLETION.md) supplies editable alternatives in the selected Writing Mode |
+| Author/character voice previews | [Character Voice](CHARACTER-VOICE.md) supports supplied voices, explicit AI discovery and your own Story Workshop characters |
+| Character traits, arcs and a planning storyboard | [Story Workshop](STORY-WORKSHOP.md) stores a document's planning notes and conversation |
+| Associations, phrases, comic flavours and wordplay devices | [Wordplay Workshop](WORDPLAY-WORKSHOP.md) saves the word pile, connections and favourites |
+| Central AI configuration and workshop provider choices | [AI Settings](AI-SETTINGS.md) manages direct keys, models and the saved default; each workshop can choose its own provider locally |
+
+Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme assistance are also already implemented. See [Language Assistance](LANGUAGE-ASSISTANCE.md) and [Word Choice & Poetry](WORD-CHOICE-POETRY.md).
+
+## Page editing and publishing fidelity
+
+Further work remains on field-code and comment display, complex tables, oversized objects and advanced publishing layout. Current Continuous and Page Editing views, navigation, preview and printing are available; this item does not mean that page editing itself is still waiting to be built.
+
+The reported floating-picture display behaviour in Page Editing remains a separate, explicitly deferred low-priority [issue #30](https://github.com/martynwalker/CtrlZed/issues/30). It should not be described as resolved by unrelated writing-tool work.
+
+## Broader fonts and generated fonts
+
+The installed Font Finder and supported static Google Fonts workflow are available. Remaining ideas include broader online catalogues, variable-font support beyond the present supported selection, and experimental AI-generated fonts or decorative alphabets, such as animal-shaped capitals.
+
+Natural-language font requests no longer belong to an entirely unimplemented Font Finder proposal. Their usefulness now depends on the supplied installed catalogue or supported online source and the distinction between local search and an explicitly requested AI ranking.
+
+## Further SVG artwork support
+
+Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for text, gradients, filters/effects and embedded images. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
+
+## Password-manager integration
+
+Native document password protection is available. Bitwarden integration to generate document passwords and store them as named vault entries remains planned. It is separate from the encrypted direct AI keys configured in AI Settings and from named macro secrets.
+
+## Further DOCX exchange and advanced review
+
+Continue improving DOCX fidelity, including comments/track changes and more advanced publishing layouts. CtrlZed's native non-printing comments are already available, as are existing supported DOCX formatting, paragraph and picture paths. Full Word feature parity and complete comment/track-change interchange are not claimed.
+
+## Keeping this page current
+
+When a capability ships, its instructions belong in the User Guide and the appropriate feature guide. Only its remaining limitations should stay here. Release verification and a writer's acceptance are recorded separately in [NEXT-RELEASE.md](NEXT-RELEASE.md).

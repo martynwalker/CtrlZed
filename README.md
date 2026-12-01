@@ -4,6 +4,10 @@
 
 CtrlZed is a lightweight, keyboard-friendly Windows word processor. The project is human-directed and AI-authored, released under the MIT licence.
 
+## Using CtrlZed
+
+Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting, page layout, pictures, fields, macros, language assistance and writing tools. [Coming Soon](docs/COMING-SOON.md) separates remaining work from delivered features. The Help menu opens the maintained GitHub chapters; keyboard-profile shortcut help remains inside the application.
+
 ## Current baseline and latest prerelease
 
 The current accepted baseline is **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
@@ -19,6 +23,13 @@ The current development baseline is **[Beta 54 (0.54.0)](https://github.com/mart
 [Beta 48](https://github.com/martynwalker/CtrlZed/releases/tag/v0.48.0-beta.48) was the preceding accepted baseline, passed by Martyn on 22 November 2026 after the [Windows gate](https://github.com/martynwalker/CtrlZed/actions/runs/45036690638) verified source `0d630c7e8e260ece357abc4b01169c975ed210dc`. Beta 46.2 and Beta 45.1 were accepted on 22 and 21 November respectively. All later development builds forward from that work.
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
+
+### Beta 55 candidate — maintained GitHub help
+
+- Help → User Guide opens a practical manual covering the built-in editing, document, page, image, field, macro, language and AI writing features.
+- Language Assistance, Coming Soon and Word Choice & Poetry open dedicated GitHub chapters. Delivered and remaining work are distinguished; the old embedded help text is removed.
+- Keyboard Shortcuts remains local to the selected keyboard profile. Help menus open without network activity; clicking a topic opens the default browser, with its destination shown if launching fails.
+- Local documentation paths/anchors and native menu routing are checked alongside all existing Windows release gates. Verification is pending; Beta 52 remains accepted.
 
 ### Beta 54 — AI Settings and workshop providers
 
@@ -82,7 +93,7 @@ The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes del
 - Apply a font family and chosen standard emphasis to captured text, the typing caret or a named style in the active set. Point size, colour, underline and paragraph layout are preserved. Previews do not dirty the document.
 - The document sample stays local. AI receives only the request, Writing Mode and installed-font catalogue; returned sources must be real supplied families. No fonts are downloaded or installed.
 - Selection formatting is one Undo operation. Updating a named style saves its definition separately from native document Undo; restore the definition through Styles.
-- The [usage guide](docs/FONT-FINDER.md) covers setup, search limits, preview controls and saved styles. Google Fonts discovery/download/install and generated fonts remain later work.
+- The [usage guide](docs/FONT-FINDER.md) covers setup, search limits, preview controls and saved styles. Google Fonts discovery/download/install was subsequently delivered in Beta 50; generated fonts remain later work.
 - Windows regressions cover native keyboard/document language mismatches, real window focus and Close, exact rich insertion, unchanged existing word formatting at an interior caret, one Undo/Redo and stale destinations in both views. Only a proven newly typed span receives a pending caret choice; document language and keyboard layout are preserved.
 
 ### Beta 48 — Finish Sentence

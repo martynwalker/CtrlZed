@@ -1,6 +1,6 @@
 # AI Settings — Beta 54
 
-Open **Tools → AI Settings…**, **File → Settings… → AI Settings…**, or **AI settings…** in a writing tool. This screen configures AI; the separate AI Manager and Macro Assistant remain available for writing, research and macro generation.
+Open **Tools → AI Settings…**, **File → Settings → General… → AI Settings…**, or **AI settings…** in a writing tool. This screen configures AI; the separate AI Manager and Macro Assistant remain available for writing, research and macro generation.
 
 Choose ChatGPT, Claude or Gemini to edit that provider's model ID and direct API key. Existing model choices and direct credentials are retained. A stored key is never displayed: leave the key field blank to keep it, enter a replacement, or choose explicit key removal. Switching provider keeps your unsaved edits in the settings window. **Save** applies the drafts; **Cancel** or closing the window discards them. Opening, switching and saving do not contact an AI provider.
 

@@ -1,0 +1,202 @@
+# Editing and documents — Beta 55
+
+[User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
+
+This chapter covers the document editor and the settings used to prepare, save and print work. The specialist writing tools have their own guides, linked from the [user guide](USER-GUIDE.md).
+
+## Start CtrlZed
+
+Download the Windows ZIP from the [GitHub releases](https://github.com/martynwalker/CtrlZed/releases), extract the complete ZIP into a folder, then run `CtrlZed.exe` from that folder. Keep the accompanying files together. The portable Windows build includes its .NET runtime; Python, Git and the source-build tools are not needed to use it.
+
+Choose **File → New** for a blank document. Click in the page and begin typing. The small toolbar provides character formatting, paragraph alignment, lists, text colour, field display, the active style set, paragraph style, font family and point size. The status bar shows document counts, zoom and, in Paged Editing, page information.
+
+The application has one current document. New or Open asks what to do with unsaved changes. Save work before changing documents when you want to keep it.
+
+## Choose the right file format
+
+Use **`.czd`** as the working master when you use CtrlZed-specific features. It retains the manuscript and document settings, including native styles, fields, embedded macros, comments, picture placement/vector masters, and Story/Wordplay Workshop data.
+
+| Format | Use in CtrlZed |
+| --- | --- |
+| `.czd` | Native working document; also supports password protection and workshop metadata. |
+| `.docx` | Open, import or save supported Word content, styles, pictures, tables and layout. Check complex documents after conversion. |
+| `.rtf` | Open, import or save rich manuscript text and supported objects. It does not carry the full CtrlZed native record. |
+| `.txt` | Open, import or save plain text; formatting and pictures are omitted. |
+| `.md`, `.markdown` | Import simple Markdown headings, lists and text. This is a basic conversion, not a complete Markdown renderer. |
+| `.html`, `.htm` | Import text with basic paragraph/line separation. File import strips HTML formatting and embedded media. This differs from formatted browser clipboard paste. |
+| `.pdf` | Import extractable text, with a page break between source pages. It does not reproduce the original page artwork or perform OCR on scans. |
+
+**File → Open…** replaces the current document after the normal save prompt. Its main choices are CZD, DOCX, RTF and text. **File → Import…** inserts supported file content at the current selection or caret in the document you are editing. Select text first if you intend the import to replace that selection.
+
+DOCX interoperability is useful, but complete Microsoft Word publishing fidelity, tracked changes and advanced layout remain [later work](COMING-SOON.md). For an important interchange document, keep the CZD master, export a separate copy and inspect that copy in its intended reader.
+
+### Save and Save As
+
+Choose **File → Save** to save the current file. On the first save, CtrlZed suggests the first non-empty recognised heading as the filename, or otherwise the first sentence. The suggestion is shortened and cleaned for Windows filenames; you can edit it. Empty documents receive a fallback name. Subsequent saves retain the existing filename.
+
+Use **File → Save As…** to choose another filename or supported output format. In the Microsoft Word keyboard profile, the usual shortcuts are **Ctrl+S** and **Ctrl+Shift+S**. Other profiles show their own assignments in the menus and **Help → Keyboard Shortcuts…**.
+
+Story and Wordplay Workshop records require CZD. With workshop data present, ordinary Save uses the native format. An explicit non-native Save As is a manuscript-body export: CtrlZed explains what will be omitted and keeps the working document and its plan available. Save the native master to retain those notes.
+
+### Recent files and document properties
+
+**File → Recent Files** lists recent saved/opened documents. **Clear Recent Files** clears that list, not the documents on disk.
+
+Use **File → Document Properties…** to set Title, Author, Subject, Keywords and Version, then choose **Apply**. These values are distinct from the filename. Title and Version have built-in field codes for text, headers and footers; standard descriptive properties also map to supported DOCX properties.
+
+### Recovery after an interruption
+
+CtrlZed checks for unsaved work periodically, normally at roughly 30-second intervals when it can do so without interrupting menu interaction. After an interruption, the next launch may offer to recover the previous session. Choose **Yes** to recover it, inspect the result, then Save it. Recovery is a working snapshot, not a substitute for saving or keeping backups.
+
+Protected recovery requires the document password. Cancelling the password prompt does not provide access to the protected text.
+
+## Edit text
+
+Select text by dragging or by using the keyboard. **Edit → Cut**, **Copy**, **Paste**, **Undo** and **Redo** provide the normal editing operations. For the Microsoft Word profile, the common shortcuts are Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+Z and Ctrl+Y. The active keyboard profile determines the other displayed assignments.
+
+**Return** starts a new paragraph. **Shift+Return** makes a line break within the paragraph. This distinction matters for paragraph spacing, following styles, lists and poetry stanzas.
+
+### Rich paste and unformatted paste
+
+Use **Ctrl+V** or **Edit → Paste** to retain supported source formatting. CtrlZed accepts its native/rich clipboard content and supported HTML from browsers or ChatGPT, including fonts, emphasis, colours, links, headings and paragraph/line-break structure. It does not reproduce every webpage layout feature.
+
+Use **Ctrl+Shift+V** or **Edit → Paste Unformatted Text** to discard source rich formatting, images and link behaviour. The pasted text adopts the destination typing format. Line breaks and visible text are retained. This shortcut is reserved in all three keyboard profiles.
+
+### Find and replace
+
+1. Choose **Edit → Find / Replace…**.
+2. Enter the text to find and, if needed, its replacement. Select **Match case** when capitals must match.
+3. Choose **Find Next** to select a match. Searching wraps through the document.
+4. **Replace** changes a matching current selection and finds the next occurrence. **Replace All** replaces matching text throughout the document and reports the count.
+
+Search is literal text search within paragraphs. Review broad replacements before saving the result.
+
+## Format characters and paragraphs
+
+Select text before choosing bold, italic, underline, a font or a point size. With an empty selection, character choices set the typing format at the caret. Use the toolbar or the corresponding **Format** commands. Paragraph alignment, bullets and numbering apply to the current or selected paragraphs.
+
+Choose **Format → Text Colour…**, or the coloured picker icon immediately before **Fields**, to use the standard Windows colour palette. A selection changes colour; an empty selection sets the colour for future typing. Other character and paragraph settings are retained. See [Text Colour](TEXT-COLOUR.md).
+
+For font discovery, open **Format → Find a Font…**. Search installed families by name or description, preview your own text, then explicitly apply to the captured selection/caret or a named style. **Google Fonts…** opens the supported online catalogue, with a real font preview and licence review before optional per-user installation. See [Find a Font](FONT-FINDER.md) and [Google Fonts](ONLINE-FONTS.md). Preview size does not alter the document's point size.
+
+### Styles and style sets
+
+A paragraph style is a named collection of character and paragraph settings. A style set groups those styles into an overall design. The built-ins are **Normal**, **Heading 1**, **Heading 2**, **Heading 3**, **Quote** and **Caption**. You can add your own styles to each set.
+
+To apply a style, place the caret in a paragraph, or select the paragraphs, then choose the paragraph style in the toolbar. The standard styles are also available on **Format**. Heading styles give navigation a reliable outline; changing only font size is less precise than assigning a heading style.
+
+To edit definitions:
+
+1. Select the required style set in the toolbar.
+2. Open **Format → Styles → Edit Styles…**.
+3. Select a style in the list. Set its font, point size, colour, emphasis, alignment, following style and outline level.
+4. Set paragraph indents and spacing in points. A negative first-line indent gives a hanging indent. Choose automatic line spacing or an exact line height, and any keep/page-break options.
+5. Choose **Save Set** to store the complete set of edits.
+
+**New Style** copies the selected style as a starting point. **Rename Style** preserves its identity and old-name references used by existing macros. **Delete Style** is unavailable for the six built-ins; a custom style already used in the current document must first be replaced on those paragraphs.
+
+**New Set…** copies the complete working set, including edits, under another name. **Rename Set…** changes its name. **Delete Set** removes a custom set and returns to Default; the Default set is protected.
+
+The **Following style** controls what happens when Return is pressed at the end of a paragraph. For example, set Heading 1 to be followed by Normal so that ordinary body text begins after the heading. Splitting existing text in the middle of a paragraph, or adding a soft line break, retains the current style.
+
+An **Outline level** of Body text excludes that style from the heading outline; heading levels make it available for navigation and the first-save filename suggestion. **Keep lines together**, **Keep with next paragraph** and **Start on a new page** control pagination. Prefer automatic line spacing unless an exact height is required, as an unsuitable exact height can make text or objects difficult to read.
+
+Changing the toolbar's style set changes the active definitions and current font choice. To apply the set consistently across existing named paragraphs, use **Format → Styles → Reformat Document…**, choose a set and **Reformat**. The Microsoft Word profile assigns this command to **F9**; the menus and shortcut help show the selected profile's assignment. Reformat maps recognised paragraph styles; it is not a command to turn every paragraph into Normal.
+
+Native documents retain their style definitions and paragraph layout. Supported custom styles and paragraph settings also round-trip through DOCX. Saved style-set definitions are application settings, so document Undo should not be used as a way to restore a deleted or edited saved set.
+
+## Tables
+
+Place the caret where the table should follow, then choose **Insert → Table…**. Enter between 1 and 50 rows and between 1 and 20 columns, and choose **Insert**. Click a cell to type and format its paragraphs.
+
+With the caret inside a table, use **Table → Add Row Below**, **Add Column Right**, **Delete Row** or **Delete Column**. The last row or column cannot be deleted with these commands. These are basic tables; sophisticated Word table layout and oversized content need checking in preview and remain part of the interoperability work.
+
+## Pictures, captions and signatures
+
+1. Put the caret at the required anchor position and choose **Insert → Picture…**.
+2. Choose a PNG, JPEG, BMP or GIF file. New ordinary pictures are inline.
+3. Double-click the picture, or right-click it and choose **Resize…**, to open Picture Properties.
+4. Set the width, keep aspect ratio, alignment and placement, then choose **Apply**. The width field is labelled in pixels, not millimetres.
+
+The placement choices are:
+
+| Placement | Behaviour |
+| --- | --- |
+| Inline | The picture participates in the paragraph's text flow. Left/Centre/Right alignment uses its containing paragraph. |
+| Behind Text | The picture floats behind the text, anchored to its insertion position. |
+| In Front of Text | The picture floats above the text, anchored to its insertion position. |
+
+Drag a floating picture to move it. Use its lower-right resize handle to change its size. Placement and size are also available through its right-click menu and properties. Floating placement is an overlay, not a full set of text-wrapping contours.
+
+The **Caption** field in Picture Properties adds a separate paragraph beneath the picture. It is not a live caption-numbering system. Add or edit that paragraph as ordinary text afterwards.
+
+**Insert → Signature…** uses the signature configured under **File → Settings → General… → Configure Signature…**. The configuration accepts supported outlined SVG artwork or can trace a raster signature. Review the original and result, adjust the tracing options and ink colour, and accept the result before inserting it. The standard Insert Signature action inserts an inline signature 40 mm wide; use its picture controls to change size or placement afterwards. A vector master stays sharp when resized in native editing and printing. Current RTF, clipboard and DOCX interchange use a bitmap fallback.
+
+For a reusable named image such as `{signature}`, use **Tools → Profile Images…**. The profile image store and macro insertion procedures are described in [Macros, fields and profile images](MACROS-AND-FIELDS.md).
+
+Supported SVG scope includes outlined paths/basic shapes, groups and solid paints. SVG text, gradients, effects and embedded/linked images need conversion to supported outlines or a suitable raster image. A separately reported floating-picture display issue in Paged Editing remains recorded in [Coming Soon](COMING-SOON.md); Continuous Editing is available while that work is pending.
+
+## Comments
+
+Choose **Insert → Comment…**, enter the text and confirm it. CtrlZed places a visible comment near the insertion position. These comments belong to the native document and are excluded from printing. They are not Word tracked changes or a complete threaded review system. Check comment/field display in Paged Editing against the preview when the distinction matters.
+
+## Pages, navigation and printing
+
+### Choose an editing view
+
+**View → Paged Editing** displays separate paper pages, margins and page gaps. Click a page to edit it. Text remains part of one document, so selection, Undo and editing continue across page boundaries.
+
+**View → Continuous Editing** provides continuous scrolling for drafting. Switching views does not convert the document or alter the paper setup. CtrlZed remembers the chosen view locally and includes it in portable profile preferences.
+
+The page map updates after edits. Page counts and thumbnails can briefly show that they are updating, especially after changes involving pictures. Use Page Preview to review the settled printed layout. Further field/comment display, complex tables and oversized-object fidelity remain [planned work](COMING-SOON.md).
+
+### Headings and page navigation
+
+Open **View → Navigation Pane**. In **Headings**, select a heading to move to that part of the document. Use heading styles or a custom style with an outline level to build the outline. **Refresh** rebuilds the heading list.
+
+In **Pages**, click a thumbnail to navigate to that page. Thumbnails update after text and picture changes. In Paged Editing, **Edit → Go to Page…** or the clickable current-page indicator lets you enter a page number. The Microsoft Word profile also uses **Ctrl+G**. If the page map is still updating, allow it to finish before using the number dialogue.
+
+The **View → Zoom** choices range from 50% to 150%. Zoom changes the screen view, not the document's font sizes or printed dimensions.
+
+### Paper, margins and page breaks
+
+Open **File → Page Setup…** to select A4 portrait/landscape, A5 portrait or US Letter and enter the four margins in millimetres. Choose **Apply** and review the result.
+
+Use **Insert → Page Break** for an intentional new page, rather than adding repeated blank paragraphs. A style's **Start on a new page** option is useful for chapter headings. Paragraph keep options can keep short units together; **File → Settings → General…** also has the document-flow preference for paragraphs occupying no more than half a page.
+
+### Headers and footers
+
+Choose **Insert → Header and Footer…**. Enter the header/footer wording or choose a template. Tab-separated sections give left, centre and right positions. Available fields include `{title}`, `{page}`, `{pages}`, `{date}`, `{time}`, `{filename}`, `{version}`, `{moonphase}` and `{moonicon}`; custom fields use `{field:name}`. The dialogue shows an example before you apply it.
+
+For a common header, choose a title/page-count template, set the document title under Document Properties and apply the header. For a footer, choose **Page n of n**. Use the blank footer template to remove it. See [Fields](MACROS-AND-FIELDS.md) for managing values.
+
+### Preview and print
+
+**View → Page Preview…** opens CtrlZed's paginated review. **File → Print…** first opens Windows printer settings; after you choose those settings, CtrlZed opens its own preview before sending a job. Use the preview's **Print** action to send it, or **Cancel** to send nothing.
+
+The standard Windows print dialogue itself does not display CtrlZed's page preview. For a PDF output file, use an installed PDF printer through the normal Windows print route. PDF is not a separate Save As format.
+
+## Password protection
+
+Choose **File → Password Protection…**, choose a CZD filename if necessary, then enter and confirm the password. **Protect and Save** saves the protected native document. You will need the password to reopen it and to recover protected unsaved work. Run the command again to choose a new password for the current document.
+
+Password-protected documents save as CZD. Protecting a previously unprotected file may ask permission to remove older unprotected CtrlZed backup files; other copies you have made elsewhere remain separate files. The application does not provide a forgotten-password recovery service or an integrated password-manager vault.
+
+## Settings and portable profiles
+
+**File → Settings → General…** contains document-flow preferences, access to AI settings and font discovery, signature configuration, and profile import/export. **Tools → AI Settings…** is the dedicated place for the default provider, models and direct API keys; see [AI Settings](AI-SETTINGS.md).
+
+To transfer reusable CtrlZed material to another Windows installation:
+
+1. Open **File → Settings → General…** and choose **Export Profile…**.
+2. Save the `.czprofile` file and transfer it to the other installation.
+3. Choose **Import Profile…** there. **Merge** retains existing named fields, macros, styles and images where names clash; **Replace** replaces the portable records covered by the import. Imported language settings and portable preferences can still change those settings during a merge.
+4. Check the restored settings and configure any API keys on that Windows account.
+
+Profiles include user fields, central macros, style sets, named profile images, language settings, personal dictionary words and the supported portable preferences such as keyboard profile, active style set, view and zoom. API keys and named secrets are excluded. Profile export is not a backup of your CZD documents, and it does not install the fonts referenced by a style.
+
+## Choose a keyboard profile
+
+The **Keyboard** menu offers Microsoft Word, WordPerfect 5.1 and WordStar 4.0 command profiles. These provide supported command mappings; they do not turn CtrlZed into a complete emulator of the original application.
+
+After choosing a profile, open **Help → Keyboard Shortcuts…** for the current catalogue. Menu gesture labels follow the selected profile. WordStar multi-key sequences are shown as sequences, for example `Ctrl+K, S`. Use the Macro Library's **Shortcut…** command for your own macro assignments; built-in/reserved combinations take precedence. See [Macros and shortcuts](MACROS-AND-FIELDS.md).

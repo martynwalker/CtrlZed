@@ -76,9 +76,9 @@ public partial class MainWindow
 
         var help=MainMenu.Items.OfType<MenuItem>()
             .FirstOrDefault(x=>string.Equals(NormalisedMenuHeader(x.Header),"Help",StringComparison.OrdinalIgnoreCase));
-        if(help!=null)
+        if(help!=null && !help.Items.OfType<MenuItem>().Any(item=>(item.Tag as string)=="CtrlZedLanguageHelp"))
         {
-            var item=new MenuItem{Header="Language _Assistance…",Tag="CtrlZedLanguageHelp"};
+            var item=new MenuItem{Header="Language _Assistance…",Tag="CtrlZedLanguageHelp",ToolTip="Open the maintained language assistance guide on GitHub"};
             item.Click+=(_,__)=>ShowLanguageAssistanceHelp();
             var comingSoonIndex=help.Items.OfType<object>().ToList()
                 .FindIndex(x=>x is MenuItem m && NormalisedMenuHeader(m.Header).StartsWith("Coming Soon",StringComparison.OrdinalIgnoreCase));

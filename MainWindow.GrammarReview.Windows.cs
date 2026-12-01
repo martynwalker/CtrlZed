@@ -243,55 +243,5 @@ public partial class MainWindow
         w.ShowDialog();
     }
 
-    void ShowLanguageAssistanceHelp()
-    {
-        var w=new Window
-        {
-            Title="CtrlZed Language Assistance",
-            Owner=this,
-            Width=720,
-            Height=580,
-            WindowStartupLocation=WindowStartupLocation.CenterOwner,
-            Icon=Branding.CreateIconImageSource()
-        };
-        var text=new TextBlock
-        {
-            Text="""
-SPELLING
-
-Red squiggly marks are conventional local spelling checks. Right-click a marked word for suggestions, Ignore All, or Add to Personal Dictionary.
-
-CONTEXTUAL SPELLING
-
-Optional contextual correction examines a completed sentence after its punctuation and following space. It changes only high-confidence cases and the change remains immediately undoable.
-
-Context does not make every unrecognisable word understandable. A fragment such as ‘berr’ may have several possible intentions, or none that can be established reliably. In that situation CtrlZed does not guess. The original word remains in place with its red spelling mark so that the writer can decide.
-
-GRAMMAR AND STYLE
-
-Thin blue marks are suggestions, not corrections. Right-click for the proposed wording and explanation, or use Review → Review Document. The selected writing mode changes the tolerance and priorities of the review. Grammar and style suggestions are never applied automatically.
-
-AI REVIEW
-
-AI review is optional and paragraph-scoped. It runs only when explicitly requested. CtrlZed asks for small, exact suggestions rather than a wholesale rewrite, and every suggestion still requires the writer's decision.
-""",
-            TextWrapping=TextWrapping.Wrap,
-            Margin=new Thickness(22),
-            FontSize=14
-        };
-        var close=new Button
-        {
-            Content="Close",
-            Width=90,
-            HorizontalAlignment=HorizontalAlignment.Right,
-            Margin=new Thickness(0,10,16,16)
-        };
-        close.Click+=(_,__)=>w.Close();
-        var root=new DockPanel();
-        DockPanel.SetDock(close,Dock.Bottom);
-        root.Children.Add(close);
-        root.Children.Add(new ScrollViewer{Content=text,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
-        w.Content=root;
-        w.ShowDialog();
-    }
+    void ShowLanguageAssistanceHelp()=>OpenHelpPage(HelpTopic.LanguageAssistance);
 }

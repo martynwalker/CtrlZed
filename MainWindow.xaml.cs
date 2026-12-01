@@ -1736,37 +1736,7 @@ public partial class MainWindow : Window
 
     void ComingSoon_Click(object s,RoutedEventArgs e)=>ShowComingSoon(this,null);
 
-    void ShowComingSoon(Window owner,string? focus)
-    {
-        var w=new Window
-        {
-            Title=focus==null?"CtrlZed — Coming Soon":$"CtrlZed — Coming Soon: {focus}",
-            Owner=owner,Width=650,Height=470,WindowStartupLocation=WindowStartupLocation.CenterOwner,
-            Icon=Branding.CreateIconImageSource()
-        };
-        var panel=new StackPanel{Margin=new Thickness(22)};
-        panel.Children.Add(new TextBlock{Text="Coming Soon",FontSize=24,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,12)});
-        panel.Children.Add(new TextBlock
-        {
-            Text="Planned work that is useful enough to record, but not yet mature enough to pretend it is finished.",
-            TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,18)
-        });
-        var items=new[]
-        {
-            "Further page-editing fidelity for field-code/comment display, complex tables and oversized objects.",
-            "Broader online-font catalogues and variable-font support beyond the supported static Google Fonts selection.",
-            "Experimental AI-generated fonts, including decorative capital alphabets such as animal-shaped letters.",
-            "Further SVG artwork support for text, gradients, filters and embedded images.",
-            "Bitwarden Password Manager integration to generate document passwords and save them as named vault entries.",
-            "Further DOCX fidelity, comments/track changes and more advanced publishing layout."
-        };
-        foreach(var item in items)
-            panel.Children.Add(new TextBlock{Text="• "+item,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(8,4,0,4)});
-        var close=new Button{Content="Close",Width=90,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,20,0,0)};
-        close.Click+=(_,__)=>w.Close();panel.Children.Add(close);
-        var scroll=new ScrollViewer{Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
-        w.Content=scroll;w.ShowDialog();
-    }
+    void ShowComingSoon(Window owner,string? focus)=>OpenHelpPage(HelpTopic.ComingSoon);
 
     void OpenGitHub_Click(object s,RoutedEventArgs e)
         =>Process.Start(new ProcessStartInfo("https://github.com/martynwalker/CtrlZed"){UseShellExecute=true});
