@@ -71,7 +71,7 @@ Start with [Language Assistance](LANGUAGE-ASSISTANCE.md) for language selection,
 | [Wordplay Workshop](WORDPLAY-WORKSHOP.md) | Explore associations between a supplied pile of words and fragments, with independent form/style/comic choices, editable examples and favourites |
 | [AI Settings](AI-SETTINGS.md) | Configure direct provider models and keys, save an application default, and understand local provider choices in the two workshops |
 
-Suggestions are previews until you explicitly apply them. Finish Sentence and Character Voice retain a captured manuscript destination; if the source changes, capture or generate again rather than forcing a stale result into the document. Story and Wordplay store separate planning/idea records inside `.czd`; they do not insert those records into manuscript text or printing. Save the document to keep that work.
+Grammar, thesaurus, rhyme, sentence and voice tools let you review proposed text before applying it. High-confidence spelling autocorrection is separately optional. Finish Sentence and Character Voice retain a captured manuscript destination; if the source changes, capture or generate again rather than forcing a stale result into the document. Story and Wordplay store separate planning/idea records inside `.czd`; they do not insert those records into manuscript text or printing. Save the document to keep that work.
 
 The workshops show an animated activity bar and elapsed time during a request. Blue means working, green means success, red means an error and grey means a neutral instruction or cancellation. Changing provider or relevant inputs cancels obsolete work. A local workshop provider choice leaves the saved application default unchanged; a newly opened workshop starts with that default again.
 

@@ -12,7 +12,7 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 The current accepted baseline is **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
 
-The current development baseline is **[Beta 54 (0.54.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.54.0-beta.54)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication. **Beta 54 user acceptance is pending; Beta 52 remains accepted.**
+The current development baseline is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Beta 55 user acceptance is pending; Beta 52 remains accepted.**
 
 [Beta 51](https://github.com/martynwalker/CtrlZed/releases/tag/v0.51.0-beta.51) was the preceding accepted baseline, confirmed on 24 November 2026 after the [Windows gate](https://github.com/martynwalker/CtrlZed/actions/runs/45439998902) verified source `da6f33cbb2ba01b11a894e48d972e949a139aadc`.
 
@@ -24,12 +24,12 @@ The current development baseline is **[Beta 54 (0.54.0)](https://github.com/mart
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
 
-### Beta 55 candidate — maintained GitHub help
+### Beta 55 — maintained GitHub help
 
 - Help → User Guide opens a practical manual covering the built-in editing, document, page, image, field, macro, language and AI writing features.
 - Language Assistance, Coming Soon and Word Choice & Poetry open dedicated GitHub chapters. Delivered and remaining work are distinguished; the old embedded help text is removed.
 - Keyboard Shortcuts remains local to the selected keyboard profile. Help menus open without network activity; clicking a topic opens the default browser, with its destination shown if launching fails.
-- Local documentation paths/anchors and native menu routing are checked alongside all existing Windows release gates. Verification is pending; Beta 52 remains accepted.
+- Local documentation paths/anchors and native menu routing are checked alongside all existing Windows release gates. All Windows checks passed. The final Help menu was inspected; Beta 52 remains accepted.
 
 ### Beta 54 — AI Settings and workshop providers
 

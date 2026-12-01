@@ -1,10 +1,12 @@
-# CtrlZed — Beta 55 candidate and release record
+# CtrlZed — Beta 55 release record and queue
 
 Updated 1 December 2026.
 
 ## Baselines and acceptance
 
-Beta 54 (`0.54.0-beta.54`) is the current development baseline on GitHub `main`. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. AI Settings and both provider-selector screenshots were inspected. Beta 54 user acceptance is pending; Beta 52 remains accepted.
+Beta 55 (`0.55.0-beta.55`) is the current development baseline on GitHub `main`. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Beta 55 user acceptance is pending; Beta 52 remains accepted.
+
+Beta 54 (`0.54.0-beta.54`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. AI Settings and both provider-selector screenshots were inspected. Beta 54 user acceptance is pending; Beta 52 remains accepted.
 
 Beta 53.1 (`0.53.1-beta.53.1`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45615954830) on source `43e6ff8a3f3e0ed55732f3d3039e0883b9665bc3`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Busy, success and error workshop screenshots were inspected. Beta 53.1 user acceptance is pending; Beta 52 remains accepted.
 
@@ -30,15 +32,15 @@ Beta 46.2 was the previous accepted baseline. Martyn confirmed it as a pass on 2
 
 Beta 45.1 (`0.45.1-beta.45.1`) was the previous user-accepted baseline, confirmed as a pass by Martyn on 21 November 2026. Beta 46.2 builds forward from that source.
 
-## Beta 55 candidate — maintained GitHub help
+## Implemented in Beta 55 — maintained GitHub help
 
 - [x] Add a User Guide entry and route Language Assistance, Coming Soon and Word Choice & Poetry directly to maintained GitHub chapters.
 - [x] Remove duplicate embedded prose while preserving native keyboard-profile help, existing command wrappers and About.
 - [x] Document editing, formats, recovery, protection, styles, pages, images, signatures, fields, macros, language tools, fonts and creative workshops through one manual index.
 - [x] Audit delivered features against the actual source; distinguish partial implementations and remaining work in the current roadmap.
-- [ ] Validate documentation paths/anchors and native routed-click/no-op/failure behaviour, then run every existing Windows release gate.
+- [x] Validate documentation paths/anchors and native routed-click/no-op/failure behaviour, then run every existing Windows release gate.
 
-Verification is in progress. Help content can be corrected on GitHub without an application rebuild; changing application commands still needs a release. No native document format, AI-provider or editing behaviour changes. Beta 52 remains accepted.
+All Windows release checks passed. The documentation validator checked the complete manual index and local file/heading links. Native Help tests checked each actual menu route, no browser work on opening the menu, duplicate prevention, unchanged rich manuscript state, browser-launch errors and the retained local Keyboard Shortcuts/About dialogues. The final Help menu was inspected. Help content can be corrected on GitHub without an application rebuild; changing application commands still needs a release. No native document format, AI-provider or editing behaviour changes. Beta 52 remains accepted.
 
 ## Implemented in Beta 54 — AI Settings and workshop providers
 
@@ -239,7 +241,7 @@ The style checks exercise a renamed style in a copied set; paragraph settings on
 
 Martyn accepted Beta 45.1 as a pass on 21 November 2026. This records overall release acceptance; automated naming checks cover the naming rules and do not independently test every native Save-dialogue interaction.
 
-Status: Beta 54 Windows build, all functional regressions, packaging and publication passed in [run 45652237595](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595). The tested source and release documentation are promoted to `main` as the development baseline. Beta 54 awaits user acceptance. Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026; Beta 52 remains the accepted baseline.
+Status: Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). The tested source and release documentation are promoted to `main` as the development baseline. Beta 55 awaits user acceptance. Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026; Beta 52 remains the accepted baseline.
 
 ## Remaining queue
 
