@@ -1,0 +1,92 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Documents;
+using DocumentFormat.OpenXml.Packaging;
+using W=DocumentFormat.OpenXml.Wordprocessing;
+
+namespace CtrlZed;
+
+public partial class MainWindow
+{
+    void VerifyManuscriptReview(StringBuilder report)
+    {
+        const string initial="The red boat sailed.";
+        const string final="The blue boat sailed.";
+        var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".docx");
+        try
+        {
+            Editor.Document=new FlowDocument(new Paragraph(new Run(initial)));
+            reviewAuthor="Alex Morgan";
+            ResetReview();SetTracking(true);
+            var map=new ManuscriptMap(Editor.Document);
+            var range=new TextRange(map.At(4),map.At(7,true));
+            range.Text="blue";
+            RequireReliability(ReviewData.Entries.Any(x=>x.Kind==ReviewKind.Delete && x.Text=="red") &&
+                ReviewData.Entries.Any(x=>x.Kind==ReviewKind.Insert && x.Text=="blue"),"Replacement was not recorded: "+string.Join(" / ",ReviewData.Entries));
+            Editor.Undo();
+            RequireReliability(ReviewData.Entries.Count==0 && new ManuscriptMap(Editor.Document).Text==initial,"Undo retained revision marks.");
+            Editor.Redo();
+            RequireReliability(ReviewData.Entries.Count==2,"Redo lost review marks.");
+            ReviewData.Entries.Add(new ReviewEntry(ReviewKind.Comment,4,13,"Check the colour against the previous chapter.\nWas this the harbour launch?","Jo Ellis",DateTime.UtcNow){Resolved=true});
+            ResetReview();ShowReview();PumpInput();
+            marks!.SelectedItem=ReviewData.Entries.Last();LocateMark();
+            RequireReliability(Editor.Selection.Text=="blue boat","Comment navigation selected the wrong text.");
+            CaptureReliabilityWindow(reviewWindow!,"CtrlZed56Review.png");
+            reviewWindow!.Close();
+            using var native=new MemoryStream();WriteCzdArchive(native);native.Position=0;
+            var package=ReadCzdArchive(native);Editor.Document=package.Document;ApplyRecoveredSettings(package.Settings!);ResetReview();
+            RequireReliability(ReviewData.Tracking && ReviewData.Entries.Count==3,"Native round trip lost review data.");
+            RequireReliability(new ManuscriptMap(CloneDocument(true)).Text==final,"Print clone included review material.");
+            DocxInterop.Save(file,Editor.Document);
+            using(var word=WordprocessingDocument.Open(file,false))
+            {
+                var main=word.MainDocumentPart!;
+                RequireReliability(main.Document!.Descendants<W.InsertedRun>().Any() && main.Document.Descendants<W.DeletedText>().Any(x=>x.Text=="red"),"Missing Word revision XML.");
+                RequireReliability(main.WordprocessingCommentsPart!.Comments!.Elements<W.Comment>().Single().Author=="Jo Ellis","Missing Word author.");
+                RequireReliability(main.DocumentSettingsPart!.Settings!.GetFirstChild<W.TrackRevisions>()!=null,"Missing Word tracking setting.");
+            }
+            Editor.Document=DocxInterop.Load(file);ResetReview();
+            RequireReliability(ReviewData.Tracking && ReviewData.Entries.Any(x=>x.Resolved && x.Start==4 && x.End==13 && x.Text.Contains("launch?")),"Word comment range, text or resolution lost.");
+            ApplyDecision(true,null);
+            RequireReliability(new ManuscriptMap(Editor.Document).Text==initial && ReviewData.Entries.Single().Kind==ReviewKind.Comment,"Reject all failed.");
+            Editor.Document=DocxInterop.Load(file);ResetReview();ApplyDecision(false,null);
+            RequireReliability(new ManuscriptMap(Editor.Document).Text==final && ReviewData.Entries.Single().Kind==ReviewKind.Comment,"Accept all failed.");
+            Editor.Document=new FlowDocument(new Paragraph(new Run("One two")));
+            ReadReview(new CzdSettings{Comments=new(){new DocumentCommentData{Offset=5,Text="Legacy note"}}});
+            RequireReliability(ReviewData.Entries.Single().Text=="Legacy note","Earlier note was lost.");
+            ResetReview();SetTracking(true);
+            Editor.Document.Blocks.Add(new Paragraph(new Run("Three")));
+            DocxInterop.Save(file,Editor.Document);
+            Editor.Document=DocxInterop.Load(file);ResetReview();
+            RequireReliability(new ManuscriptMap(Editor.Document).Text=="One two\nThree" && ReviewData.Entries.Any(x=>x.Kind==ReviewKind.Insert && x.Text.Contains('\n')),"Word paragraph insertion lost.");
+            VerifyReviewSplices();
+            report.AppendLine("PASS: Beta 56 review navigation, replacement, Undo/Redo, CZD, print, DOCX, accept/reject, legacy comment, paragraph insertion and repeated edits.");
+        }
+        finally{if(File.Exists(file))File.Delete(file);}
+    }
+    static void VerifyReviewSplices()
+    {
+        var random=new Random(763);
+        for(int test=0;test<80;test++)
+        {
+            const string original="the quick brown fox";
+            var state=new ManuscriptReview();string text=original;
+            for(int i=0;i<40;i++)
+            {
+                int a=random.Next(text.Length+1),b=random.Next(a,text.Length+1);
+                string value="XYZ"[..random.Next(4)],next=text[..a]+value+text[b..];
+                state.Splice(text,next,a,b,a+value.Length,"Reviewer",true);state.Check(next);text=next;
+                var copy=state.Copy();var restored=text;
+                foreach(var id in copy.Entries.OrderBy(x=>x.Start).ThenBy(x=>x.Kind==ReviewKind.Insert?1:0).Reverse().Select(x=>x.Id).ToArray())
+                {
+                    var x=copy.Entries.Single(y=>y.Id==id);copy.Entries.Remove(x);
+                    var prior=x.Kind==ReviewKind.Delete?x.Text:"";
+                    var changed=restored[..x.Start]+prior+restored[x.End..];
+                    copy.Splice(restored,changed,x.Start,x.End,x.Start+prior.Length,"Reviewer",false);restored=changed;
+                }
+                RequireReliability(restored==original,"Repeated edits failed to restore the original text.");
+            }
+        }
+    }
+}

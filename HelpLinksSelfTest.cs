@@ -34,6 +34,7 @@ public partial class MainWindow
             window.languageSettings.SpellingEnabled=false;window.languageSettings.ContextualSpellingSuggestions=false;
             window.languageSettings.GrammarAndStyleSuggestions=false;SpellCheck.SetIsEnabled(window.Editor,false);
             window.VerifyMaintainedHelpLinks(report);
+            window.VerifyManuscriptReview(report);
         }
         catch(Exception error){failure=error;report.AppendLine("FAIL: "+error);}
         finally

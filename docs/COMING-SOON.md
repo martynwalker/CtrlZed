@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 55, 1 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 56, 4 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -10,6 +10,7 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 | Capability | Current use |
 | --- | --- |
+| Comments and tracked text edits | [Review](REVIEW.md) covers native storage, Word exchange and review decisions |
 | Finding installed fonts by name or description, with optional AI ranking | [Find a Font](FONT-FINDER.md) provides installed-family discovery and real previews |
 | Online font discovery, preview downloads and Windows-user installation | [Google Fonts](ONLINE-FONTS.md) supplies a supported static-family catalogue with licence information, verified previews and optional installation |
 | Named styles and paragraph settings | [Editing and formatting](EDITING.md) covers style sets, custom styles, following styles and document reformatting |
@@ -45,7 +46,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Continue improving DOCX fidelity, including comments/track changes and more advanced publishing layouts. CtrlZed's native non-printing comments are already available, as are existing supported DOCX formatting, paragraph and picture paths. Full Word feature parity and complete comment/track-change interchange are not claimed.
+Remaining work includes threaded Word comments, rich deleted formatting, tracked moves and formatting changes, markup outside the main body, and advanced publishing layouts.
 
 ## Keeping this page current
 

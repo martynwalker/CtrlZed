@@ -24,6 +24,10 @@ The previous accepted baseline was **[Beta 52 (0.52.0)](https://github.com/marty
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
 
+### Beta 56 — comments and tracked changes
+
+Use **Review → Track Changes** and **Review → Comments and Changes** to review text edits and manage comments. The [review guide](docs/REVIEW.md) explains Word exchange and its limits.
+
 ### Beta 55 — maintained GitHub help
 
 - Help → User Guide opens a practical manual covering the built-in editing, document, page, image, field, macro, language and AI writing features.

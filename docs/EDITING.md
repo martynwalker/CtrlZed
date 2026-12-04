@@ -1,4 +1,4 @@
-# Editing and documents — Beta 55
+# Editing and documents — Beta 56
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -28,7 +28,7 @@ Use **`.czd`** as the working master when you use CtrlZed-specific features. It 
 
 **File → Open…** replaces the current document after the normal save prompt. Its main choices are CZD, DOCX, RTF and text. **File → Import…** inserts supported file content at the current selection or caret in the document you are editing. Select text first if you intend the import to replace that selection.
 
-DOCX interoperability is useful, but complete Microsoft Word publishing fidelity, tracked changes and advanced layout remain [later work](COMING-SOON.md). For an important interchange document, keep the CZD master, export a separate copy and inspect that copy in its intended reader.
+DOCX supports [comments and tracked text changes](REVIEW.md). Advanced review and publishing layout remain [later work](COMING-SOON.md). For an important interchange document, keep the CZD master, export a separate copy and inspect that copy in its intended reader.
 
 ### Save and Save As
 
@@ -138,7 +138,7 @@ Supported SVG scope includes outlined paths/basic shapes, groups and solid paint
 
 ## Comments
 
-Choose **Insert → Comment…**, enter the text and confirm it. CtrlZed places a visible comment near the insertion position. These comments belong to the native document and are excluded from printing. They are not Word tracked changes or a complete threaded review system. Check comment/field display in Paged Editing against the preview when the distinction matters.
+Select a passage and choose **Insert → Comment…**. Open **Review → Comments and Changes** to find, edit, resolve or delete notes and review proposed text edits. See [Comments and tracked changes](REVIEW.md) for Word exchange and printing.
 
 ## Pages, navigation and printing
 

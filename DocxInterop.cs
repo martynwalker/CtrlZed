@@ -78,7 +78,7 @@ public static class DocxInterop
         }
     }
 
-    static IEnumerable<Paragraph> StyleParagraphs(IEnumerable<Block> blocks)
+    internal static IEnumerable<Paragraph> StyleParagraphs(IEnumerable<Block> blocks)
     {
         foreach(var block in blocks)
         {
@@ -138,7 +138,7 @@ public static class DocxInterop
         using var word=WordprocessingDocument.Create(path,WordprocessingDocumentType.Document);
         var main=word.AddMainDocumentPart();
         main.Document=new W.Document(new W.Body());
-        var body=main.Document.Body ?? main.Document.AppendChild(new W.Body());
+        var body=main.Document!.Body ?? main.Document.AppendChild(new W.Body());
 
         word.PackageProperties.Title=title??"";
         word.PackageProperties.Creator=author??"";
@@ -195,6 +195,7 @@ public static class DocxInterop
         });
 
         body.Append(section);
+        WordReview.Write(main,document);
         main.Document.Save();
     }
 
@@ -216,6 +217,8 @@ public static class DocxInterop
             ImportedStyleDefinitions.Add(result,(W.Styles)styles.CloneNode(true));
         SetDocumentStyles(result,ReadDocumentStyles(main));
 
+        var review=WordReview.Read(main);
+        body=main.Document!.Body!;
         var children=body.ChildElements.ToList();
         for(var i=0;i<children.Count;i++)
         {
@@ -244,6 +247,7 @@ public static class DocxInterop
             else if(children[i] is W.Table table)result.Blocks.Add(FromWordTable(main,table));
         }
 
+        WordReview.Attach(result,review);
         var section=body.Descendants<W.SectionProperties>().LastOrDefault()
                     ??body.Elements<W.SectionProperties>().LastOrDefault();
         string header="",footer="";

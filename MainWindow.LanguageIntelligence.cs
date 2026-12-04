@@ -102,6 +102,7 @@ public partial class MainWindow
         var thesaurus=new MenuItem{Header="Contextual Thesaurus — Beta 33",IsEnabled=false};
         var rhyme=new MenuItem{Header="Poetry Rhyme Assistant — Beta 33",IsEnabled=false};
 
+        InstallReviewCommands(review);
         review.Items.Add(nextError);
         review.Items.Add(spellingEnabledMenu);
         review.Items.Add(dictionary);

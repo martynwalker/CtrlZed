@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         public string Subject { get; set; } = "";
         public string Keywords { get; set; } = "";
         public string Version { get; set; } = "1.0";
+        public ManuscriptReview? Review {get;set;}
         public List<DocumentCommentData> Comments { get; set; } = new();
         public List<FloatingImagePlacementData> FloatingImages { get; set; } = new();
         public List<VectorImageData> VectorImages { get; set; } = new();
@@ -162,6 +163,7 @@ public partial class MainWindow : Window
         UpdateDocumentStats();
 
         RecoverPreviousSession();
+        ResetReview();
     }
 
     void RecoverPreviousSession()
@@ -281,6 +283,7 @@ public partial class MainWindow : Window
         suppressDirty = false;
         dirty = false;
         UpdateTitle();
+        ResetReview();
         Status.Text = "New document";
         TryDeleteRecovery();
     }
@@ -303,6 +306,8 @@ public partial class MainWindow : Window
         try
         {
             var imported=ImportService.Load(d.FileName);
+            if(ManuscriptReview.For(imported).Active)
+                throw new InvalidOperationException("Use File → Open to retain the Word comments and tracked changes in this document.");
             using var stream=new MemoryStream();
             new TextRange(imported.ContentStart,imported.ContentEnd).Save(stream,DataFormats.Rtf);
             stream.Position=0;
@@ -335,6 +340,8 @@ public partial class MainWindow : Window
         try
         {
             var ext=Path.GetExtension(currentFile).ToLowerInvariant();
+            if(ReviewData.Active && ext!=".czd" && ext!=".docx")
+                throw new InvalidOperationException("Use Save As and choose CZD or DOCX to keep comments and changes.");
             if(documentPassword!=null && ext!=".czd")
                 throw new InvalidOperationException("Choose the .czd format to save this password-protected document.");
             if(ext==".czd")SaveCzd(currentFile);
@@ -384,6 +391,7 @@ public partial class MainWindow : Window
 
     void Editor_TextChanged(object sender,TextChangedEventArgs e)
     {
+        TrackEdit(e);
         if(!suppressDirty)MarkDirty();
         if(uiRefreshTimer==null)return;
         uiRefreshTimer.Stop();
@@ -403,7 +411,7 @@ public partial class MainWindow : Window
     void UpdateTitle()
     {
         var name=currentFile==null?"Untitled":Path.GetFileName(currentFile);
-        Title=$"CtrlZed — {name}{(documentPassword!=null?" [Protected]":"")}{(dirty?" *":"")}";
+        Title=$"CtrlZed — {name}{(ReviewData.Tracking?" [Tracking]":"")}{(documentPassword!=null?" [Protected]":"")}{(dirty?" *":"")}";
     }
 
     CzdSettings CaptureDocumentSettings()
@@ -415,7 +423,7 @@ public partial class MainWindow : Window
             CustomFields=new Dictionary<string,string>(customFields,StringComparer.OrdinalIgnoreCase),
             EmbeddedMacros=new Dictionary<string,string>(embeddedMacros,StringComparer.OrdinalIgnoreCase),
             Title=documentTitle,Author=documentAuthor,Subject=documentSubject,Keywords=documentKeywords,Version=documentVersion,
-            Comments=CaptureComments(),
+            Review=CaptureReview(),
             FloatingImages=CaptureFloatingImagePlacements(),
             VectorImages=VectorImageSupport.Capture(Editor.Document),
             Styles=CaptureStyleDocumentState(),
@@ -456,7 +464,7 @@ public partial class MainWindow : Window
         ApplyPage();
         RefreshHeaderFooter();
         RefreshMacroMenus();
-        RestoreComments(v.Comments);
+        ReadReview(v);
         VectorImageSupport.Restore(Editor.Document,v.VectorImages);
         RestoreFloatingImagePlacements(v.FloatingImages);
         ReplaceStoryWorkshopDocument(workshop);
@@ -464,102 +472,7 @@ public partial class MainWindow : Window
 
     }
 
-    const string CommentTagPrefix="CtrlZedComment:";
 
-    InlineUIContainer CreateCommentContainer(DocumentCommentData data,TextPointer position)
-    {
-        var box=new TextBox
-        {
-            Text=data.Text,
-            AcceptsReturn=true,
-            TextWrapping=TextWrapping.Wrap,
-            MinWidth=180,MaxWidth=280,
-            MinHeight=54,
-            Background=new SolidColorBrush(Color.FromRgb(255,248,168)),
-            BorderThickness=new Thickness(0),
-            Padding=new Thickness(6)
-        };
-        box.TextChanged+=(_,__)=>
-        {
-            if(!suppressDirty)MarkDirty("Comment updated.");
-        };
-        var border=new Border
-        {
-            Child=box,
-            Background=new SolidColorBrush(Color.FromRgb(255,244,128)),
-            BorderBrush=new SolidColorBrush(Color.FromRgb(210,190,70)),
-            BorderThickness=new Thickness(1),
-            CornerRadius=new CornerRadius(3),
-            Margin=new Thickness(4),
-            Padding=new Thickness(2),
-            Tag=CommentTagPrefix+data.Id
-        };
-        var ui=new InlineUIContainer(border,position);
-        return ui;
-    }
-
-    IEnumerable<(InlineUIContainer Container,Border Border,TextBox Box,string Id)> EnumerateComments()
-    {
-        foreach(var paragraph in EnumerateDocumentParagraphs())
-        {
-            foreach(var inline in paragraph.Inlines)
-            {
-                if(inline is not InlineUIContainer ui || ui.Child is not Border border || border.Tag is not string tag || !tag.StartsWith(CommentTagPrefix,StringComparison.Ordinal))continue;
-                if(border.Child is not TextBox box)continue;
-                yield return (ui,border,box,tag[CommentTagPrefix.Length..]);
-            }
-        }
-    }
-
-    List<DocumentCommentData> CaptureComments()
-    {
-        var result=new List<DocumentCommentData>();
-        foreach(var item in EnumerateComments())
-        {
-            try
-            {
-                result.Add(new DocumentCommentData
-                {
-                    Id=item.Id,
-                    Offset=Editor.Document.ContentStart.GetOffsetToPosition(item.Container.ContentStart),
-                    Text=item.Box.Text
-                });
-            }
-            catch{}
-        }
-        return result;
-    }
-
-    void RestoreComments(IEnumerable<DocumentCommentData>? comments)
-    {
-        if(comments==null)return;
-        foreach(var data in comments)
-        {
-            try
-            {
-                var pos=Editor.Document.ContentStart.GetPositionAtOffset(Math.Max(0,data.Offset),LogicalDirection.Forward)
-                        ??Editor.Document.ContentEnd;
-                CreateCommentContainer(data,pos);
-            }
-            catch{}
-        }
-    }
-
-    void SetCommentsVisibility(Visibility visibility)
-    {
-        foreach(var item in EnumerateComments())item.Border.Visibility=visibility;
-    }
-
-    void Comment_Click(object s,RoutedEventArgs e)
-    {
-        var input=ShowMacroInput("Insert Comment","Comment text:");
-        if(input==null)return;
-        var data=new DocumentCommentData{Text=input};
-        CreateCommentContainer(data,Editor.Selection.End);
-        Editor.CaretPosition=Editor.Selection.End;
-        MarkDirty("Comment inserted.");
-        Editor.Focus();
-    }
 
     async Task WriteRecoverySnapshotAsync()
     {
@@ -622,6 +535,8 @@ public partial class MainWindow : Window
     void WriteCzdArchive(Stream output)
     {
         var clone=CloneDocument();
+        if(ReviewData.Active && new ManuscriptMap(clone).Text!=new ManuscriptMap(Editor.Document).Text)
+            throw new InvalidDataException("The native layout changed review positions. Keep the original and check the manuscript.");
         WriteCzdArchive(output,stream=>new TextRange(clone.ContentStart,clone.ContentEnd).Save(stream,DataFormats.Rtf),
             CaptureDocumentSettings());
     }
@@ -649,6 +564,7 @@ public partial class MainWindow : Window
         using var settingsStream=settings.Open();
         var metadata=JsonSerializer.Deserialize<CzdSettings>(settingsStream);
         // A malformed or unsupported plan cannot replace the current document.
+        metadata?.Review?.Check(new ManuscriptMap(document).Text);
         metadata?.StoryWorkshop?.Validate();
         metadata?.WordplayWorkshop?.Validate();
         return new CzdPackage(document,metadata);
@@ -838,16 +754,8 @@ public partial class MainWindow : Window
 
     void WriteEditorRtf(Stream stream)
     {
-        SetCommentsVisibility(Visibility.Collapsed);
-        try
-        {
-            VectorImageSupport.WithBitmapFallback(Editor.Document,()=>
-                new TextRange(Editor.Document.ContentStart,Editor.Document.ContentEnd).Save(stream,DataFormats.Rtf));
-        }
-        finally
-        {
-            SetCommentsVisibility(Visibility.Visible);
-        }
+        VectorImageSupport.WithBitmapFallback(Editor.Document,()=>
+            new TextRange(Editor.Document.ContentStart,Editor.Document.ContentEnd).Save(stream,DataFormats.Rtf));
     }
 
     string ExpandFields(string text,int page,int pages)
@@ -1222,6 +1130,12 @@ public partial class MainWindow : Window
     bool SetFieldValuesVisible(bool visible,bool showDiagnostics=true)
     {
         if(visible==fieldValuesVisible)return true;
+        if(visible && ReviewData.Active)
+        {
+            FieldDisplayToggle.IsChecked=false;
+            Status.Text="Keep field codes visible while reviewing so that comment and change positions remain accurate.";
+            return false;
+        }
 
         var snapshot=SnapshotEditorRtf();
         var vectorSnapshot=VectorImageSupport.Capture(Editor.Document);
@@ -1852,7 +1766,8 @@ public partial class MainWindow : Window
             currentFile=path;dirty=false;suppressDirty=false;
             EnsureDocumentPropertyDefaults();
             RefreshHeaderFooter();UpdateTitle();UpdateDocumentStats();
-            Status.Text="Opened "+currentFile;AddRecentFile(currentFile);TryDeleteRecovery();RefreshMacroMenus();
+            ResetReview();
+            Status.Text="Opened "+currentFile+(ReviewData.Entries.Count>0?"   ·   See Review → Comments and Changes":"");AddRecentFile(currentFile);TryDeleteRecovery();RefreshMacroMenus();
         }
         catch(Exception ex)
         {

@@ -1,8 +1,10 @@
-# CtrlZed — Beta 55 release record and queue
+# CtrlZed — Beta 56 release record and queue
 
 Updated 4 December 2026.
 
 ## Baselines and acceptance
+
+Beta 56 adds [comments and tracked text changes](REVIEW.md), including supported Word exchange. User acceptance is pending.
 
 Beta 55 (`0.55.0-beta.55`) is the current accepted baseline for development on GitHub `main`. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Martyn confirmed Beta 55 as a pass on 4 December 2026.
 
@@ -241,7 +243,7 @@ The style checks exercise a renamed style in a copied set; paragraph settings on
 
 Martyn accepted Beta 45.1 as a pass on 21 November 2026. This records overall release acceptance; automated naming checks cover the naming rules and do not independently test every native Save-dialogue interaction.
 
-Status: Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Future work builds on Beta 55 on `main`.
+Status: Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Beta 55 remains the accepted baseline.
 
 ## Remaining queue
 

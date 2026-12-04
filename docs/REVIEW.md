@@ -1,0 +1,31 @@
+# Comments and tracked changes
+
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Available from Beta 56.
+
+To try a review, type “The red boat sailed.” Turn on **Review → Track Changes**, select “red” and replace it with “blue”. Open **Review → Comments and Changes**. You can now inspect the deletion of “red” and the insertion of “blue”. Reject both to restore the original wording, or accept both to keep “blue”.
+
+## Reviewing a manuscript
+
+Tracking starts off in a new document. The title shows **[Tracking]** when it is on. Turning it off leaves outstanding changes for review. The setting travels with the document in CZD and DOCX.
+
+The editor, preview and printed pages show the current wording. Keep the review window beside the manuscript to see proposed insertions in green, deletions in red and comments on yellow. Select an entry or use **Previous**, **Next** and **Go to text**. For a deletion, the insertion point shows where the words used to be.
+
+**Accept** keeps the current wording and removes the selected revision. **Reject** removes an insertion or puts deleted wording back. A replacement may have separate entries for the old and new wording. Word can also divide a revision at formatting boundaries. Check both sides of a replacement. **Accept all** and **Reject all** ask for confirmation and leave comments alone. Save a copy before making decisions. Ordinary typing supports Undo and Redo, but review decisions and comment edits have no general undo history.
+
+## Comments
+
+Select a passage or put the caret where you want the note. Choose **Insert → Comment** or **Review → New Comment**. Enter one or more lines and choose **Save comment**. The review window shows the reviewer and date. The reviewer name comes from the local Office profile where available, otherwise from the Windows account.
+
+Use **Edit comment**, **Resolve**, **Reopen** or **Delete comment**. Resolving keeps the note available to the next reader. Earlier CtrlZed sticky notes appear here, with approximate positions where the older format used layout offsets. Notes stay outside the printed text.
+
+## Exchanging files with Word
+
+Keep a CZD master. Use **File → Save As** to make a DOCX copy. Open returned files with **File → Open** so that CtrlZed can read the review information. In Word, choose **Review → All Markup** to inspect the changes. Use a separate copy when testing an unfamiliar layout.
+
+CZD and supported DOCX files include pending deletions, comments (including resolved ones), reviewer names and dates. Before circulating a clean copy, accept or reject all changes, delete comments, switch tracking off and check the saved copy. Hiding the review window leaves that information in the file. Earlier versions of CtrlZed cannot preserve the new review data on save.
+
+## Scope and limitations
+
+Tracking covers manuscript text. It does not record formatting, picture edits, table structure or page layout. Restoring a deletion recovers wording in the surrounding style and may lose its former formatting. Edits affecting several passages at once can appear as one larger replacement. Review ordinary paragraph breaks carefully, especially in lists and tables. Keep field codes visible while review marks are present.
+
+Word exchange covers ordinary body comments, their ranges and resolution, and text insertions and deletions. Rich comment formatting, replies, mentions, moves, changes outside the main body and advanced revision types are outside this version. CtrlZed declines some unsupported documents to protect their review history. Use Word for those originals. RTF and plain text cannot retain the review history.
