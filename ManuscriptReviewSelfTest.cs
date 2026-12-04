@@ -61,6 +61,12 @@ public partial class MainWindow
             Editor.Document=DocxInterop.Load(file);ResetReview();
             RequireReliability(new ManuscriptMap(Editor.Document).Text=="One two\nThree" && ReviewData.Entries.Any(x=>x.Kind==ReviewKind.Insert && x.Text.Contains('\n')),"Word paragraph insertion lost.");
             VerifyIndependentWordReview(file);
+            var mixed=new Paragraph(new Run("Before "));
+            mixed.Inlines.Add(new Bold(new Run("different formatting")));
+            mixed.Inlines.Add(new Run("4 December 2026"){Tag=FieldTagPrefix+"{date}"});
+            var mapped=new ManuscriptMap(new FlowDocument(mixed));
+            RequireReliability(mapped.Text=="Before different formatting{date}" &&
+                new TextRange(mapped.At(9),mapped.At(16,true)).Text=="fferent","Mixed formatting and displayed fields shifted the review range.");
             VerifyReviewSplices();
             report.AppendLine("PASS: Beta 56 review navigation, replacement, Undo/Redo, CZD, print, DOCX, accept/reject, legacy comment, paragraph insertion and repeated edits.");
         }
@@ -86,7 +92,7 @@ public partial class MainWindow
         Editor.Document=DocxInterop.Load(path);ResetReview();
         RequireReliability(new ManuscriptMap(Editor.Document).Text=="A long story" &&
             ReviewData.Entries.Any(x=>x.Author=="Robin" && x.Start==0 && x.End==6) &&
-            ReviewData.Entries.Any(x=>x.Author=="Jane" && x.Text=="short"),"Independent Word markup lost its range or author.");
+            ReviewData.Entries.Any(x=>x.Author=="Jane" && x.Text=="short"),"Independent Word markup lost its range or author. Body = "+new ManuscriptMap(Editor.Document).Text+" | "+string.Join(" / ",ReviewData.Entries.Select(x=>$"{x.Start}-{x.End} {x}")));
         ApplyDecision(true,ReviewData.Entries.Single(x=>x.Author=="Sam"));
         ApplyDecision(true,ReviewData.Entries.Single(x=>x.Author=="Jane"));
         RequireReliability(new ManuscriptMap(Editor.Document).Text=="A short story","Individual Word rejections failed.");

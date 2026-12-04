@@ -996,7 +996,7 @@ public partial class MainWindow : Window
         w.ShowDialog();
     }
 
-    const string FieldTagPrefix="CtrlZedField:";
+    internal const string FieldTagPrefix="CtrlZedField:";
 
     bool TryExpandDocumentField(string token,out string value)
     {
@@ -1130,13 +1130,7 @@ public partial class MainWindow : Window
     bool SetFieldValuesVisible(bool visible,bool showDiagnostics=true)
     {
         if(visible==fieldValuesVisible)return true;
-        if(visible && ReviewData.Active)
-        {
-            FieldDisplayToggle.IsChecked=false;
-            Status.Text="Keep field codes visible while reviewing so that comment and change positions remain accurate.";
-            return false;
-        }
-
+        var savedReview=ReviewData;
         var snapshot=SnapshotEditorRtf();
         var vectorSnapshot=VectorImageSupport.Capture(Editor.Document);
         var oldSuppress=suppressDirty;
@@ -1177,6 +1171,8 @@ public partial class MainWindow : Window
             try
             {
                 RestoreEditorRtf(snapshot);
+                ManuscriptReview.Set(Editor.Document,savedReview);
+                ResetReview();
                 VectorImageSupport.Restore(Editor.Document,vectorSnapshot);
             }
             catch{}

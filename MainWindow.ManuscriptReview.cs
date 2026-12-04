@@ -10,6 +10,7 @@ namespace CtrlZed;
 public partial class MainWindow
 {
     ManuscriptReview ReviewData=>ManuscriptReview.For(Editor.Document);
+    FlowDocument? reviewedDocument;
     string? reviewText,reviewAuthor;
     string Reviewer=>reviewAuthor??=GetPreferredAuthor();
     MenuItem? trackingItem,reviewItem;
@@ -36,12 +37,12 @@ public partial class MainWindow
     void ResetReview()
     {
         reviewUndo.Clear();reviewRedo.Clear();
+        reviewedDocument=Editor.Document;
         reviewText=ReviewData.Active?new ManuscriptMap(Editor.Document).Text:null;
         DisplayReview();
     }
     void SetTracking(bool enabled)
     {
-        if(fieldValuesVisible && !SetFieldValuesVisible(false)){DisplayReview();return;}
         ReviewData.Tracking=enabled;
         ResetReview();UpdateTitle();
         MarkDirty(enabled?"Tracking text changes.":"Tracking stopped. Existing changes remain available for review.");
@@ -53,7 +54,7 @@ public partial class MainWindow
     }
     void TrackEdit(TextChangedEventArgs e)
     {
-        if(reviewing || suppressDirty || !ReferenceEquals(e.OriginalSource,Editor) ||
+        if(reviewing || suppressDirty || !ReferenceEquals(reviewedDocument,Editor.Document) || !ReferenceEquals(e.OriginalSource,Editor) ||
             (!ReviewData.Active && reviewText==null))return;
         var map=new ManuscriptMap(Editor.Document);
         var old=reviewText;
@@ -101,7 +102,6 @@ public partial class MainWindow
     }
     void Comment_Click(object sender,RoutedEventArgs e)
     {
-        if(fieldValuesVisible && !SetFieldValuesVisible(false))return;
         string? note=NoteDialog("");
         if(note==null)return;
         var map=new ManuscriptMap(Editor.Document);
@@ -174,7 +174,7 @@ public partial class MainWindow
         if(reviewItem!=null)reviewItem.Header=$"Comments and Changes… ({notes+changes})";
         if(marks==null)return;
         trackingBox!.IsChecked=ReviewData.Tracking;
-        summary!.Text=$"{changes} pending changes   ·   {notes} comments   ·   Reviewing as {Reviewer}";
+        summary!.Text=$"{changes} pending {(changes==1?"change":"changes")}   ·   {notes} {(notes==1?"comment":"comments")}   ·   Reviewing as {Reviewer}";
         string? id=(marks.SelectedItem as ReviewEntry)?.Id;
         int index=Math.Max(0,marks.SelectedIndex);
         refreshingMarks=true;
@@ -230,6 +230,7 @@ public partial class MainWindow
     void ApplyDecision(bool reject,ReviewEntry? only)
     {
         if(Editor.IsReadOnly)return;
+        if(reject && fieldValuesVisible && !SetFieldValuesVisible(false))return;
         var map=new ManuscriptMap(Editor.Document);
         ReviewData.Check(map.Text);
         var ids=ReviewData.Entries.Where(x=>x.Kind!=ReviewKind.Comment && (only==null || only==x))
@@ -277,7 +278,7 @@ public partial class MainWindow
                 }
             }
             finally{reviewing=false;}
-            reviewText=new ManuscriptMap(Editor.Document).Text;
+            reviewText=ReviewData.Active || reviewUndo.Count>0?new ManuscriptMap(Editor.Document).Text:null;
             DisplayReview();MarkDirty(complete?"Review updated.":"Review interrupted. Check the manuscript.");
         }
     }

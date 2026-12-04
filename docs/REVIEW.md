@@ -26,6 +26,6 @@ CZD and supported DOCX files include pending deletions, comments (including reso
 
 ## Scope and limitations
 
-Tracking covers manuscript text. It does not record formatting, picture edits, table structure or page layout. Restoring a deletion recovers wording in the surrounding style and may lose its former formatting. Edits affecting several passages at once can appear as one larger replacement. Review ordinary paragraph breaks carefully, especially in lists and tables. Keep field codes visible while review marks are present.
+Tracking covers manuscript text. It does not record formatting, picture edits, table structure or page layout. Restoring a deletion recovers wording in the surrounding style and may lose its former formatting. Edits affecting several passages at once can appear as one larger replacement. Review ordinary paragraph breaks carefully, especially in lists and tables. Field values can be displayed during review. Rejecting a change switches back to field codes for accurate placement.
 
 Word exchange covers ordinary body comments, their ranges and resolution, and text insertions and deletions. Rich comment formatting, replies, mentions, moves, changes outside the main body and advanced revision types are outside this version. CtrlZed declines some unsupported documents to protect their review history. Use Word for those originals. RTF and plain text cannot retain the review history.

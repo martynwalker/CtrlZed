@@ -25,6 +25,10 @@ internal sealed class ManuscriptMap
             foreach(var child in children)
                 switch(child)
                 {
+                    // A displayed field can be wider or shorter than its stored code.
+                    // Keep the code as the review coordinate and select the whole value.
+                    case Run r when r.Tag is string tag && tag.StartsWith(MainWindow.FieldTagPrefix,StringComparison.Ordinal):
+                        Add(tag[MainWindow.FieldTagPrefix.Length..],r.ContentStart,r.ContentEnd);break;
                     case Run r: Add(r.Text,r.ContentStart,r.ContentEnd,true);break;
                     case Span s: Visit(s.Inlines);break;
                     case LineBreak b: Add("\v",b.ElementStart,b.ElementEnd);break;
@@ -58,7 +62,8 @@ internal sealed class ManuscriptMap
             if(offset>s.Start+s.Length || (!end && offset==s.Start+s.Length))continue;
             if(offset==s.Start)return s.A;
             if(offset==s.Start+s.Length)return s.B;
-            return s.A.GetPositionAtOffset(offset)!;
+            if(!s.Run)return end?s.B:s.A;
+            return s.A.GetPositionAtOffset(offset-s.Start)!;
         }
         return pieces[^1].B;
     }
