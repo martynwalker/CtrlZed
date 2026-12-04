@@ -60,10 +60,36 @@ public partial class MainWindow
             DocxInterop.Save(file,Editor.Document);
             Editor.Document=DocxInterop.Load(file);ResetReview();
             RequireReliability(new ManuscriptMap(Editor.Document).Text=="One two\nThree" && ReviewData.Entries.Any(x=>x.Kind==ReviewKind.Insert && x.Text.Contains('\n')),"Word paragraph insertion lost.");
+            VerifyIndependentWordReview(file);
             VerifyReviewSplices();
             report.AppendLine("PASS: Beta 56 review navigation, replacement, Undo/Redo, CZD, print, DOCX, accept/reject, legacy comment, paragraph insertion and repeated edits.");
         }
         finally{if(File.Exists(file))File.Delete(file);}
+    }
+    // This fixture bypasses the CtrlZed writer and uses independent Word run boundaries.
+    void VerifyIndependentWordReview(string path)
+    {
+        using(var package=WordprocessingDocument.Create(path,DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
+        {
+            var main=package.AddMainDocumentPart();
+            main.Document=new W.Document("""
+                <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>
+                <w:commentRangeStart w:id="42"/><w:r><w:t xml:space="preserve">A </w:t></w:r>
+                <w:del w:id="6" w:author="Jane"><w:r><w:delText>short</w:delText></w:r></w:del>
+                <w:ins w:id="7" w:author="Sam"><w:r><w:rPr><w:b/></w:rPr><w:t>long</w:t></w:r></w:ins>
+                <w:commentRangeEnd w:id="42"/><w:r><w:commentReference w:id="42"/></w:r>
+                <w:r><w:t xml:space="preserve"> story</w:t></w:r></w:p></w:body></w:document>
+                """);
+            main.AddNewPart<WordprocessingCommentsPart>().Comments=new W.Comments(
+                new W.Comment(new W.Paragraph(new W.Run(new W.Text("Check length")))){Id="42",Author="Robin"});
+        }
+        Editor.Document=DocxInterop.Load(path);ResetReview();
+        RequireReliability(new ManuscriptMap(Editor.Document).Text=="A long story" &&
+            ReviewData.Entries.Any(x=>x.Author=="Robin" && x.Start==0 && x.End==6) &&
+            ReviewData.Entries.Any(x=>x.Author=="Jane" && x.Text=="short"),"Independent Word markup lost its range or author.");
+        ApplyDecision(true,ReviewData.Entries.Single(x=>x.Author=="Sam"));
+        ApplyDecision(true,ReviewData.Entries.Single(x=>x.Author=="Jane"));
+        RequireReliability(new ManuscriptMap(Editor.Document).Text=="A short story","Individual Word rejections failed.");
     }
     static void VerifyReviewSplices()
     {

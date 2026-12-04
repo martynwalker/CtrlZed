@@ -237,6 +237,9 @@ public partial class MainWindow
         if(ids.Length==0)return;
         reviewRedo.Clear();reviewUndo.Clear();
         if(reject)RememberReview(reviewUndo,map.Text);
+        var saved=ReviewData.Copy();
+        string original=map.Text;
+        bool complete=false;
         reviewing=true;
         Editor.BeginChange();
         try
@@ -254,17 +257,28 @@ public partial class MainWindow
                 range.Text=value.Replace("\n",Environment.NewLine);
                 var after=new ManuscriptMap(Editor.Document);
                 if(after.Text!=map.Text[..x.Start]+value+map.Text[x.End..])
-                    throw new InvalidOperationException("The layout prevented an exact reversal. Use Undo and check this change.");
+                    throw new InvalidOperationException("The layout prevented an exact reversal. Check the original document before continuing.");
                 ReviewData.Entries.Remove(x);
                 ReviewData.Splice(map.Text,after.Text,x.Start,x.End,x.Start+value.Length,Reviewer,false);
                 map=after;
             }
+            complete=true;
         }
         finally
         {
-            Editor.EndChange();reviewing=false;
+            try
+            {
+                Editor.EndChange();
+                if(!complete)
+                {
+                    if(new ManuscriptMap(Editor.Document).Text!=original && Editor.CanUndo)Editor.Undo();
+                    if(new ManuscriptMap(Editor.Document).Text==original)ManuscriptReview.Set(Editor.Document,saved);
+                    reviewUndo.Clear();
+                }
+            }
+            finally{reviewing=false;}
             reviewText=new ManuscriptMap(Editor.Document).Text;
-            DisplayReview();MarkDirty("Review updated.");
+            DisplayReview();MarkDirty(complete?"Review updated.":"Review interrupted. Check the manuscript.");
         }
     }
 }
