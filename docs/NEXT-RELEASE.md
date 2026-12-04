@@ -1,18 +1,18 @@
 # CtrlZed — Beta 55 release record and queue
 
-Updated 1 December 2026.
+Updated 4 December 2026.
 
 ## Baselines and acceptance
 
-Beta 55 (`0.55.0-beta.55`) is the current development baseline on GitHub `main`. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Beta 55 user acceptance is pending; Beta 52 remains accepted.
+Beta 55 (`0.55.0-beta.55`) is the current accepted baseline for development on GitHub `main`. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Martyn confirmed Beta 55 as a pass on 4 December 2026.
 
-Beta 54 (`0.54.0-beta.54`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. AI Settings and both provider-selector screenshots were inspected. Beta 54 user acceptance is pending; Beta 52 remains accepted.
+Beta 54 (`0.54.0-beta.54`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. AI Settings and both provider-selector screenshots were inspected. No separate user pass was recorded for Beta 54.
 
-Beta 53.1 (`0.53.1-beta.53.1`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45615954830) on source `43e6ff8a3f3e0ed55732f3d3039e0883b9665bc3`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Busy, success and error workshop screenshots were inspected. Beta 53.1 user acceptance is pending; Beta 52 remains accepted.
+Beta 53.1 (`0.53.1-beta.53.1`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45615954830) on source `43e6ff8a3f3e0ed55732f3d3039e0883b9665bc3`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Busy, success and error workshop screenshots were inspected. No separate user pass was recorded for Beta 53.1.
 
-Beta 53 (`0.53.0-beta.53`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45589758528) on source `799eb1cb1b2f4de135a8b441da64d21cf76276d1`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. The final Wordplay Workshop screenshot was inspected. Beta 53 user acceptance is pending; Beta 52 remains accepted.
+Beta 53 (`0.53.0-beta.53`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45589758528) on source `799eb1cb1b2f4de135a8b441da64d21cf76276d1`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. The final Wordplay Workshop screenshot was inspected. No separate user pass was recorded for Beta 53.
 
-Beta 52 (`0.52.0-beta.52`) is the current accepted baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication on 24 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. The final Story Workshop screenshot was inspected. Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.
+Beta 52 (`0.52.0-beta.52`) was the previous accepted baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication on 24 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. The final Story Workshop screenshot was inspected. Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.
 
 Beta 51 (`0.51.0-beta.51`) was the preceding accepted baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45439998902) on source `da6f33cbb2ba01b11a894e48d972e949a139aadc`, including packaging and publication on 24 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. The final Windows dialogue screenshot was inspected. Martyn confirmed Beta 51 and Character Voice as a pass on 24 November 2026.
 
@@ -40,7 +40,7 @@ Beta 45.1 (`0.45.1-beta.45.1`) was the previous user-accepted baseline, confirme
 - [x] Audit delivered features against the actual source; distinguish partial implementations and remaining work in the current roadmap.
 - [x] Validate documentation paths/anchors and native routed-click/no-op/failure behaviour, then run every existing Windows release gate.
 
-All Windows release checks passed. The documentation validator checked the complete manual index and local file/heading links. Native Help tests checked each actual menu route, no browser work on opening the menu, duplicate prevention, unchanged rich manuscript state, browser-launch errors and the retained local Keyboard Shortcuts/About dialogues. The final Help menu was inspected. Help content can be corrected on GitHub without an application rebuild; changing application commands still needs a release. No native document format, AI-provider or editing behaviour changes. Beta 52 remains accepted.
+All Windows release checks passed. The documentation validator checked the complete manual index and local file/heading links. Native Help tests checked each actual menu route, no browser work on opening the menu, duplicate prevention, unchanged rich manuscript state, browser-launch errors and the retained local Keyboard Shortcuts/About dialogues. The final Help menu was inspected. Help content can be corrected on GitHub without an application rebuild; changing application commands still needs a release. No native document format, AI-provider or editing behaviour changes.
 
 ## Implemented in Beta 54 — AI Settings and workshop providers
 
@@ -50,7 +50,7 @@ All Windows release checks passed. The documentation validator checked the compl
 - [x] AI settings entry points open configuration directly; ordinary writing and macro assistants remain available separately.
 - [x] Windows settings persistence, protected-key handling, provider routing, cancellation and all existing release gates.
 
-All Windows release checks passed. Real settings windows exercised existing configuration, per-provider drafts, Save/Cancel/Close, blank-key retention, explicit removal/replacement and failed-save rollback. Synthetic HTTP/model fixtures verified explicit provider/model routing, absence of implicit requests, local/default isolation and late replies after provider/model/key changes. AI Settings and both workshop provider-selector screenshots were inspected. Opening, switching and saving make no AI requests. Direct API keys remain protected with Windows-user DPAPI; named macro secrets are separate. No document format changes. Beta 52 remains accepted and floating-picture issue #30 stays deferred.
+All Windows release checks passed. Real settings windows exercised existing configuration, per-provider drafts, Save/Cancel/Close, blank-key retention, explicit removal/replacement and failed-save rollback. Synthetic HTTP/model fixtures verified explicit provider/model routing, absence of implicit requests, local/default isolation and late replies after provider/model/key changes. AI Settings and both workshop provider-selector screenshots were inspected. Opening, switching and saving make no AI requests. Direct API keys remain protected with Windows-user DPAPI; named macro secrets are separate. No document format changes. Floating-picture issue #30 stays deferred.
 
 ## Implemented in Beta 53.1 — workshop activity and reply reliability
 
@@ -63,7 +63,7 @@ On 25 November, Wordplay Workshop reported an unreadable association reply after
 - [x] Invalid local input cancels before validation so an old request cannot commit against changed visible input.
 - [x] Windows native HTTP fixtures, repeated requests, gauge/colour/cancellation, existing persistence and editing release gates.
 
-All Windows release checks passed. Deterministic HTTP/model fixtures cover complete and wrapped replies, unreadable/refused/incomplete/failed/empty replies, timeout and cancellation, repeated successful requests, retained favourites/planning, invalid local edits and old-completion guards. The activity indicators, elapsed time and green/red status were checked in real windows and the diagnostic screenshots were inspected. These checks make no live AI calls. No saved file format changes; Beta 52 remains the accepted baseline. The low-priority Page Editing floating-picture issue #30 stays deferred.
+All Windows release checks passed. Deterministic HTTP/model fixtures cover complete and wrapped replies, unreadable/refused/incomplete/failed/empty replies, timeout and cancellation, repeated successful requests, retained favourites/planning, invalid local edits and old-completion guards. The activity indicators, elapsed time and green/red status were checked in real windows and the diagnostic screenshots were inspected. These checks make no live AI calls. No saved file format changes. The low-priority Page Editing floating-picture issue #30 stays deferred.
 
 ## Implemented in Beta 53 — Wordplay Workshop
 
@@ -241,7 +241,7 @@ The style checks exercise a renamed style in a copied set; paragraph settings on
 
 Martyn accepted Beta 45.1 as a pass on 21 November 2026. This records overall release acceptance; automated naming checks cover the naming rules and do not independently test every native Save-dialogue interaction.
 
-Status: Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). The tested source and release documentation are promoted to `main` as the development baseline. Beta 55 awaits user acceptance. Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026; Beta 52 remains the accepted baseline.
+Status: Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Future work builds on Beta 55 on `main`.
 
 ## Remaining queue
 

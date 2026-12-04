@@ -10,9 +10,9 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-The current accepted baseline is **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
+The current accepted baseline for development is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
 
-The current development baseline is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Beta 55 user acceptance is pending; Beta 52 remains accepted.**
+The previous accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
 
 [Beta 51](https://github.com/martynwalker/CtrlZed/releases/tag/v0.51.0-beta.51) was the preceding accepted baseline, confirmed on 24 November 2026 after the [Windows gate](https://github.com/martynwalker/CtrlZed/actions/runs/45439998902) verified source `da6f33cbb2ba01b11a894e48d972e949a139aadc`.
 
@@ -29,21 +29,21 @@ The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes del
 - Help → User Guide opens a practical manual covering the built-in editing, document, page, image, field, macro, language and AI writing features.
 - Language Assistance, Coming Soon and Word Choice & Poetry open dedicated GitHub chapters. Delivered and remaining work are distinguished; the old embedded help text is removed.
 - Keyboard Shortcuts remains local to the selected keyboard profile. Help menus open without network activity; clicking a topic opens the default browser, with its destination shown if launching fails.
-- Local documentation paths/anchors and native menu routing are checked alongside all existing Windows release gates. All Windows checks passed. The final Help menu was inspected; Beta 52 remains accepted.
+- Local documentation paths/anchors and native menu routing are checked alongside all existing Windows release gates. All Windows checks passed. The final Help menu was inspected.
 
 ### Beta 54 — AI Settings and workshop providers
 
 - **Tools → AI Settings…** manages ChatGPT, Claude and Gemini model IDs, direct API keys and the saved application default. Existing direct credentials are retained; blank key fields preserve them, and key removal is explicit. Changes are staged until Save.
 - Wordplay and Story Workshops begin with the saved default and offer a per-window provider dropdown with model/key status. A local choice leaves the global default and document metadata unchanged.
 - Changing provider or its configuration cancels unfinished work; a late response cannot commit across that change. Other assistant configuration buttons open the same dedicated settings screen.
-- Opening, editing and saving settings make no AI calls. Direct keys remain encrypted for the current Windows user; named macro secrets remain separate. The full Windows gate passed, including settings persistence and failed-save recovery, encrypted-key handling, explicit provider routing, local-choice isolation and late replies, alongside the existing release checks. The settings/workshop screenshots were inspected; Beta 52 remains accepted. See the [AI Settings guide](docs/AI-SETTINGS.md).
+- Opening, editing and saving settings make no AI calls. Direct keys remain encrypted for the current Windows user; named macro secrets remain separate. The full Windows gate passed, including settings persistence and failed-save recovery, encrypted-key handling, explicit provider routing, local-choice isolation and late replies, alongside the existing release checks. The settings/workshop screenshots were inspected. See the [AI Settings guide](docs/AI-SETTINGS.md).
 
 ### Beta 53.1 — workshop activity and reply reliability
 
 - Both workshops show an animated activity bar and elapsed time while awaiting AI, with green success, red errors, blue busy and grey neutral/cancel messages.
 - Workshop requests to OpenAI now specify strict structured output instead of relying only on a JSON instruction in a plain-text prompt. Refused, incomplete, failed and empty replies are distinguished before parsing.
 - A single whole JSON code fence or BOM is accepted for compatibility; arbitrary prose, truncated replies and invalid source/metadata remain rejected. Other providers and ordinary free-text AI features retain their existing transport.
-- Invalid local edits cancel unfinished work before validation, and a late reply cannot overwrite a newer request or stop its activity display. The full Windows gate passed, including deterministic HTTP outcomes, repeated requests, real activity/colour/cancellation checks and all existing editing regressions. The workshop screenshots were inspected; live-provider creative quality remains a manual check. Beta 52 remains accepted.
+- Invalid local edits cancel unfinished work before validation, and a late reply cannot overwrite a newer request or stop its activity display. The full Windows gate passed, including deterministic HTTP outcomes, repeated requests, real activity/colour/cancellation checks and all existing editing regressions. The workshop screenshots were inspected; live-provider creative quality remains a manual check.
 
 ### Beta 53 — Wordplay Workshop
 
