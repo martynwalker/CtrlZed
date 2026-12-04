@@ -10,7 +10,9 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-The current accepted baseline for development is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
+[Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) is the current development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`. Beta 55 remains the accepted baseline pending user testing of Beta 56.
+
+The current accepted baseline is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
 
 The previous accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
 

@@ -4,9 +4,15 @@ Updated 4 December 2026.
 
 ## Baselines and acceptance
 
-Beta 56 adds [comments and tracked text changes](REVIEW.md), including supported Word exchange. User acceptance is pending.
+[Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) is the current development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`. Beta 55 remains the accepted baseline pending user testing of Beta 56.
 
-Beta 55 (`0.55.0-beta.55`) is the current accepted baseline for development on GitHub `main`. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Martyn confirmed Beta 55 as a pass on 4 December 2026.
+## Implemented in Beta 56
+
+[Comments and tracked changes](REVIEW.md) covers manuscript review, CZD storage and Word exchange. Windows checks exercised replacement, Undo and Redo, comment navigation and resolution, print output, individual and bulk decisions, earlier notes, mixed formatting, field positions and independently constructed Word markup. Desktop Word testing remains outstanding.
+
+## Earlier releases
+
+Beta 55 (`0.55.0-beta.55`) is the accepted baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Martyn confirmed Beta 55 as a pass on 4 December 2026.
 
 Beta 54 (`0.54.0-beta.54`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. AI Settings and both provider-selector screenshots were inspected. No separate user pass was recorded for Beta 54.
 
@@ -243,7 +249,7 @@ The style checks exercise a renamed style in a copied set; paragraph settings on
 
 Martyn accepted Beta 45.1 as a pass on 21 November 2026. This records overall release acceptance; automated naming checks cover the naming rules and do not independently test every native Save-dialogue interaction.
 
-Status: Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Beta 55 remains the accepted baseline.
+Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Beta 55 remains the accepted baseline.
 
 ## Remaining queue
 
