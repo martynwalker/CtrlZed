@@ -10,15 +10,15 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the current development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`. Beta 55 remains the accepted baseline pending user testing.
+[Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the **accepted baseline** for future development. Martyn confirmed the review highlighting fix and passed this build on 5 December 2026. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`.
 
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
 
-The current accepted baseline is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
+The previous accepted baseline was **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
 
-The previous accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
+An earlier accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
 
 [Beta 51](https://github.com/martynwalker/CtrlZed/releases/tag/v0.51.0-beta.51) was the preceding accepted baseline, confirmed on 24 November 2026 after the [Windows gate](https://github.com/martynwalker/CtrlZed/actions/runs/45439998902) verified source `da6f33cbb2ba01b11a894e48d972e949a139aadc`.
 
@@ -68,7 +68,7 @@ Use **Review → Track Changes** and **Review → Comments and Changes** to revi
 - **Review → Wordplay Workshop…** and the text context menu open a word-pile workbench. Form, style, comic flavour, device, subject/target and situation all default independently to General.
 - Explicit Explore requests six source-linked association directions and two fresh examples per direction. Review the connections, edit wording, copy it, keep a favourite or explicitly apply it to a captured manuscript destination.
 - The pile, settings, current results and favourite provenance save in native/protected `.czd` files and recovery, alongside the separate Story Workshop. Local work makes no AI requests; Explore sends the supplied pile and choices rather than the manuscript or other planning data.
-- The full Windows release gate passed, including source-linked responses, both workshops' persistence/recovery, edited favourites, Copy, rich Apply/Undo, export ownership and stale-response guards. See the [Wordplay Workshop guide](docs/WORDPLAY-WORKSHOP.md). Beta 52 is the accepted baseline.
+- The full Windows release gate passed, including source-linked responses, both workshops' persistence/recovery, edited favourites, Copy, rich Apply/Undo, export ownership and stale-response guards. See the [Wordplay Workshop guide](docs/WORDPLAY-WORKSHOP.md).
 
 ### Beta 52 — Story Workshop
 
@@ -103,7 +103,7 @@ Use **Review → Track Changes** and **Review → Comments and Changes** to revi
 - **Format → Find a Font… → Google Fonts…** browses 1,423 supported static families from a pinned official catalogue, with local search and an optional, explicitly requested AI ranking.
 - Click a family to download its real preview, and review the actual source licence and notices before installation. Preview text stays local; search, AI and previews do not install fonts or edit the document.
 - Explicit installation is for the current Windows user and preserves existing registrations. Save and restart CtrlZed afterwards to refresh WPF's cached installed-font list, then apply through the existing finder.
-- The [Google Fonts guide](docs/ONLINE-FONTS.md) explains catalogue scope, actual faces, installation and availability. The full Windows gate passed, including a real official download/private preview, explicit UI consent, stale face requests, per-user installation, conflict protection, rollback and cleanup. Beta 52 is the accepted baseline.
+- The [Google Fonts guide](docs/ONLINE-FONTS.md) explains catalogue scope, actual faces, installation and availability. The full Windows gate passed, including a real official download/private preview, explicit UI consent, stale face requests, per-user installation, conflict protection, rollback and cleanup.
 
 ### Beta 49 — installed Font Finder
 

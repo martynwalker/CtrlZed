@@ -4,7 +4,7 @@ Updated 5 December 2026.
 
 ## Baselines and acceptance
 
-[Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the current development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`. Beta 55 remains the accepted baseline pending user testing.
+[Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the **accepted baseline** for future development. Martyn confirmed the review highlighting fix and passed this build on 5 December 2026. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`.
 
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
@@ -28,7 +28,7 @@ Windows tests checked navigation and marker placement in Continuous and Paged Ed
 
 ## Earlier releases
 
-Beta 55 (`0.55.0-beta.55`) is the accepted baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Martyn confirmed Beta 55 as a pass on 4 December 2026.
+Beta 55 (`0.55.0-beta.55`) was the previous accepted baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication on 1 December 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. Native Help routing and all manual paths/anchors were checked, and the final Help menu was inspected. Martyn confirmed Beta 55 as a pass on 4 December 2026.
 
 Beta 54 (`0.54.0-beta.54`) was the preceding development baseline. The [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45652237595) on source `1fe1371e1180f8ca416992e3c8dddc8eff38649a`, including packaging and publication on 25 November 2026. The release ZIP comes from that tested source; baseline promotion adds release documentation. AI Settings and both provider-selector screenshots were inspected. No separate user pass was recorded for Beta 54.
 
@@ -106,7 +106,7 @@ All Windows release checks passed. They cover independent creative choices, exac
 - [x] Editable structured character/storyboard views, planning Undo and own-character access to Character Voice.
 - [x] Windows metadata, conversation, cancellation, native/recovery/export and existing release gates.
 
-All Windows release checks passed. They cover complete native/protected/recovery metadata, old-file/document isolation, body and print separation, body-export protection, explicit conversational requests, editable cast/arcs/storyboard, planning Undo, own-character voice profiles and late-response guards. Automated AI checks use a deterministic provider; live literary judgement remains the author's decision. Beta 52 is the accepted baseline. The low-priority Page Editing floating-picture issue #30 stays deferred.
+All Windows release checks passed. They cover complete native/protected/recovery metadata, old-file/document isolation, body and print separation, body-export protection, explicit conversational requests, editable cast/arcs/storyboard, planning Undo, own-character voice profiles and late-response guards. Automated AI checks use a deterministic provider; live literary judgement remains the author's decision. The low-priority Page Editing floating-picture issue #30 stays deferred.
 
 ## Implemented in Beta 51 — Character Voice
 
@@ -148,7 +148,7 @@ All Windows release checks passed. The product patch builds forward from the tes
 - [x] Honest restart guidance for WPF's cached installed-font list; continue applying ordinary installed family names through the accepted finder.
 - [x] Windows catalogue/download/preview/UI/install checks alongside every accepted editing gate.
 
-All Windows release checks passed. The catalogue scans 2,042 source families and supplies 1,423 supported static families; 607 variable/unsupported families and 12 families without a recognised complete licence record are excluded. The source pin is `06bfe0d62a98375cb09c942fa18e68bd32cff057` of the official Google Fonts repository. Beta 51 is the accepted baseline. The [Google Fonts guide](ONLINE-FONTS.md) records the workflow and static-font scope. Broader catalogues, variable fonts and generated fonts remain queued.
+All Windows release checks passed. The catalogue scans 2,042 source families and supplies 1,423 supported static families; 607 variable/unsupported families and 12 families without a recognised complete licence record are excluded. The source pin is `06bfe0d62a98375cb09c942fa18e68bd32cff057` of the official Google Fonts repository. The [Google Fonts guide](ONLINE-FONTS.md) records the workflow and static-font scope. Broader catalogues, variable fonts and generated fonts remain queued.
 
 ## Implemented in Beta 49 — installed Font Finder
 
@@ -265,7 +265,7 @@ The style checks exercise a renamed style in a copied set; paragraph settings on
 
 Martyn accepted Beta 45.1 as a pass on 21 November 2026. This records overall release acceptance; automated naming checks cover the naming rules and do not independently test every native Save-dialogue interaction.
 
-Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Beta 55 remains the accepted baseline.
+Beta 55 Windows build, all functional regressions, packaging and publication passed in [run 46621627705](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705). Martyn confirmed Beta 55 as a pass on 4 December 2026. Beta 56.2 superseded it on 5 December 2026.
 
 ## Remaining queue
 
