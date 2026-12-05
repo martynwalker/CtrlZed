@@ -1852,6 +1852,7 @@ public partial class MainWindow : Window
     {
         if(PageBorder==null)return;
         PageBorder.LayoutTransform=new ScaleTransform(zoomPercent/100.0,zoomPercent/100.0);
+        QueueCommentMarkers();
         if(ZoomStatus!=null)ZoomStatus.Text=$"{zoomPercent:0}%";
     }
 

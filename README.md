@@ -28,6 +28,10 @@ The previous accepted baseline was **[Beta 52 (0.52.0)](https://github.com/marty
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
 
+### Beta 56.2 — visible review selections
+
+The [review pane](docs/REVIEW.md) keeps the selected passage highlighted in both editing views while the list has keyboard focus. Green indicates an insertion, amber a comment and a red bar the location of deleted wording.
+
 ### Beta 56.1 — comment navigation and Word working copies
 
 Click a margin marker in either editing view to open the [review pane](docs/REVIEW.md) and select the passage. Word files with supported nested edits, formatting history and inserted pictures can now open as working copies.

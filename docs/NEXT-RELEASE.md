@@ -1,4 +1,4 @@
-# CtrlZed — Beta 56.1 release record and queue
+# CtrlZed — Beta 56.2 release record and queue
 
 Updated 5 December 2026.
 
@@ -7,6 +7,10 @@ Updated 5 December 2026.
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) is the current development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`. Beta 55 remains the accepted baseline pending user testing.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 56.2
+
+Selected review entries have an independent on-screen highlight in Continuous and Paged Editing. The right-hand pane retains focus, and the selected revision remains visible even when the document contains no comments.
 
 ## Implemented in Beta 56.1
 

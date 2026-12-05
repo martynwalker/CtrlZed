@@ -18,7 +18,7 @@ public partial class MainWindow
         CommentOverlay.SizeChanged+=(_,_)=>QueueCommentMarkers();
         PagedEditor.ActivePageChanged+=(_,_)=>QueueCommentMarkers();
         PagedEditor.SizeChanged+=(_,_)=>QueueCommentMarkers();
-        Editor.TextChanged+=(_,_)=>{commentAnchors=null;QueueCommentMarkers();};
+        Editor.TextChanged+=(_,_)=>{highlightedReview=null;commentAnchors=null;QueueCommentMarkers();};
         Loaded+=(_,_)=>QueueCommentMarkers();
     }
 
@@ -59,6 +59,7 @@ public partial class MainWindow
 
     void DrawCommentMarkers()
     {
+        DrawReviewHighlight();
         CommentOverlay.Children.Clear();
         if(!IsLoaded || CommentGutter.Visibility!=Visibility.Visible || !ReferenceEquals(Editor.Document,reviewedDocument))return;
         if(commentAnchors==null)

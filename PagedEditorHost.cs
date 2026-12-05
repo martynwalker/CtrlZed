@@ -315,20 +315,20 @@ public sealed class PagedEditorHost : Panel
         return new Point(Math.Clamp(projected.X-Margins.Left,0,BodyWidth),y+(IsPaged?effectiveStarts[page]:0));
     }
 
-    Rect SourceCharacterRect(TextPointer pointer)
+    Rect SourceCharacterRect(TextPointer pointer,LogicalDirection direction=LogicalDirection.Forward)
     {
         if(Editor==null || EditorSurface==null)return Rect.Empty;
-        var rect=pointer.GetCharacterRect(LogicalDirection.Forward);
+        var rect=pointer.GetCharacterRect(direction);
         if(rect.IsEmpty)return rect;
         var origin=Editor.TranslatePoint(rect.TopLeft,EditorSurface);
         return new Rect(origin,rect.Size);
     }
 
-    public Rect GetProjectedCharacterRect(TextPointer pointer)
+    public Rect GetProjectedCharacterRect(TextPointer pointer,LogicalDirection direction=LogicalDirection.Forward)
     {
         try
         {
-            var rect=SourceCharacterRect(pointer);
+            var rect=SourceCharacterRect(pointer,direction);
             return rect.IsEmpty?rect:new Rect(SourceToProjected(rect.TopLeft),rect.Size);
         }
         catch(InvalidOperationException){return Rect.Empty;}

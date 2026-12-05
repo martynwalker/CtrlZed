@@ -1,4 +1,4 @@
-# Editing and documents — Beta 56.1
+# Editing and documents — Beta 56.2
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 

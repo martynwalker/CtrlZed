@@ -1,6 +1,6 @@
 # Comments and tracked changes
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 56.1.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 56.2.
 
 To try a review, type “The red boat sailed.” Turn on **Review → Track Changes**, select “red” and replace it with “blue”. Open **Review → Comments and Changes**. You can now inspect the deletion of “red” and the insertion of “blue”. Reject both to restore the original wording, or accept both to keep “blue”.
 
@@ -8,7 +8,9 @@ To try a review, type “The red boat sailed.” Turn on **Review → Track Chan
 
 Tracking starts off in a new document. The title shows **[Tracking]** when it is on. Turning it off leaves outstanding changes for review. The setting travels with the document in CZD and DOCX.
 
-The editor, preview and printed pages show the current wording. Keep the review pane beside the manuscript to see proposed insertions in green, deletions in red and comments on yellow. Select an entry or use **Previous**, **Next** and **Go to text**. For a deletion, the insertion point shows where the words used to be.
+The editor, preview and printed pages show the current wording. Select an entry in the right-hand review pane or use **Previous**, **Next** and **Go to text**. The manuscript highlights the selected insertion in green or the commented passage in amber. A red vertical mark shows where deleted text used to be. Read the removed words in the pane. A comment without a text range has an amber position mark.
+
+The highlight remains visible while you work in the pane, including in documents with revisions and no comments. It follows the passage when you scroll or zoom in either editing view. Closing the pane clears the review highlight. It never changes the document’s formatting or appears in saved or printed copies.
 
 **Accept** keeps the current wording and removes the selected revision. **Reject** removes an insertion or puts deleted wording back. A replacement may have separate entries for the old and new wording. Word can also divide a revision at formatting boundaries. Check both sides of a replacement. **Accept all** and **Reject all** ask for confirmation and leave comments alone. Save a copy before making decisions. Ordinary typing supports Undo and Redo, but review decisions and comment edits have no general undo history.
 

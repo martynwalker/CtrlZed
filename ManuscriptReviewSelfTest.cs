@@ -69,6 +69,7 @@ public partial class MainWindow
             VerifyReviewSplices();
             VerifyComplexReview(file);
             VerifyCommentLines(report);
+            VerifyFocusedReviewHighlight(report);
             report.AppendLine("PASS: Beta 56 review navigation, replacement, Undo/Redo, CZD, print, DOCX, accept/reject, legacy comment, paragraph insertion and repeated edits.");
         }
         finally{if(File.Exists(file))File.Delete(file);}
@@ -194,6 +195,7 @@ public partial class MainWindow
                 var rect=PagedEditor.GetProjectedCharacterRect(map.At(at));
                 var pt=PagedEditor.TranslatePoint(rect.TopLeft,ManuscriptScroll);
                 RequireReliability(Editor.Selection.Text=="The tide" && pt.Y>=0 && pt.Y<ManuscriptScroll.ViewportHeight,$"{mode} missed the selected line at {pt.Y}, scroll {ManuscriptScroll.VerticalOffset}, extent {ManuscriptScroll.ExtentHeight}, paper {PagedEditor.ActualHeight}, editor {Editor.ActualHeight}, selection {Editor.Selection.Text}, viewport {ManuscriptScroll.ViewportHeight}.");
+                RequireReliability(ReviewHighlight.Children.Count==1,"Selected comment has no persistent highlight.");
                 var marker=CommentOverlay.Children.OfType<System.Windows.Controls.Button>().Single(x=>Equals(x.Tag,note.Id));
                 RequireReliability(Math.Abs(System.Windows.Controls.Canvas.GetTop(marker)+11-pt.Y)<25,"Comment marker and text are on different lines.");
             }

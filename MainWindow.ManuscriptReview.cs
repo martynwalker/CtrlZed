@@ -190,12 +190,12 @@ public partial class MainWindow
         var map=new ManuscriptMap(Editor.Document);
         var p=map.At(x.Start);
         Editor.Selection.Select(x.Start==x.End?p:map.At(x.End,true),p);
-        Editor.IsInactiveSelectionHighlightEnabled=true;
+        Editor.IsInactiveSelectionHighlightEnabled=false;
         RevealReviewLine(x,p);
     }
     void DisplayReview()
     {
-        commentAnchors=null;QueueCommentMarkers();
+        highlightedReview=null;commentAnchors=null;QueueCommentMarkers();
         int notes=ReviewData.Entries.Count(x=>x.Kind==ReviewKind.Comment),changes=ReviewData.Entries.Count-notes;
         if(trackingItem!=null)trackingItem.IsChecked=ReviewData.Tracking;
         if(reviewItem!=null)reviewItem.Header=$"Comments and Changes… ({notes+changes})";
