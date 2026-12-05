@@ -10,7 +10,9 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) is the current development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`. Beta 55 remains the accepted baseline pending user testing of Beta 56.
+[Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) is the current development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`. Beta 55 remains the accepted baseline pending user testing.
+
+[Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
 
 The current accepted baseline is **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
 
