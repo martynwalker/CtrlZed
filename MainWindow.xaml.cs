@@ -27,6 +27,12 @@ public partial class MainWindow : Window
     bool suppressDirty = true;
     bool closingApproved;
     string? currentFile;
+    readonly HashSet<string> reviewOriginals=new(StringComparer.OrdinalIgnoreCase);
+    void CheckReviewDestination(string path)
+    {
+        if(reviewOriginals.Contains(Path.GetFullPath(path)))
+            throw new InvalidOperationException("This is the original Word file with additional review information. Use Save As and choose a different filename.");
+    }
     string headerText = "";
     string footerText = "";
     double pageWidth = 794, pageHeight = 1123;
@@ -157,6 +163,7 @@ public partial class MainWindow : Window
 
         ApplyPage();
         InitializeBeta46PagedEditing();
+        InstallCommentMarkers();
         RefreshHeaderFooter();
         suppressDirty = false;
         ApplyZoom();
@@ -339,6 +346,7 @@ public partial class MainWindow : Window
         if(restoreFields)SetFieldValuesVisible(false);
         try
         {
+            CheckReviewDestination(currentFile);
             var ext=Path.GetExtension(currentFile).ToLowerInvariant();
             if(ReviewData.Active && ext!=".czd" && ext!=".docx")
                 throw new InvalidOperationException("Use Save As and choose CZD or DOCX to keep comments and changes.");
@@ -371,6 +379,7 @@ public partial class MainWindow : Window
         }
         catch(Exception ex)
         {
+            if(currentFile!=null && reviewOriginals.Contains(Path.GetFullPath(currentFile)))currentFile=null;
             MessageBox.Show(ex.Message,"Save failed",MessageBoxButton.OK,MessageBoxImage.Error);
             return false;
         }
@@ -1723,6 +1732,13 @@ public partial class MainWindow : Window
                 using var fs=File.OpenRead(path);
                 new TextRange(incoming.ContentStart,incoming.ContentEnd).Load(fs,DataFormats.Rtf);
             }
+            var notice=imported==null?null:ManuscriptReview.For(incoming).ImportNotice;
+            if(notice!=null)
+            {
+                if(MessageBox.Show(this,notice+"\n\nOpen an editable copy with the text revisions? Save will ask for a different filename. Keep the original for full Word review history.",
+                    "Open a working copy",MessageBoxButton.OKCancel,MessageBoxImage.Information)!=MessageBoxResult.OK)return;
+                reviewOriginals.Add(Path.GetFullPath(path));
+            }
             if(fieldValuesVisible)SetFieldValuesVisible(false);
             suppressDirty=true;
             ClearFloatingImagePlacements();
@@ -1759,11 +1775,11 @@ public partial class MainWindow : Window
                 }
             }
             WirePictureHandlers();RefreshFloatingImagePlacements();RefreshNavigation();
-            currentFile=path;dirty=false;suppressDirty=false;
+            currentFile=notice==null?path:null;dirty=notice!=null;suppressDirty=false;
             EnsureDocumentPropertyDefaults();
             RefreshHeaderFooter();UpdateTitle();UpdateDocumentStats();
             ResetReview();
-            Status.Text="Opened "+currentFile+(ReviewData.Entries.Count>0?"   ·   See Review → Comments and Changes":"");AddRecentFile(currentFile);TryDeleteRecovery();RefreshMacroMenus();
+            Status.Text=(notice==null?"Opened ":"Working copy of ")+path+(ReviewData.Entries.Count>0?"   ·   See Review → Comments and Changes":"");AddRecentFile(path);TryDeleteRecovery();RefreshMacroMenus();
         }
         catch(Exception ex)
         {

@@ -198,6 +198,7 @@ public partial class MainWindow
             RefreshBeta46PagedPictures();
             QueuePageNavigationRefresh();
             beta46PagedGeometryDirty=false;
+            QueueCommentMarkers();
             if(beta46PaginationPending && PagedEditor.IsPaged)RequestBeta46BoundaryPagination();
         }
         catch(InvalidOperationException)

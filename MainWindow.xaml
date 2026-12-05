@@ -43,7 +43,7 @@
 </ToolBar></ToolBarTray>
 <StatusBar DockPanel.Dock="Bottom"><StatusBarItem><TextBlock x:Name="Status" Text="Ready — CtrlZed beta 31"/></StatusBarItem><Separator/><StatusBarItem><TextBlock x:Name="DocumentStats" Text="0 words · 0 characters · 1 page"/></StatusBarItem><Separator/><StatusBarItem><TextBlock x:Name="ZoomStatus" Text="100%"/></StatusBarItem></StatusBar>
 <Grid Background="#D7D7D7">
-<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <Border x:Name="NavigationPane" Grid.Column="0" Width="240" Background="WhiteSmoke" BorderBrush="#BBB" BorderThickness="0,0,1,0" Visibility="Collapsed">
 <TabControl x:Name="NavigationTabs" Margin="8" SelectionChanged="NavigationTabs_SelectionChanged">
   <TabItem Header="_Headings">
@@ -81,7 +81,7 @@
   </TabItem>
 </TabControl>
 </Border>
-<ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Background="#D7D7D7">
+<ScrollViewer x:Name="ManuscriptScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="#D7D7D7">
 <Border x:Name="PageBorder" Width="794" Margin="30" Padding="0" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Top">
 <local:PagedEditorHost x:Name="PagedEditor">
 <Grid x:Name="EditorSurfaceGrid">
@@ -93,6 +93,9 @@
 </local:PagedEditorHost>
 </Border>
 </ScrollViewer>
+<Border x:Name="CommentGutter" Grid.Column="2" Width="32" Visibility="Collapsed"/>
+<Canvas x:Name="CommentOverlay" Grid.Column="1" Grid.ColumnSpan="2" ClipToBounds="True" Panel.ZIndex="5"/>
+<Border x:Name="ReviewPane" Grid.Column="3" Width="338" Background="#FAFAFA" BorderBrush="#BDBDBD" BorderThickness="1,0,0,0" Visibility="Collapsed"/>
 </Grid>
 </DockPanel></Window>
 

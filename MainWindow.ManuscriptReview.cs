@@ -14,7 +14,6 @@ public partial class MainWindow
     string? reviewText,reviewAuthor;
     string Reviewer=>reviewAuthor??=GetPreferredAuthor();
     MenuItem? trackingItem,reviewItem;
-    Window? reviewWindow;
     CheckBox? trackingBox;
     ListBox? marks;
     TextBox? detail;
@@ -108,11 +107,11 @@ public partial class MainWindow
         var entry=new ReviewEntry(ReviewKind.Comment,map.Offset(Editor.Selection.Start),map.Offset(Editor.Selection.End),note,Reviewer,DateTime.UtcNow);
         ReviewData.Entries.Add(entry);
         ResetReview();MarkDirty("Comment added.");ShowReview();
-        marks!.SelectedItem=entry;
+        marks!.SelectedItem=entry;LocateMark();
     }
     string? NoteDialog(string original)
     {
-        var w=new Window{Owner=reviewWindow??this,Title="Comment",Width=460,Height=255,MinWidth=320,MinHeight=190,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var w=new Window{Owner=this,Title="Comment",Width=460,Height=255,MinWidth=320,MinHeight=190,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var panel=new DockPanel{Margin=new Thickness(14)};
         var box=new TextBox{Text=original,TextWrapping=TextWrapping.Wrap,AcceptsReturn=true,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=Brushes.LightYellow,Padding=new Thickness(8)};
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
@@ -125,8 +124,7 @@ public partial class MainWindow
     }
     void ShowReview()
     {
-        if(reviewWindow!=null){reviewWindow.Activate();return;}
-        var w=reviewWindow=new Window{Owner=this,Title="Comments and tracked changes",Width=610,Height=535,MinWidth=420,MinHeight=420,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        if(marks!=null){LocateMark();return;}
         var root=new DockPanel{Margin=new Thickness(16)};
         void Docked(UIElement item,Dock dock){DockPanel.SetDock(item,dock);root.Children.Add(item);}
         Button Add(Panel row,string label,Action action)
@@ -134,6 +132,12 @@ public partial class MainWindow
             var b=new Button{Content=label,Margin=new Thickness(0,4,6,4),Padding=new Thickness(9,5,9,5)};
             b.Click+=(_,_)=>action();row.Children.Add(b);return b;
         }
+        var heading=new DockPanel{Margin=new Thickness(0,0,0,10)};
+        var close=new Button{Content="Close",Padding=new Thickness(8,3,8,3)};
+        close.Click+=(_,_)=>CloseReview();
+        DockPanel.SetDock(close,Dock.Right);heading.Children.Add(close);
+        heading.Children.Add(new TextBlock{Text="Comments and changes",FontSize=17,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center});
+        Docked(heading,Dock.Top);
         trackingBox=new CheckBox{Content="Track changes",Margin=new Thickness(0,0,0,8)};
         trackingBox.Click+=(_,_)=>SetTracking(trackingBox.IsChecked==true);
         Docked(trackingBox,Dock.Top);
@@ -147,10 +151,32 @@ public partial class MainWindow
         var notes=new WrapPanel();Docked(notes,Dock.Bottom);
         editNote=Add(notes,"Edit comment…",()=>ChangeNote("edit"));resolveNote=Add(notes,"Resolve",()=>ChangeNote("resolve"));deleteNote=Add(notes,"Delete comment…",()=>ChangeNote("delete"));
         Docked(detail=new TextBox{Height=122,IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Padding=new Thickness(8),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Margin=new Thickness(0,8,0,4)},Dock.Bottom);
-        marks=new ListBox{MinHeight=42};root.Children.Add(marks);
+        marks=new ListBox{MinHeight=42,HorizontalContentAlignment=HorizontalAlignment.Stretch};
+        ScrollViewer.SetHorizontalScrollBarVisibility(marks,ScrollBarVisibility.Disabled);
+        var row=new FrameworkElementFactory(typeof(TextBlock));
+        row.SetBinding(TextBlock.TextProperty,new System.Windows.Data.Binding("."));
+        row.SetValue(TextBlock.TextWrappingProperty,TextWrapping.Wrap);
+        row.SetValue(TextBlock.MarginProperty,new Thickness(4,5,4,5));
+        marks.ItemTemplate=new DataTemplate{VisualTree=row};
+        root.Children.Add(marks);
         marks.SelectionChanged+=(_,_)=>{if(!refreshingMarks){DescribeMark();LocateMark();}};
-        w.Content=root;w.Closed+=(_,_)=>{reviewWindow=null;marks=null;detail=null;trackingBox=null;};
-        DisplayReview();w.Show();
+        marks.PreviewMouseLeftButtonUp+=(_,e)=>
+        {
+            if(e.OriginalSource is DependencyObject source && ItemsControl.ContainerFromElement(marks,source) is ListBoxItem)LocateMark();
+        };
+        ReviewPane.Child=root;ReviewPane.Visibility=Visibility.Visible;
+        DisplayReview();
+        var caret=new ManuscriptMap(Editor.Document).Offset(Editor.Selection.Start);
+        var comments=marks.Items.OfType<ReviewEntry>().Where(x=>x.Kind==ReviewKind.Comment).ToArray();
+        var first=comments.FirstOrDefault(x=>x.Start<=caret && caret<=x.End)??comments.FirstOrDefault();
+        if(first!=null)marks.SelectedItem=first;
+        LocateMark();
+    }
+    void CloseReview()
+    {
+        ReviewPane.Visibility=Visibility.Collapsed;ReviewPane.Child=null;
+        marks=null;detail=null;trackingBox=null;pendingReveal?.Abort();QueueCommentMarkers();
+        Editor.Focus();
     }
     void MoveMark(int delta)
     {
@@ -163,15 +189,17 @@ public partial class MainWindow
         if(marks?.SelectedItem is not ReviewEntry x)return;
         var map=new ManuscriptMap(Editor.Document);
         var p=map.At(x.Start);
-        Editor.Selection.Select(p,x.Start==x.End?p:map.At(x.End,true));
+        Editor.Selection.Select(x.Start==x.End?p:map.At(x.End,true),p);
         Editor.IsInactiveSelectionHighlightEnabled=true;
-        p.Paragraph?.BringIntoView();
+        RevealReviewLine(x,p);
     }
     void DisplayReview()
     {
+        commentAnchors=null;QueueCommentMarkers();
         int notes=ReviewData.Entries.Count(x=>x.Kind==ReviewKind.Comment),changes=ReviewData.Entries.Count-notes;
         if(trackingItem!=null)trackingItem.IsChecked=ReviewData.Tracking;
         if(reviewItem!=null)reviewItem.Header=$"Comments and Changes… ({notes+changes})";
+        CommentGutter.Visibility=notes>0?Visibility.Visible:Visibility.Collapsed;
         if(marks==null)return;
         trackingBox!.IsChecked=ReviewData.Tracking;
         summary!.Text=$"{changes} pending {(changes==1?"change":"changes")}   ·   {notes} {(notes==1?"comment":"comments")}   ·   Reviewing as {Reviewer}";
@@ -201,7 +229,7 @@ public partial class MainWindow
         if(x==null){detail.Text="Select text to comment on, or turn on tracking and edit the manuscript.";return;}
         marks.ScrollIntoView(x);
         var date=x.Utc==DateTime.MinValue?"":x.Utc.ToLocalTime().ToString("   d MMM yyyy HH:mm");
-        detail.Text=x.Author+date+Environment.NewLine+x.Text.Replace("\v"," ↵ ");
+        detail.Text=x.Author+date+(x.EarlierAuthor==null?"":Environment.NewLine+"Originally inserted by "+x.EarlierAuthor)+Environment.NewLine+x.Text.Replace("\v"," ↵ ");
     }
     void ChangeNote(string action)
     {
@@ -220,12 +248,12 @@ public partial class MainWindow
         else ReviewData.Entries[i]=x with {Resolved=!x.Resolved};
         ResetReview();MarkDirty("Comment updated.");
     }
-    bool ConfirmReview(string message)=>MessageBox.Show(reviewWindow??this,message,"Review",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+    bool ConfirmReview(string message)=>MessageBox.Show(this,message,"Review",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
     void Decide(bool reject,bool all)
     {
         if(all && !ConfirmReview((reject?"Reject":"Accept")+" every pending text change? Comments will remain. Save a copy first if you need the review history."))return;
         try{ApplyDecision(reject,all?null:marks?.SelectedItem as ReviewEntry);LocateMark();}
-        catch(Exception error){MessageBox.Show(reviewWindow??this,error.Message,"Review",MessageBoxButton.OK,MessageBoxImage.Warning);}
+        catch(Exception error){MessageBox.Show(this,error.Message,"Review",MessageBoxButton.OK,MessageBoxImage.Warning);}
     }
     void ApplyDecision(bool reject,ReviewEntry? only)
     {
@@ -248,7 +276,8 @@ public partial class MainWindow
             foreach(var id in ids)
             {
                 var x=ReviewData.Entries.Single(t=>t.Id==id);
-                if(!reject){ReviewData.Entries.Remove(x);continue;}
+                // Rejecting both stages of a deleted insertion leaves no original text.
+                if(!reject || (only==null && x.EarlierAuthor!=null)){ReviewData.Entries.Remove(x);continue;}
                 var p=map.At(x.Start);
                 var q=x.Start==x.End?p:map.At(x.End,true);
                 if(p.Paragraph?.Parent!=q.Paragraph?.Parent || map.Text[x.Start..x.End].Contains('\ufffc'))
@@ -261,6 +290,7 @@ public partial class MainWindow
                     throw new InvalidOperationException("The layout prevented an exact reversal. Check the original document before continuing.");
                 ReviewData.Entries.Remove(x);
                 ReviewData.Splice(map.Text,after.Text,x.Start,x.End,x.Start+value.Length,Reviewer,false);
+                if(x.EarlierAuthor!=null)ReviewData.Entries.Add(x.EarlierInsertion());
                 map=after;
             }
             complete=true;

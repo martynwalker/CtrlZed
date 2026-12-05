@@ -26,6 +26,10 @@ The previous accepted baseline was **[Beta 52 (0.52.0)](https://github.com/marty
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
 
+### Beta 56.1 — comment navigation and Word working copies
+
+Click a margin marker in either editing view to open the [review pane](docs/REVIEW.md) and select the passage. Word files with supported nested edits, formatting history and inserted pictures can now open as working copies.
+
 ### Beta 56 — comments and tracked changes
 
 Use **Review → Track Changes** and **Review → Comments and Changes** to review text edits and manage comments. The [review guide](docs/REVIEW.md) explains Word exchange and its limits.

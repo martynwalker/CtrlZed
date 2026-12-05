@@ -32,8 +32,7 @@ public partial class MainWindow
             ResetReview();ShowReview();PumpInput();
             marks!.SelectedItem=ReviewData.Entries.Last();LocateMark();
             RequireReliability(Editor.Selection.Text=="blue boat","Comment navigation selected the wrong text.");
-            CaptureReliabilityWindow(reviewWindow!,"CtrlZed56Review.png");
-            reviewWindow!.Close();
+            CloseReview();
             using var native=new MemoryStream();WriteCzdArchive(native);native.Position=0;
             var package=ReadCzdArchive(native);Editor.Document=package.Document;ApplyRecoveredSettings(package.Settings!);ResetReview();
             RequireReliability(ReviewData.Tracking && ReviewData.Entries.Count==3,"Native round trip lost review data.");
@@ -68,6 +67,8 @@ public partial class MainWindow
             RequireReliability(mapped.Text=="Before different formatting{date}" &&
                 new TextRange(mapped.At(9),mapped.At(16,true)).Text=="fferent","Mixed formatting and displayed fields shifted the review range.");
             VerifyReviewSplices();
+            VerifyComplexReview(file);
+            VerifyCommentLines(report);
             report.AppendLine("PASS: Beta 56 review navigation, replacement, Undo/Redo, CZD, print, DOCX, accept/reject, legacy comment, paragraph insertion and repeated edits.");
         }
         finally{if(File.Exists(file))File.Delete(file);}
@@ -119,6 +120,91 @@ public partial class MainWindow
                 }
                 RequireReliability(restored==original,"Repeated edits failed to restore the original text.");
             }
+        }
+    }
+    void VerifyComplexReview(string path)
+    {
+        // Build a fictional document with nested edits, a proofing boundary,
+        // historical formatting, a changed paragraph mark and a tracked picture.
+        var image=System.Windows.Media.Imaging.BitmapSource.Create(2,2,96,96,System.Windows.Media.PixelFormats.Bgra32,null,new byte[16],8);
+        var picture=new System.Windows.Controls.Image{Source=image,Width=18,Height=18};
+        DocxInterop.Save(path,new FlowDocument(new Paragraph(new InlineUIContainer(picture))));
+        using(var package=WordprocessingDocument.Open(path,true))
+        {
+            var doc=package.MainDocumentPart!.Document!;
+            var run=(W.Run)doc.Descendants<W.Drawing>().Single().Parent!.CloneNode(true);
+            doc.Body=new W.Body("""
+                <w:body xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                <w:p><w:pPr><w:rPr><w:ins w:id="1" w:author="Alex"/><w:del w:id="2" w:author="Jo"/></w:rPr></w:pPr>
+                <w:r><w:t xml:space="preserve">The </w:t></w:r>
+                <w:ins w:id="3" w:author="Alex"><w:proofErr w:type="spellStart"/>
+                <w:r><w:rPr><w:b/><w:rPrChange w:id="4" w:author="Jo"><w:rPr/></w:rPrChange></w:rPr><w:t>blue</w:t></w:r>
+                <w:proofErr w:type="spellEnd"/><w:del w:id="5" w:author="Jo"><w:r><w:delText>grey</w:delText></w:r></w:del></w:ins></w:p>
+                <w:p><w:r><w:t xml:space="preserve"> boat</w:t></w:r></w:p></w:body>
+                """);
+            doc.Body.Elements<W.Paragraph>().Last().Append(new W.InsertedRun(run){Author="Alex",Id="6"});
+            doc.Save();
+        }
+        var original=File.ReadAllBytes(path);
+        Editor.Document=DocxInterop.Load(path);ResetReview();
+        RequireReliability(ReviewData.ImportNotice!=null && new ManuscriptMap(Editor.Document).Text=="The blue boat\ufffc","Complex Word final text or picture was lost.");
+        RequireReliability(ReviewData.Entries.Count(x=>x.EarlierAuthor=="Alex")==2,"Nested edits lost their original author.");
+        RequireReliability(File.ReadAllBytes(path).SequenceEqual(original),"The Word original changed on open.");
+        reviewOriginals.Add(Path.GetFullPath(path));
+        bool protectedOriginal=false;
+        try{CheckReviewDestination(path);}catch(InvalidOperationException){protectedOriginal=true;}
+        finally{reviewOriginals.Remove(Path.GetFullPath(path));}
+        RequireReliability(protectedOriginal,"The working copy could overwrite the Word original.");
+        string copy=path+".copy.docx";
+        try
+        {
+            DocxInterop.Save(copy,Editor.Document);
+            Editor.Document=DocxInterop.Load(copy);ResetReview();
+            RequireReliability(ReviewData.Entries.Count(x=>x.EarlierAuthor=="Alex")==2,"Nested changes did not survive DOCX exchange.");
+            ApplyDecision(true,ReviewData.Entries.Single(x=>x.Text=="grey"));
+            RequireReliability(ReviewData.Entries.Any(x=>x.Kind==ReviewKind.Insert && x.Text=="grey" && x.Author=="Alex"),"Rejecting a nested deletion lost the earlier proposal.");
+            ApplyDecision(true,null);
+            RequireReliability(new ManuscriptMap(Editor.Document).Text=="The  boat\ufffc","Rejecting all restored text that was never in the original.");
+        }
+        finally{if(File.Exists(copy))File.Delete(copy);}
+    }
+
+    void VerifyCommentLines(StringBuilder report)
+    {
+        foreach(var mode in new[]{EditorViewMode.Continuous,EditorViewMode.Paged})
+        {
+            ApplyBeta35ViewMode(mode,false);
+            zoomPercent=mode==EditorViewMode.Continuous?100:125;ApplyZoom();
+            var doc=new FlowDocument();
+            for(int i=0;i<85;i++)doc.Blocks.Add(new Paragraph(new Run($"Log entry {i+1}. The tide was turning as the launch left the harbour.")));
+            Editor.Document=doc;ApplyPage();
+            var map=new ManuscriptMap(doc);
+            int at=map.Text.IndexOf("The tide",map.Text.IndexOf("Log entry 68.",StringComparison.Ordinal),StringComparison.Ordinal);
+            var note=new ReviewEntry(ReviewKind.Comment,at,at+8,"Does the tide turn before the launch leaves?","Jo Ellis",DateTime.UtcNow);
+            ReviewData.Entries.Add(note);
+            ReviewData.Entries.Add(new ReviewEntry(ReviewKind.Comment,0,0,"Check the opening date.","Alex Morgan",DateTime.UtcNow));
+            ResetReview();RefreshBeta46PagedEditingLayout();PumpInput();
+            if(mode==EditorViewMode.Paged)FreshPagedLayout();
+            Editor.Selection.Select(map.At(0),map.At(0));ManuscriptScroll.ScrollToTop();PumpInput();
+            ShowReview();PumpInput();
+            RequireReliability(ManuscriptScroll.VerticalOffset<50,"Opening a point comment missed the first line.");
+            MoveMark(1);PumpInput();PumpInput();
+            void CheckLine()
+            {
+                var rect=PagedEditor.GetProjectedCharacterRect(map.At(at));
+                var pt=PagedEditor.TranslatePoint(rect.TopLeft,ManuscriptScroll);
+                RequireReliability(Editor.Selection.Text=="The tide" && pt.Y>=0 && pt.Y<ManuscriptScroll.ViewportHeight,$"{mode} missed the selected line at {pt.Y}, scroll {ManuscriptScroll.VerticalOffset}.");
+                var marker=CommentOverlay.Children.OfType<System.Windows.Controls.Button>().Single(x=>Equals(x.Tag,note.Id));
+                RequireReliability(Math.Abs(System.Windows.Controls.Canvas.GetTop(marker)+11-pt.Y)<25,"Comment marker and text are on different lines.");
+            }
+            CheckLine();CloseReview();PumpInput();PumpInput();
+            var button=CommentOverlay.Children.OfType<System.Windows.Controls.Button>().Single(x=>Equals(x.Tag,note.Id));
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));PumpInput();PumpInput();
+            CheckLine();
+            RequireReliability(Equals(marks?.SelectedItem,note) && ReviewPane.IsVisible,"Clicking a margin marker failed to open its comment.");
+            CaptureReliabilityWindow(this,mode==EditorViewMode.Paged?"CtrlZed561Paged.png":"CtrlZed561Continuous.png");
+            CloseReview();PumpInput();
+            report.AppendLine($"PASS: {mode} point comment, distant line selection, aligned margin marker and click to reopen.");
         }
     }
 }

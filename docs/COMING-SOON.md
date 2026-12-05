@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 56, 4 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 56.1, 5 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -26,7 +26,7 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 ## Page editing and publishing fidelity
 
-Further work remains on field-code and comment display, complex tables, oversized objects and advanced publishing layout. Current Continuous and Page Editing views, navigation, preview and printing are available; this item does not mean that page editing itself is still waiting to be built.
+Further work remains on field-code display, complex tables, oversized objects and advanced publishing layout. Current Continuous and Page Editing views, navigation, preview and printing are available; this item does not mean that page editing itself is still waiting to be built.
 
 The reported floating-picture display behaviour in Page Editing remains a separate, explicitly deferred low-priority [issue #30](https://github.com/martynwalker/CtrlZed/issues/30). It should not be described as resolved by unrelated writing-tool work.
 
@@ -46,7 +46,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Remaining work includes threaded Word comments, rich deleted formatting, tracked moves and formatting changes, markup outside the main body, and advanced publishing layouts.
+Remaining work includes threaded Word comments, rich deleted formatting, tracked moves and formatting changes, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
 
 ## Keeping this page current
 

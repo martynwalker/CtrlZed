@@ -1,10 +1,14 @@
-# CtrlZed — Beta 56 release record and queue
+# CtrlZed — Beta 56.1 release record and queue
 
-Updated 4 December 2026.
+Updated 5 December 2026.
 
 ## Baselines and acceptance
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) is the current development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`. Beta 55 remains the accepted baseline pending user testing of Beta 56.
+
+## Implemented in Beta 56.1
+
+The [review pane](REVIEW.md) navigates to individual lines and shows clickable, non-printing comment markers in both editing views. Word import reads nested edits and offers a separate working copy when formatting history or tracked picture insertions need the original.
 
 ## Implemented in Beta 56
 

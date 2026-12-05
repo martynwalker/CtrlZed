@@ -94,6 +94,7 @@ public partial class MainWindow
         if(restoreFields)SetFieldValuesVisible(false);
         try
         {
+            CheckReviewDestination(path);
             var extension=Path.GetExtension(path).ToLowerInvariant();
             if(extension==".docx")
             {

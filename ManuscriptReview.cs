@@ -74,9 +74,13 @@ internal sealed record ReviewEntry(ReviewKind Kind,int Start,int End,string Text
 {
     public string Id {get;init;}=Guid.NewGuid().ToString("N");
     public bool Resolved {get;init;}
+    // Word can record one reviewer deleting a second reviewer's pending insertion.
+    public string? EarlierAuthor {get;init;}
+    public DateTime EarlierUtc {get;init;}
+    public ReviewEntry EarlierInsertion()=>new(ReviewKind.Insert,Start,Start+Text.Length,Text,EarlierAuthor!,EarlierUtc);
     public override string ToString()
     {
-        var label=Kind switch {ReviewKind.Insert=>"Inserted",ReviewKind.Delete=>"Deleted",_=>Resolved?"Resolved":"Comment"};
+        var label=Kind switch {ReviewKind.Insert=>"Inserted",ReviewKind.Delete=>EarlierAuthor==null?"Deleted":"Deleted insertion",_=>Resolved?"Resolved":"Comment"};
         var line=Text.Replace("\r","").Replace("\n"," ¶ ").Replace("\v"," ↵ ");
         return $"{label}   ·   {Author}    {(line.Length>110?line[..110]+"…":line)}";
     }
@@ -87,6 +91,8 @@ internal sealed class ManuscriptReview
     static readonly ConditionalWeakTable<FlowDocument,ManuscriptReview> states=new();
     public static ManuscriptReview For(FlowDocument d)=>states.GetValue(d,_=>new());
     public static void Set(FlowDocument d,ManuscriptReview value){states.Remove(d);states.Add(d,value);}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ImportNotice {get;set;}
     public bool Tracking {get;set;}
     public List<ReviewEntry> Entries {get;set;}=new();
     public bool Active=>Tracking || Entries.Count!=0;
@@ -174,7 +180,7 @@ internal sealed class ManuscriptReview
         foreach(var x in result.OrderBy(x=>x.Start).ThenBy(x=>x.Kind==ReviewKind.Insert?1:0))
         {
             var p=Entries.LastOrDefault();
-            if(record && p!=null && p.Kind==x.Kind && x.Kind!=ReviewKind.Comment && p.Author==x.Author &&
+            if(record && p!=null && p.EarlierAuthor==null && x.EarlierAuthor==null && p.Kind==x.Kind && x.Kind!=ReviewKind.Comment && p.Author==x.Author &&
                p.End==x.Start && Math.Abs((p.Utc-x.Utc).TotalSeconds)<60)
                 Entries[^1]=p with {End=x.End,Text=p.Text+x.Text};
             else Entries.Add(x);

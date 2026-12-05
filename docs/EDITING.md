@@ -1,4 +1,4 @@
-# Editing and documents — Beta 56
+# Editing and documents — Beta 56.1
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -138,7 +138,7 @@ Supported SVG scope includes outlined paths/basic shapes, groups and solid paint
 
 ## Comments
 
-Select a passage and choose **Insert → Comment…**. Open **Review → Comments and Changes** to find, edit, resolve or delete notes and review proposed text edits. See [Comments and tracked changes](REVIEW.md) for Word exchange and printing.
+Select a passage and choose **Insert → Comment…**. Click the margin marker in either editing view, or open **Review → Comments and Changes** to find, edit, resolve or delete notes and review proposed text edits. See [Comments and tracked changes](REVIEW.md) for Word exchange and printing.
 
 ## Pages, navigation and printing
 
