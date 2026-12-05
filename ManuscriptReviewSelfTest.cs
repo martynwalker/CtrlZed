@@ -193,7 +193,7 @@ public partial class MainWindow
             {
                 var rect=PagedEditor.GetProjectedCharacterRect(map.At(at));
                 var pt=PagedEditor.TranslatePoint(rect.TopLeft,ManuscriptScroll);
-                RequireReliability(Editor.Selection.Text=="The tide" && pt.Y>=0 && pt.Y<ManuscriptScroll.ViewportHeight,$"{mode} missed the selected line at {pt.Y}, scroll {ManuscriptScroll.VerticalOffset}.");
+                RequireReliability(Editor.Selection.Text=="The tide" && pt.Y>=0 && pt.Y<ManuscriptScroll.ViewportHeight,$"{mode} missed the selected line at {pt.Y}, scroll {ManuscriptScroll.VerticalOffset}, extent {ManuscriptScroll.ExtentHeight}, paper {PagedEditor.ActualHeight}, editor {Editor.ActualHeight}, selection {Editor.Selection.Text}, viewport {ManuscriptScroll.ViewportHeight}.");
                 var marker=CommentOverlay.Children.OfType<System.Windows.Controls.Button>().Single(x=>Equals(x.Tag,note.Id));
                 RequireReliability(Math.Abs(System.Windows.Controls.Canvas.GetTop(marker)+11-pt.Y)<25,"Comment marker and text are on different lines.");
             }

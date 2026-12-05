@@ -230,6 +230,7 @@ public sealed class PagedEditorHost : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        viewport.ReportFullHeight=!IsPaged;
         viewport.Measure(new Size(BodyWidth,double.PositiveInfinity));
         RebuildEffectiveStarts(false);
         var height=IsPaged?PageCount*HeightOfPaper+(PageCount-1)*Gap:
@@ -655,10 +656,20 @@ public sealed class PagedEditorHost : Panel
                 InvalidateArrange();
             }
         }
+        bool reportFullHeight;
+        public bool ReportFullHeight
+        {
+            get=>reportFullHeight;
+            set{if(reportFullHeight==value)return;reportFullHeight=value;InvalidateMeasure();}
+        }
         public Size NativeSize {get;private set;}
         protected override Size MeasureOverride(Size availableSize)
         {
             NativeSize=base.MeasureOverride(new Size(availableSize.Width,double.PositiveInfinity));
+            // Continuous editing needs the entire height, including changes after
+            // deferred text layout. Returning zero hides those changes from the
+            // parent and can leave the outer scrollbar limited to a single sheet.
+            if(ReportFullHeight)return NativeSize;
             // The host owns the full document extent. This child viewport must
             // request only its page slot, otherwise ArrangeCore may enlarge it
             // to the complete bottomless document before applying our clip.

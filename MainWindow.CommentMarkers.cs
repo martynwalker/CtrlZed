@@ -31,6 +31,7 @@ public partial class MainWindow
         void Reveal(int attempts)
         {
             if(!ReferenceEquals(document,Editor.Document) || (marks?.SelectedItem as ReviewEntry)?.Id!=entry.Id)return;
+            if(!PagedEditor.IsPaged)PagedEditor.InvalidateMeasure();
             UpdateLayout();
             if(beta46PagedGeometryDirty)UpdateBeta46PagedGeometry();
             PagedEditor.ActivatePageForCaret();
