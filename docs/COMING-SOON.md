@@ -24,6 +24,12 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme assistance are also already implemented. See [Language Assistance](LANGUAGE-ASSISTANCE.md) and [Word Choice & Poetry](WORD-CHOICE-POETRY.md).
 
+## Table editing
+
+Planned controls will let you insert and delete rows and columns, adjust row heights and set each column to **Text** or **Number**. In a Number column, decimal points will line up even when entries have different numbers of decimal places. Whole numbers will align by their units digit without adding trailing zeroes.
+
+See the [table editing requirements](NEXT-RELEASE.md#table-editing).
+
 ## Page editing and publishing fidelity
 
 Further work remains on field-code display, complex tables, oversized objects and advanced publishing layout. Current Continuous and Page Editing views, navigation, preview and printing are available; this item does not mean that page editing itself is still waiting to be built.
