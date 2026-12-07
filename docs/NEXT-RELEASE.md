@@ -270,3 +270,14 @@ Beta 55 Windows build, all functional regressions, packaging and publication pas
 ## Remaining queue
 
 The current [Coming Soon page](COMING-SOON.md) and remaining [language-intelligence backlog](https://github.com/martynwalker/CtrlZed/issues/17) remain separate. This release does not claim to deliver complete page-editing fidelity for fields/comments and advanced layout, broader online font-catalogues and variable-font support, experimental generated fonts, further SVG artwork support, Bitwarden integration or complete Word publishing fidelity.
+
+### Table editing
+
+Queued on 7 December 2026. No release has been assigned.
+
+- Insert rows above or below the selection and columns to its left or right. Delete selected rows or columns without disturbing the contents or formatting of the remaining cells.
+- Adjust the height of one or more rows. Offer dragging, an exact height in millimetres and a return to automatic sizing.
+- Let the writer set each column to **Text** or **Number**. Preserve the original entries when switching. Text must retain leading zeroes and ordinary paragraph alignment.
+- In a Number column, align decimal points at a fixed horizontal position within the column. Align whole numbers as though the decimal point followed the last digit. Preserve the precision entered and allow text headings.
+
+Check with `1,234.50`, `−7.2`, `0.005` and `42` in the same column. The decimal points should line up, with the units digit of `42` directly beneath the other units digits. Check Undo and Redo, native `.czd` save and reopen, print preview and printed output.
