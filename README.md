@@ -10,17 +10,17 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) is available for testing. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`. User acceptance is pending.
+[Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 8 December 2026. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`.
 
 [Beta 57](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.0-beta.57) introduced row sizing and decimal alignment. Martyn confirmed that row sizing worked well and requested column sizing and control of the table’s width and position on 8 December 2026.
 
-[Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the **accepted baseline** for future development. Martyn confirmed the review highlighting fix and passed this build on 5 December 2026. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`.
+[Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) was the previous accepted baseline. Martyn confirmed the review highlighting fix and passed this build on 5 December 2026. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`.
 
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
 
-The previous accepted baseline was **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
+An earlier accepted baseline was **[Beta 55 (0.55.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.55.0-beta.55)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/46621627705) on source `5fcb4a86f1ab3ec7aa676beac47452a06023384d`, including packaging and publication. **Martyn confirmed Beta 55 as a pass on 4 December 2026.**
 
 An earlier accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.52.0-beta.52)**. Its [full Windows release gate passed](https://github.com/martynwalker/CtrlZed/actions/runs/45457086330) on source `9a14abbacfcc5218660767463c557ff336987ad6`, including packaging and publication. **Martyn confirmed Beta 52 and Story Workshop as a first-time pass on 25 November 2026.**
 
