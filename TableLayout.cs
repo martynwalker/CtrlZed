@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Data;
 using System.Windows.Media;
 
 namespace CtrlZed;
@@ -19,12 +20,20 @@ internal static class TableLayout
     internal sealed record Saved(int Table,int Row,int Column,Cell Format);
     static readonly DependencyProperty FormatProperty=DependencyProperty.RegisterAttached(
         "CellFormat",typeof(Cell),typeof(TableLayout),new FrameworkPropertyMetadata(null,
-            FrameworkPropertyMetadataOptions.AffectsMeasure, (d,e)=>{
-                if(e.NewValue==null && d is TableCell c && styles.TryGetValue(c,out var s)){c.Style=s.Original;styles.Remove(c);}
-            }));
+            FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-    sealed record Previous(Style? Original);
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TableCell,Previous> styles=new();
+    // Setting Style itself is undoable in WPF. Install it once, in the
+    // explicit command, then update only this non-typographic input. A
+    // setter binding supplies Padding without a local formatting change.
+    static readonly DependencyProperty DisplayPaddingProperty=DependencyProperty.RegisterAttached(
+        "DisplayPadding",typeof(Thickness),typeof(TableLayout),new PropertyMetadata(new Thickness(0)));
+    static Style PaddingStyle(Style? original)
+    {
+        var style=new Style(typeof(TableCell),original);
+        var binding=new Binding{RelativeSource=RelativeSource.Self,Path=new PropertyPath(DisplayPaddingProperty),Mode=BindingMode.OneWay};
+        style.Setters.Add(new Setter(TableCell.PaddingProperty,binding));
+        return style;
+    }
     static double Finite(double n)=>double.IsFinite(n)?n:0;
     internal static Cell? Stored(TableCell c)=>(Cell?)c.GetValue(FormatProperty);
     internal static Cell Read(TableCell c)=>Stored(c)??new(false,0,Finite(c.Padding.Left),Finite(c.Padding.Top),
@@ -34,9 +43,16 @@ internal static class TableLayout
     {
         if(!f.Number && f.Height==0)
         {
+            if(Stored(c)==null)return;
+            c.Style=c.Style?.BasedOn;
             c.ClearValue(FormatProperty);
             c.Padding=f.Base;
             return;
+        }
+        if(Stored(c)==null)
+        {
+            c.SetValue(DisplayPaddingProperty,f.Base);
+            c.Style=PaddingStyle(c.Style);
         }
         c.SetValue(FormatProperty,f);
         c.ClearValue(TableCell.PaddingProperty);
@@ -187,11 +203,7 @@ internal static class TableLayout
         {
             var pad=new Thickness(Math.Min(32000,f.Left+(prefix.HasValue?widths[i]-prefix.Value:0)),
                 f.Top,f.Right,Math.Min(32000,f.Bottom+extra));
-            if(c.Padding==pad)continue;
-            var original=styles.GetValue(c,key=>new Previous(key.Style)).Original;
-            var style=new Style(typeof(TableCell),original);
-            style.Setters.Add(new Setter(TableCell.PaddingProperty,pad));
-            c.Style=style;
+            if((Thickness)c.GetValue(DisplayPaddingProperty)!=pad)c.SetValue(DisplayPaddingProperty,pad);
         }
     }
 }

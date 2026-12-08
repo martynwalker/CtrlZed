@@ -37,23 +37,42 @@ public partial class MainWindow
                 var p=(Paragraph)c.Blocks.FirstBlock!;
                 Check(TableLayout.Read(c).Number && new TextRange(p.ContentStart,p.ContentEnd).Text==values[i],"value or type lost");
                 if(i==0)continue;
-                var run=p.Inlines.OfType<Run>().First(r=>r.Text.Length>0);
                 int index=values[i].IndexOf('.');
-                var point=index<0?run.ContentEnd:run.ContentStart.GetPositionAtOffset(index)!;
+                var point=p.ContentStart;
+                int remaining=index<0?values[i].Length:index;
+                while(remaining>0)
+                {
+                    int count=Math.Min(remaining,point.GetTextRunLength(LogicalDirection.Forward));
+                    point=count>0?point.GetPositionAtOffset(count)!:point.GetNextContextPosition(LogicalDirection.Forward)!;
+                    remaining-=count;
+                }
                 var rect=point.GetCharacterRect(index<0?LogicalDirection.Backward:LogicalDirection.Forward);
                 Check(!rect.IsEmpty,"missing rendered caret position");
                 xs.Add(rect.X);
             }
             Check(xs.Max()-xs.Min()<2,"decimal positions differ: "+string.Join(", ",xs));
         }
+        Editor.Selection.Select(g.Rows[1].Cells[0].ContentStart.GetInsertionPosition(LogicalDirection.Forward),
+            g.Rows[2].Cells[0].ContentEnd.GetInsertionPosition(LogicalDirection.Backward));
+        Check(SelectedCells() is {Top:1,Bottom:2,Left:0,Right:0},"selection included the neighbouring column");
+        Editor.Selection.Select(g.Rows[1].Cells[0].ContentStart.GetInsertionPosition(LogicalDirection.Forward),
+            g.Rows[2].Cells[1].ContentEnd.GetInsertionPosition(LogicalDirection.Backward));
+        Check(SelectedCells() is {Top:1,Bottom:2,Left:0,Right:1},"selection ending at row boundary");
+        Editor.CaretPosition=g.Rows[1].Cells[1].ContentStart.GetInsertionPosition(LogicalDirection.Forward);
         EditTable(At(1,1),"Number");VerifyNumbers();
         Editor.Undo();Settle();
         Check(!TableLayout.Read(g.Rows[1].Cells[1]).Number,"Undo column type");
         Editor.Redo();VerifyNumbers();
         var typed=((Paragraph)g.Rows[1].Cells[1].Blocks.FirstBlock!).Inlines.OfType<Run>().First();
-        typed.Text=values[1]="123,456.50";
+        Editor.Selection.Select(typed.ContentStart,typed.ContentEnd);
+        Editor.Selection.Text=values[1]="123,456.50";
         VerifyNumbers();
-        typed.Text=values[1]="1,234.50";
+        values[1]="1,234.50";
+        Editor.Undo();
+        VerifyNumbers();
+        Editor.Redo();values[1]="123,456.50";
+        VerifyNumbers();
+        Editor.Undo();values[1]="1,234.50";
         VerifyNumbers();
         EditTable(At(1,1) with {Bottom=2},"Height",15*TableLayout.Mm);
         Settle();

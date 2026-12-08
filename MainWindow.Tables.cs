@@ -20,7 +20,10 @@ public partial class MainWindow
     TableRange? SelectedCells()
     {
         var a=CellAt(Editor.Selection.Start)??CellAt(Editor.Selection.Start.GetInsertionPosition(LogicalDirection.Forward));
-        var b=Editor.Selection.IsEmpty?a:CellAt(Editor.Selection.End.GetInsertionPosition(LogicalDirection.Backward))??CellAt(Editor.Selection.End);
+        // WPF ends a rectangular selection at the first insertion point
+        // *after* the final cell (possibly at the row end). Step back once
+        // so deletion cannot take the neighbouring column with it.
+        var b=Editor.Selection.IsEmpty?a:CellAt(Editor.Selection.End.GetNextInsertionPosition(LogicalDirection.Backward));
         if(a?.Parent is not TableRow first || b?.Parent is not TableRow last ||
             first.Parent is not TableRowGroup group || last.Parent!=group || group.Parent is not Table t)return null;
         int r=group.Rows.IndexOf(first),s=group.Rows.IndexOf(last),i=first.Cells.IndexOf(a),j=last.Cells.IndexOf(b);
