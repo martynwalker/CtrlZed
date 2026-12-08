@@ -1,14 +1,24 @@
-# CtrlZed — Beta 56.2 release record and queue
+# CtrlZed — Beta 57 release record and queue
 
-Updated 5 December 2026.
+Updated 8 December 2026.
 
 ## Baselines and acceptance
+
+[Beta 57 (0.57.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.0-beta.57) is available for testing. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.0-beta.57/CtrlZed-0.57.0-beta.57-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48031087905) passed on `97ed3a03e67bc811f686d129fd574f1418827c73`. User acceptance is pending.
 
 [Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the **accepted baseline** for future development. Martyn confirmed the review highlighting fix and passed this build on 5 December 2026. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`.
 
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 57
+
+### Table editing
+
+The [table guide](EDITING.md#tables) covers insertion on either side of a selection, deletion, row sizing by dragging or millimetres, automatic height and Text or Number columns. The requested height is a minimum so additional lines remain visible. Number aligns a single figure per cell on its decimal point and treats an integer as having an implied point after its last digit.
+
+The Windows regression checks rendered positions before and after editing and reopening, row height and divider detection, column and grid undo, native settings and the print layout copy. Manual checks remain for dragging in both views, physical printing and interchange with desktop Word. Merged cells and editable Word decimal tabs remain outside this release.
 
 ## Implemented in Beta 56.2
 
@@ -270,14 +280,3 @@ Beta 55 Windows build, all functional regressions, packaging and publication pas
 ## Remaining queue
 
 The current [Coming Soon page](COMING-SOON.md) and remaining [language-intelligence backlog](https://github.com/martynwalker/CtrlZed/issues/17) remain separate. This release does not claim to deliver complete page-editing fidelity for fields/comments and advanced layout, broader online font-catalogues and variable-font support, experimental generated fonts, further SVG artwork support, Bitwarden integration or complete Word publishing fidelity.
-
-### Table editing
-
-Queued on 7 December 2026. No release has been assigned.
-
-- Insert rows above or below the selection and columns to its left or right. Delete selected rows or columns without disturbing the contents or formatting of the remaining cells.
-- Adjust the height of one or more rows. Offer dragging, an exact height in millimetres and a return to automatic sizing.
-- Let the writer set each column to **Text** or **Number**. Preserve the original entries when switching. Text must retain leading zeroes and ordinary paragraph alignment.
-- In a Number column, align decimal points at a fixed horizontal position within the column. Align whole numbers as though the decimal point followed the last digit. Preserve the precision entered and allow text headings.
-
-Check with `1,234.50`, `−7.2`, `0.005` and `42` in the same column. The decimal points should line up, with the units digit of `42` directly beneath the other units digits. Check Undo and Redo, native `.czd` save and reopen, print preview and printed output.
