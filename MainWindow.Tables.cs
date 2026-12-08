@@ -63,6 +63,7 @@ public partial class MainWindow
         if((action=="DeleteRows" && bottom-top+1==rows.Count) ||
            (action=="DeleteColumns" && right-left+1==count))
         {Status.Text="Keep at least one row and one column.";return;}
+        formattedTables.GetOrCreateValue(Editor.Document);
         Editor.BeginChange();
         try
         {
@@ -159,10 +160,12 @@ public partial class MainWindow
         EditTable(area,action,height);
     }
 
+    // Ordinary manuscripts never need a full table scan after each keystroke.
+    readonly ConditionalWeakTable<FlowDocument,object> formattedTables=new();
     bool tableRefreshPending;
     void QueueTableRefresh()
     {
-        if(tableRefreshPending || Editor==null)return;
+        if(tableRefreshPending || Editor==null || !formattedTables.TryGetValue(Editor.Document,out _))return;
         tableRefreshPending=true;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
             try {TableLayout.Refresh(Editor.Document);}
@@ -184,6 +187,12 @@ public partial class MainWindow
             for(int i=index;i>=Math.Max(0,index-1);i--)
             {
                 var tr=group.Rows[i];
+                var edge=TableLayout.RowRect(tr);
+                if(edge.Height>0)
+                {
+                    if(point.X<=edge.Right+2 && Math.Abs(point.Y-edge.Bottom)<=4 && Regular(t))return new(t,group,i,i,0,0);
+                    continue;
+                }
                 var c=tr.Cells.FirstOrDefault();
                 var a=c?.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
                 if(c==null || a==null || !a.HasValidLayout)continue;
@@ -200,14 +209,15 @@ public partial class MainWindow
         Editor.PreviewMouseLeftButtonDown+=(_,e)=>{
             var point=e.GetPosition(Editor);
             if(RowEdge(point) is not TableRange area || !Editor.CaptureMouse())return;
+            double initial=TableLayout.Height(area.Group.Rows[area.Top]);
             if(SelectedCells() is TableRange selected && selected.Group==area.Group &&
                selected.Top<=area.Top && selected.Bottom>=area.Top)area=area with {Top=selected.Top,Bottom=selected.Bottom};
-            rowDrag=(area,point.Y,TableLayout.Height(area.Group.Rows[area.Bottom]));
+            rowDrag=(area,point.Y,initial);
             e.Handled=true;
         };
-        Editor.QueryCursor+=(_,e)=>{
+        Editor.AddHandler(Mouse.QueryCursorEvent,new QueryCursorEventHandler((_,e)=>{
             if(rowDrag!=null || RowEdge(Mouse.GetPosition(Editor))!=null){e.Cursor=Cursors.SizeNS;e.Handled=true;}
-        };
+        }),true);
         Editor.PreviewMouseMove+=(_,e)=>{
             if(rowDrag is not {} drag)return;
             double mm=Math.Clamp((drag.Height+e.GetPosition(Editor).Y-drag.Y)/TableLayout.Mm,0.1,1000);

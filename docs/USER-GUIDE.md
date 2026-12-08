@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 56.2**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 57**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -29,7 +29,7 @@ The [Editing guide](EDITING.md) explains these tasks in detail.
 | Apply character emphasis, alignment, lists or text colour | Toolbar and Format menu |
 | Define styles, paragraph settings and style sets | Format → Styles → Edit Styles |
 | Reformat with a chosen style set | Format → Styles → Reformat Document |
-| Insert and alter a table | Insert → Table, then Table menu |
+| [Edit tables, size rows and align decimals](EDITING.md#tables) | Insert → Table, then Table → Row Height or Column Type |
 | [Comment on a passage or review edits](REVIEW.md) | Insert → Comment, Review → Track Changes and Review → Comments and Changes |
 | Insert, resize and layer a picture | Insert → Picture, then the picture's right-click menu |
 | Set up or insert a reusable signature | File → Settings → General; Insert → Signature |

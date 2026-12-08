@@ -450,6 +450,7 @@ public partial class MainWindow : Window
         var workshop=v.StoryWorkshop?.DeepClone();
         var wordplay=v.WordplayWorkshop?.DeepClone();
         RestoreStyleDocumentState(v.Styles);
+        if(v.Tables is {Count:>0})formattedTables.GetOrCreateValue(Editor.Document);
         TableLayout.Restore(Editor.Document,v.Tables);
         QueueTableRefresh();
         pageWidth=v.PageWidth;

@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace CtrlZed;
 
@@ -18,7 +20,7 @@ public partial class MainWindow
         {
             var tr=new TableRow();g.Rows.Add(tr);
             foreach(var s in new[]{"0012",text})
-                tr.Cells.Add(new TableCell(new Paragraph(new Run(s)){Margin=new Thickness(0)}){Padding=new Thickness(5)});
+                tr.Cells.Add(new TableCell(new Paragraph(new Run(s)){Margin=new Thickness(0)}){Padding=new Thickness(5),BorderBrush=Brushes.Gray,BorderThickness=new Thickness(0.5)});
         }
         Editor.Document=new FlowDocument(t);
         Editor.Document.Blocks.Add(new Paragraph());
@@ -48,9 +50,17 @@ public partial class MainWindow
         Editor.Undo();Settle();
         Check(!TableLayout.Read(g.Rows[1].Cells[1]).Number,"Undo column type");
         Editor.Redo();VerifyNumbers();
+        var typed=((Paragraph)g.Rows[1].Cells[1].Blocks.FirstBlock!).Inlines.OfType<Run>().First();
+        typed.Text=values[1]="123,456.50";
+        VerifyNumbers();
+        typed.Text=values[1]="1,234.50";
+        VerifyNumbers();
         EditTable(At(1,1) with {Bottom=2},"Height",15*TableLayout.Mm);
         Settle();
         Check(g.Rows[1].Cells[0].Padding.Bottom>10 && g.Rows[2].Cells[1].Padding.Bottom>10,"multi-row height");
+        var bounds=TableLayout.RowRect(g.Rows[1]);
+        Check(Math.Abs(bounds.Height-15*TableLayout.Mm)<1,$"15 mm row rendered at {bounds.Height} pixels");
+        Check(RowEdge(new Point(bounds.Left-80,bounds.Bottom))?.Top==1,"row divider hit test");
         EditTable(At(1,1),"Above");
         Check(g.Rows.Count==6 && TableLayout.Read(g.Rows[1].Cells[1]).Number,"new row type");
         EditTable(At(1,1),"DeleteRows");
@@ -68,6 +78,10 @@ public partial class MainWindow
         t=TableLayout.Tables(Editor.Document.Blocks).Single();g=t.RowGroups[0];
         VerifyNumbers();
         Check(Math.Abs(TableLayout.Read(g.Rows[1].Cells[0]).Height-15*TableLayout.Mm)<0.01,"native row height");
+        var bitmap=new RenderTargetBitmap((int)Math.Ceiling(ActualWidth),(int)Math.Ceiling(ActualHeight),96,96,PixelFormats.Pbgra32);
+        bitmap.Render(this);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));
+        using(var image=File.Create(Path.Combine(Path.GetTempPath(),"CtrlZed57Tables.png")))png.Save(image);
         var printed=TableLayout.Tables(CloneDocument(forPrint:true).Blocks).Single();
         Check(printed.RowGroups[0].Rows[2].Cells[1].Padding==g.Rows[2].Cells[1].Padding,"print padding");
         Check(CreatePreviewPaginator().PageCount>0,"empty preview");

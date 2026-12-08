@@ -20,7 +20,7 @@ internal static class TableLayout
     static readonly DependencyProperty FormatProperty=DependencyProperty.RegisterAttached(
         "CellFormat",typeof(Cell),typeof(TableLayout),new FrameworkPropertyMetadata(null,
             FrameworkPropertyMetadataOptions.AffectsMeasure, (d,e)=>{
-                if(e.NewValue==null && d is TableCell c && styles.TryGetValue(c,out var s)){c.Style=s.Original;styles.Remove(c);};
+                if(e.NewValue==null && d is TableCell c && styles.TryGetValue(c,out var s)){c.Style=s.Original;styles.Remove(c);}
             }));
 
     sealed record Previous(Style? Original);
@@ -50,7 +50,7 @@ internal static class TableLayout
         var alignment=p?.TextAlignment;
         if(p!=null)
         {
-            if(number && (Prefix(p)!=null || !new TextRange(p.ContentStart,p.ContentEnd).Text.Trim().Any()))
+            if(number && (Prefix(p)!=null || string.IsNullOrWhiteSpace(new TextRange(p.ContentStart,p.ContentEnd).Text)))
                 p.TextAlignment=TextAlignment.Left;
             else if(!number && f.OriginalAlignment is TextAlignment original)p.TextAlignment=original;
         }
@@ -139,7 +139,11 @@ internal static class TableLayout
         }
         return c.Blocks.OfType<Paragraph>().Sum(p=>double.IsFinite(p.LineHeight)?p.LineHeight:p.FontFamily.LineSpacing*p.FontSize);
     }
-    internal static double Height(TableRow row)=>row.Cells.Select(c=>ContentHeight(c)+Finite(c.Padding.Top)+
+    // WPF exposes a caret at the end of each row. Its rectangle spans the
+    // actual row, including wrapped lines, borders and paragraph spacing.
+    internal static Rect RowRect(TableRow row)=>row.ContentEnd.HasValidLayout
+        ?row.ContentEnd.GetCharacterRect(LogicalDirection.Forward):Rect.Empty;
+    internal static double Height(TableRow row)=>RowRect(row) is {Height:>0} bounds?bounds.Height:row.Cells.Select(c=>ContentHeight(c)+Finite(c.Padding.Top)+
         Finite(c.Padding.Bottom)+Finite(c.BorderThickness.Top)+Finite(c.BorderThickness.Bottom)).DefaultIfEmpty().Max();
 
     internal static void Refresh(FlowDocument doc)
@@ -152,19 +156,32 @@ internal static class TableLayout
         var widths=new Dictionary<int,double>();
         var pending=new List<(TableCell cell,Cell f,int col,double? prefix,double extra)>();
         foreach(var row in rows)
-        for(int i=0;i<row.Cells.Count;i++)
         {
-            var c=row.Cells[i];
-            if(Stored(c) is not Cell f)continue;
-            double? prefix=f.Number && c.Blocks.FirstBlock is Paragraph p?Prefix(p):null;
-            if(prefix!=null)
+            double extra=0;
+            if(row.Cells.FirstOrDefault() is TableCell first && Stored(first) is {Height:>0} firstFormat)
             {
-                prefix+=f.Left+Finite(c.BorderThickness.Left);
-                widths[i]=Math.Max(widths.GetValueOrDefault(i),prefix.Value);
+                double previous=Math.Max(0,Finite(first.Padding.Bottom)-firstFormat.Bottom);
+                var rect=RowRect(row);
+                double natural=rect.Height>0?rect.Height-previous:row.Cells.Max(cell=>{
+                    var f=Read(cell);
+                    return ContentHeight(cell)+f.Top+f.Bottom+Finite(cell.BorderThickness.Top)+Finite(cell.BorderThickness.Bottom);
+                });
+                extra=Math.Max(0,firstFormat.Height-natural);
+                // WPF rounds to 1/300 inch. Avoid chasing sub-pixel differences.
+                if(Math.Abs(extra-previous)<0.34)extra=previous;
             }
-            double extra=f.Height<=0?0:Math.Max(0,f.Height-ContentHeight(c)-f.Top-f.Bottom-
-                Finite(c.BorderThickness.Top)-Finite(c.BorderThickness.Bottom));
-            pending.Add((c,f,i,prefix,extra));
+            for(int i=0;i<row.Cells.Count;i++)
+            {
+                var c=row.Cells[i];
+                if(Stored(c) is not Cell f)continue;
+                double? prefix=f.Number && c.Blocks.FirstBlock is Paragraph p?Prefix(p):null;
+                if(prefix!=null)
+                {
+                    prefix+=f.Left+Finite(c.BorderThickness.Left);
+                    widths[i]=Math.Max(widths.GetValueOrDefault(i),prefix.Value);
+                }
+                pending.Add((c,f,i,prefix,extra));
+            }
         }
         foreach(var (c,f,i,prefix,extra) in pending)
         {

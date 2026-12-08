@@ -54,6 +54,21 @@ jobs:
             throw "CtrlZed did not create a responsive main window within 10 seconds."
           }
           Stop-Process -Id $p.Id -Force
+      - name: Table editing, custom styles and paragraph persistence
+        shell: pwsh
+        run: |
+          $t = Start-Process -FilePath "artifacts/CtrlZed/CtrlZed.exe" -ArgumentList "--style45-test" -PassThru
+          if (-not $t.WaitForExit(90000)) {
+            Stop-Process -Id $t.Id -Force -ErrorAction SilentlyContinue
+            throw "Custom styles and paragraph persistence timed out."
+          }
+          $report = Join-Path $env:TEMP "CtrlZed45StyleSelfTest.txt"
+          if (Test-Path $report) { Get-Content $report }
+          if ($t.ExitCode -ne 0) {
+            $failure = Join-Path $env:TEMP "CtrlZedSelfTestFailure.txt"
+            if (Test-Path $failure) { Get-Content $failure }
+            throw "Custom styles and paragraph persistence failed with code $($t.ExitCode)"
+          }
       - name: Manuscript review, Word exchange and maintained Help links
         shell: pwsh
         run: |
@@ -184,21 +199,6 @@ jobs:
             if (Test-Path $failure) { Get-Content $failure }
             throw "Menu responsiveness test failed with code $($t.ExitCode)"
           }
-      - name: Custom styles and paragraph persistence
-        shell: pwsh
-        run: |
-          $t = Start-Process -FilePath "artifacts/CtrlZed/CtrlZed.exe" -ArgumentList "--style45-test" -PassThru
-          if (-not $t.WaitForExit(90000)) {
-            Stop-Process -Id $t.Id -Force -ErrorAction SilentlyContinue
-            throw "Custom styles and paragraph persistence timed out."
-          }
-          $report = Join-Path $env:TEMP "CtrlZed45StyleSelfTest.txt"
-          if (Test-Path $report) { Get-Content $report }
-          if ($t.ExitCode -ne 0) {
-            $failure = Join-Path $env:TEMP "CtrlZedSelfTestFailure.txt"
-            if (Test-Path $failure) { Get-Content $failure }
-            throw "Custom styles and paragraph persistence failed with code $($t.ExitCode)"
-          }
       - name: Text colour menu toolbar and rich editing regression
         shell: pwsh
         run: |
@@ -293,7 +293,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          foreach ($name in @("CtrlZed46Layout.png", "CtrlZed46Page2.png", "CtrlZed47SignaturePreview.png", "CtrlZed48SentenceCompletion.png", "CtrlZed49FontFinder.png", "CtrlZed50OnlineFonts.png", "CtrlZed501TextColour.png", "CtrlZed51CharacterVoice.png", "CtrlZed52StoryWorkshop.png", "CtrlZed53WordplayWorkshop.png", "CtrlZed531WordplayBusy.png", "CtrlZed531StoryBusy.png", "CtrlZed531WorkshopError.png", "CtrlZed531WorkshopSuccess.png", "CtrlZed54AiSettings.png", "CtrlZed54WordplayProviders.png", "CtrlZed54StoryProviders.png", "CtrlZed55HelpMenu.png", "CtrlZed561Continuous.png", "CtrlZed561Paged.png", "CtrlZed562Continuous.png", "CtrlZed562Paged.png")) {
+          foreach ($name in @("CtrlZed57Tables.png", "CtrlZed46Layout.png", "CtrlZed46Page2.png", "CtrlZed47SignaturePreview.png", "CtrlZed48SentenceCompletion.png", "CtrlZed49FontFinder.png", "CtrlZed50OnlineFonts.png", "CtrlZed501TextColour.png", "CtrlZed51CharacterVoice.png", "CtrlZed52StoryWorkshop.png", "CtrlZed53WordplayWorkshop.png", "CtrlZed531WordplayBusy.png", "CtrlZed531StoryBusy.png", "CtrlZed531WorkshopError.png", "CtrlZed531WorkshopSuccess.png", "CtrlZed54AiSettings.png", "CtrlZed54WordplayProviders.png", "CtrlZed54StoryProviders.png", "CtrlZed55HelpMenu.png", "CtrlZed561Continuous.png", "CtrlZed561Paged.png", "CtrlZed562Continuous.png", "CtrlZed562Paged.png")) {
             $path = Join-Path $env:TEMP $name
             if (Test-Path $path) {
               $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))
@@ -351,7 +351,7 @@ jobs:
           $tag = "v$version"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release delete $tag --yes --cleanup-tag
+            throw "Release $tag already exists. Use a new version."
           }
           $display = $version -replace '-beta\.', ' beta '
           gh release create $tag "artifacts/$base.zip" "artifacts/$base.sha256" --prerelease --target "${{ github.sha }}" --title "CtrlZed $display" --notes "Beta 57 adds table editing on all four sides, row height controls and decimal alignment. Use Table > Column Type > Number. Save as .czd to retain the settings. Rows expand to fit their contents. Please check the new controls in both editing views."

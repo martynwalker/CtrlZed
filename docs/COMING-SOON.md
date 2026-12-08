@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 56.2, 5 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 57, 8 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -10,6 +10,7 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 | Capability | Current use |
 | --- | --- |
+| Table editing | [Tables](EDITING.md#tables) covers inserting and deleting rows and columns, row heights and decimal alignment |
 | Comments and tracked text edits | [Review](REVIEW.md) covers native storage, Word exchange and review decisions |
 | Finding installed fonts by name or description, with optional AI ranking | [Find a Font](FONT-FINDER.md) provides installed-family discovery and real previews |
 | Online font discovery, preview downloads and Windows-user installation | [Google Fonts](ONLINE-FONTS.md) supplies a supported static-family catalogue with licence information, verified previews and optional installation |
@@ -23,12 +24,6 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 | Central AI configuration and workshop provider choices | [AI Settings](AI-SETTINGS.md) manages direct keys, models and the saved default; each workshop can choose its own provider locally |
 
 Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme assistance are also already implemented. See [Language Assistance](LANGUAGE-ASSISTANCE.md) and [Word Choice & Poetry](WORD-CHOICE-POETRY.md).
-
-## Table editing
-
-Planned controls will let you insert and delete rows and columns, adjust row heights and set each column to **Text** or **Number**. In a Number column, decimal points will line up even when entries have different numbers of decimal places. Whole numbers will align by their units digit without adding trailing zeroes.
-
-See the [table editing requirements](NEXT-RELEASE.md#table-editing).
 
 ## Page editing and publishing fidelity
 
