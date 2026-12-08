@@ -10,7 +10,9 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 57 (0.57.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.0-beta.57) is available for testing. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.0-beta.57/CtrlZed-0.57.0-beta.57-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48031087905) passed on `97ed3a03e67bc811f686d129fd574f1418827c73`. User acceptance is pending.
+[Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) is available for testing. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`. User acceptance is pending.
+
+[Beta 57](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.0-beta.57) introduced row sizing and decimal alignment. Martyn confirmed that row sizing worked well and requested column sizing and control of the table’s width and position on 8 December 2026.
 
 [Beta 56.2 (0.56.2)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.2-beta.56.2) is the **accepted baseline** for future development. Martyn confirmed the review highlighting fix and passed this build on 5 December 2026. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47513068753) passed on source `41a24f1c9f7ff3002146744ae1ce4d0be7f25120`.
 
@@ -31,6 +33,10 @@ An earlier accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynw
 [Beta 48](https://github.com/martynwalker/CtrlZed/releases/tag/v0.48.0-beta.48) was the preceding accepted baseline, passed by Martyn on 22 November 2026 after the [Windows gate](https://github.com/martynwalker/CtrlZed/actions/runs/45036690638) verified source `0d630c7e8e260ece357abc4b01169c975ed210dc`. Beta 46.2 and Beta 45.1 were accepted on 22 and 21 November respectively. All later development builds forward from that work.
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
+
+### Beta 57.1 — column widths and table position
+
+Drag an internal divider or enter a column width in millimetres. Use [Table Width and Alignment](docs/EDITING.md#tables) to centre a table at 80% of the space between the page margins, for example. New tables start at 100% with equal columns.
 
 ### Beta 57 — table editing
 
