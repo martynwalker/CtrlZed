@@ -42,6 +42,8 @@ public partial class MainWindow
             window.NavigationPane.Visibility=Visibility.Collapsed;
             window.ApplyBeta35ViewMode(EditorViewMode.Continuous,false);
             window.CheckRelease45StyleBehaviour(temporary,report);
+            window.CheckTableEditing();
+            report.AppendLine("PASS: table structure, Undo and Redo, rendered decimals, row heights, native save and print preview.");
             report.AppendLine("PASS: custom styles, paragraph settings, native/DOCX persistence and Return/macro following styles.");
             return 0;
         }

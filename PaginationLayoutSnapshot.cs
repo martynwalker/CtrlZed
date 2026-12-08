@@ -22,14 +22,18 @@ public sealed class PaginationLayoutSnapshot
 
     readonly ParagraphLayout[] paragraphs;
     readonly Visibility[] imageVisibility;
+    readonly Thickness[] cellPadding;
+    static IEnumerable<TableCell> Cells(FlowDocument doc)=>TableLayout.Tables(doc.Blocks)
+        .SelectMany(TableLayout.Rows).SelectMany(r=>r.Cells);
 
     public int SourceSymbolLength { get; }
     public string CacheDiscriminator { get; }
 
-    PaginationLayoutSnapshot(ParagraphLayout[] paragraphs,Visibility[] imageVisibility,int sourceSymbolLength)
+    PaginationLayoutSnapshot(ParagraphLayout[] paragraphs,Visibility[] imageVisibility,int sourceSymbolLength,Thickness[] padding)
     {
         this.paragraphs=paragraphs;
         this.imageVisibility=imageVisibility;
+        cellPadding=padding;
         SourceSymbolLength=sourceSymbolLength;
         var key=new StringBuilder().Append(sourceSymbolLength).Append('|');
         static string Number(double value)=>value.ToString("R",CultureInfo.InvariantCulture);
@@ -46,6 +50,8 @@ public sealed class PaginationLayoutSnapshot
                 key.Append(segment.CharacterStart).Append(',').Append(segment.SourceOffset).Append(',').Append(segment.Length).Append(';');
             key.Append('\n');
         }
+        foreach(var pad in cellPadding)key.Append(Number(pad.Left)).Append(',').Append(Number(pad.Top))
+            .Append(',').Append(Number(pad.Right)).Append(',').Append(Number(pad.Bottom)).Append('|');
         foreach(var visibility in imageVisibility)key.Append((int)visibility).Append(',');
         CacheDiscriminator=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToString())));
     }
@@ -61,7 +67,7 @@ public sealed class PaginationLayoutSnapshot
             paragraph.IsHyphenationEnabled,paragraph.TextAlignment,paragraph.FlowDirection,
             start.GetOffsetToPosition(paragraph.ContentEnd),CaptureSegments(start,paragraph))).ToArray();
         var images=Images(document.Blocks).Select(image=>image.Visibility).ToArray();
-        return new PaginationLayoutSnapshot(captured,images,start.GetOffsetToPosition(document.ContentEnd));
+        return new PaginationLayoutSnapshot(captured,images,start.GetOffsetToPosition(document.ContentEnd),Cells(document).Select(c=>c.Padding).ToArray());
     }
 
     internal void Apply(FlowDocument document)
@@ -82,6 +88,7 @@ public sealed class PaginationLayoutSnapshot
             paragraph.TextAlignment=layout.Alignment;
             paragraph.FlowDirection=layout.Direction;
         }
+        foreach(var (cell,pad) in Cells(document).Zip(cellPadding))cell.Padding=pad;
         var images=Images(document.Blocks).ToArray();
         for(var index=0;index<Math.Min(images.Length,imageVisibility.Length);index++)
             images[index].Visibility=imageVisibility[index];
