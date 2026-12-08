@@ -173,5 +173,17 @@ public partial class MainWindow
         Check(!TableLayout.Read(g.Rows[1].Cells[1]).Number && Math.Abs(g.Rows[1].Cells[1].Padding.Bottom-5)<0.01,"restore text and auto");
         var id=g.Rows[1].Cells[0].Blocks.FirstBlock!;
         Check(new TextRange(id.ContentStart,id.ContentEnd).Text=="0012","leading zeroes lost");
+
+        Editor.Document=new FlowDocument(new Paragraph());
+        ApplyPage();Editor.CaretPosition=Editor.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+        InsertTable(2,2);Settle();
+        t=TableLayout.Tables(Editor.Document.Blocks).Single();g=t.RowGroups[0];
+        Check(TableSizing.Current(t) is {Percent:100},"new table default");
+        DragDivider(20);
+        WidthDialog(At(0,0),"Equal");Settle();
+        Check(Math.Abs(t.Columns[0].Width.Value-t.Columns[1].Width.Value)<0.01,"equal columns");
+        SizeTable(t,TableFit(t) with {Percent=80,Alignment="Right"});Settle();
+        Check(Math.Abs(t.Margin.Left-TextWidth*.2)<1 && t.Margin.Right<1,"right alignment");
+        DragDivider(-15);
     }
 }

@@ -43,7 +43,7 @@ public partial class MainWindow
             window.ApplyBeta35ViewMode(EditorViewMode.Continuous,false);
             window.CheckRelease45StyleBehaviour(temporary,report);
             window.CheckTableEditing();
-            report.AppendLine("PASS: table structure, Undo and Redo, rendered decimals, row heights, native save and print preview.");
+            report.AppendLine("PASS: table structure, physical divider drags in both views, measured and equal columns, table width and alignment, Undo and Redo, rendered decimals, row heights, CZD and DOCX checks and print preview.");
             report.AppendLine("PASS: custom styles, paragraph settings, native/DOCX persistence and Return/macro following styles.");
             return 0;
         }

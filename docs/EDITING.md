@@ -1,4 +1,4 @@
-# Editing and documents — Beta 57
+# Editing and documents — Beta 57.1
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -111,13 +111,21 @@ Place the caret where the table should follow, then choose **Insert → Table…
 
 Place the caret in a cell and open **Table**. Add a row above or below it, or a column to its left or right. To remove several rows or columns, select across them before choosing **Delete Row** or **Delete Column**. These commands remove the contents too. Use **Undo** to restore them. Keep at least one row and one column.
 
+**Table width and position.** New tables fill the width between the page margins and start with equal columns. Click in the table and choose **Table → Table Width and Alignment…**. Enter a percentage or choose a preset. Select **Left**, **Centre** or **Right**. The dialogue shows the resulting width and the space on each side in millimetres.
+
+For example, with 160 mm between the page margins, **80%** and **Centre** give a 128 mm table with 16 mm on each side. **100%** fills the space between the margins. Changing the paper size or margins scales the columns in proportion.
+
+**Sizing columns.** Point at the vertical line between two columns. When the double arrow appears, drag the divider. A guide follows the pointer and the status bar shows both widths. Release to apply or press Esc to cancel. The overall width stays the same.
+
+For a measured width, select one or more columns and choose **Table → Column Width…**. Enter the width of each selected column in millimetres. The remaining columns share the available space. If you select every column, their combined width sets the table width. Allow at least 4 mm per column. **Table → Distribute Columns Evenly** makes all columns the same width.
+
 **Sizing rows.** Drag the lower edge of a row when the double arrow appears. The status bar shows the height in millimetres. Release to apply it or press Esc to cancel. For a measured height, select one or more rows, choose **Table → Row Height…** and enter the measurement in millimetres. A row grows if its contents need more space. **Automatic Row Height** removes the minimum.
 
 **Aligning figures.** Click anywhere in the column and choose **Table → Column Type → Number**. Enter one figure per cell, using a full stop as the decimal point. For example, the points in `1,234.50`, `−7.2` and `0.005` line up. The final digit of `42` sits in the units position. You can still type a heading such as Amount. Widen the column if long figures wrap.
 
 Choose **Text** for ordinary prose, references or codes. Switching types preserves what you typed, including leading and trailing zeroes. Number controls alignment only. It does no calculations or rounding.
 
-Save as **.czd** to retain the column types and row settings. Check the layout in Print Preview and after exporting to Word or RTF. Other formats may lose the settings. The editing commands apply to rectangular tables without merged cells.
+Save as **.czd** to retain table width, position, column types and row settings. DOCX carries the table percentage, alignment and column widths. Check the result in Word, particularly decimal alignment and row heights. RTF may lose these settings. The editing commands apply to rectangular tables without merged cells.
 
 ## Pictures, captions and signatures
 

@@ -279,6 +279,7 @@ public partial class MainWindow : Window
         ClearFloatingImagePlacements();
         suppressDirty = true;
         Editor.Document = new FlowDocument();
+        ApplyPage();
         ReplaceStoryWorkshopDocument(null);
         ReplaceWordplayWorkshopDocument(null);
         currentFile = null;
@@ -2102,35 +2103,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            var table=new Table
-            {
-                CellSpacing=0,
-                BorderBrush=Brushes.Gray,
-                BorderThickness=new Thickness(1),
-                Margin=new Thickness(0,8,0,8)
-            };
-            for(int i=0;i<col;i++)table.Columns.Add(new TableColumn());
-            var group=new TableRowGroup();
-            table.RowGroups.Add(group);
-
-            for(int ri=0;ri<r;ri++)
-            {
-                var row=new TableRow();
-                group.Rows.Add(row);
-                for(int ci=0;ci<col;ci++)
-                {
-                    var cell=new TableCell(new Paragraph(new Run("")))
-                    {
-                        BorderBrush=Brushes.LightGray,
-                        BorderThickness=new Thickness(0.5),
-                        Padding=new Thickness(5)
-                    };
-                    row.Cells.Add(cell);
-                }
-            }
-
-            InsertBlockAfterCaret(table);
-            MarkDirty($"Inserted {r} × {col} table.");
+            InsertTable(r,col);
             w.DialogResult=true;
             Editor.Focus();
         };
@@ -4324,6 +4297,7 @@ INSERT_FIELD date
             for(int ci=0;ci<cols;ci++)
                 row.Cells.Add(new TableCell(new Paragraph(new Run(""))){BorderBrush=Brushes.LightGray,BorderThickness=new Thickness(0.5),Padding=new Thickness(5)});
         }
+        TableSizing.Set(table,new(100,"Left",Enumerable.Repeat(1d,cols).ToArray()),TextWidth);
         InsertBlockAfterCaret(table);
         MarkDirty($"Inserted {rows} × {cols} table.");
     }
