@@ -84,6 +84,7 @@ public partial class MainWindow : Window
         public List<DocumentCommentData> Comments { get; set; } = new();
         public List<FloatingImagePlacementData> FloatingImages { get; set; } = new();
         public List<VectorImageData> VectorImages { get; set; } = new();
+        public List<TableSizing.Saved>? TableWidths {get;set;}
         public List<TableLayout.Saved>? Tables { get; set; }
         public StyleDocumentState? Styles { get; set; }
         public StoryWorkshopState? StoryWorkshop { get; set; }
@@ -440,6 +441,7 @@ public partial class MainWindow : Window
             VectorImages=VectorImageSupport.Capture(Editor.Document),
             Styles=CaptureStyleDocumentState(),
             Tables=TableLayout.Capture(Editor.Document),
+            TableWidths=TableSizing.Capture(Editor.Document),
             StoryWorkshop=storyWorkshop.HasContent?SnapshotStoryWorkshop():null,
             WordplayWorkshop=wordplayWorkshop.HasContent?SnapshotWordplayWorkshop():null
         };
@@ -456,6 +458,7 @@ public partial class MainWindow : Window
         pageWidth=v.PageWidth;
         pageHeight=v.PageHeight;
         pageMargins=new Thickness(v.Left,v.Top,v.Right,v.Bottom);
+        TableSizing.Restore(Editor.Document,v.TableWidths,TextWidth);
         headerText=v.Header??"";
         footerText=v.Footer??"";
         documentTitle=v.Title??"";
@@ -747,6 +750,7 @@ public partial class MainWindow : Window
         clone.PageWidth=size.Width;
         clone.PageHeight=size.Height;
         clone.PagePadding=pageMargins;
+        TableSizing.Reflow(clone,size.Width-pageMargins.Left-pageMargins.Right);
         clone.ColumnWidth=double.PositiveInfinity;
         var inner=((IDocumentPaginatorSource)clone).DocumentPaginator;
         inner.PageSize=size;
@@ -2889,6 +2893,8 @@ public partial class MainWindow : Window
 
         var contentWidth=Math.Max(120,pageWidth-pageMargins.Left-pageMargins.Right);
         var contentHeight=Math.Max(180,pageHeight-pageMargins.Top-pageMargins.Bottom);
+        TableSizing.Reflow(Editor.Document,contentWidth);
+        QueueTableRefresh();
         Editor.Document.PageWidth=contentWidth;
         Editor.Document.PageHeight=double.NaN;
         Editor.Document.PagePadding=new Thickness(0);

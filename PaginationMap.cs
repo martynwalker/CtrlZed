@@ -113,6 +113,7 @@ public static class PaginationMapBuilder
         document.PageWidth=Math.Max(240,pageWidth);
         document.PageHeight=Math.Max(320,pageHeight);
         document.PagePadding=margins;
+        TableSizing.Reflow(document,document.PageWidth-margins.Left-margins.Right);
         document.ColumnWidth=double.PositiveInfinity;
         document.ColumnGap=0;
 

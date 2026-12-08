@@ -287,6 +287,7 @@ public static class DocxInterop
             }
         }
 
+        TableSizing.Reflow(result,(width>0?width:794)-(margins?.Left??72)-(margins?.Right??72));
         return new DocxLoadResult
         {
             Document=result,
@@ -1092,6 +1093,15 @@ public static class DocxInterop
                 new W.InsideHorizontalBorder{Val=W.BorderValues.Single,Size=2},
                 new W.InsideVerticalBorder{Val=W.BorderValues.Single,Size=2})));
 
+        var fit=TableSizing.Current(table);
+        if(fit!=null)
+        {
+            var props=wordTable.GetFirstChild<W.TableProperties>()!;
+            props.PrependChild(new W.TableJustification{Val=fit.Alignment=="Centre"?W.TableRowAlignmentValues.Center:
+                fit.Alignment=="Right"?W.TableRowAlignmentValues.Right:W.TableRowAlignmentValues.Left});
+            props.PrependChild(new W.TableWidth{Type=W.TableWidthUnitValues.Pct,Width=Math.Round(fit.Percent*50).ToString()});
+            props.Append(new W.TableLayout{Type=W.TableLayoutValues.Fixed});
+        }
         var grid=new W.TableGrid();
         foreach(var column in table.Columns)
         {
@@ -1109,6 +1119,9 @@ public static class DocxInterop
             {
                 var wordCell=new W.TableCell();
                 var cellProperties=new W.TableCellProperties();
+                int column=row.Cells.IndexOf(cell);
+                if(fit!=null && column<table.Columns.Count)
+                    cellProperties.Append(new W.TableCellWidth{Type=W.TableWidthUnitValues.Dxa,Width=Twips(table.Columns[column].Width.Value)});
                 if(cell.ColumnSpan>1)cellProperties.Append(new W.GridSpan{Val=cell.ColumnSpan});
                 if(cell.Background is SolidColorBrush background && background.Color.A>0)
                     cellProperties.Append(new W.Shading
@@ -1377,6 +1390,16 @@ public static class DocxInterop
                 if(tableCell.Blocks.Count==0)tableCell.Blocks.Add(new Paragraph());
                 tableRow.Cells.Add(tableCell);
             }
+        }
+        var props=source.GetFirstChild<W.TableProperties>();
+        var width=props?.GetFirstChild<W.TableWidth>();
+        if(width?.Type?.Value==W.TableWidthUnitValues.Pct && int.TryParse(width.Width?.Value,out int pct) &&
+            pct>0 && pct<=5000 && maxColumns>0 && group.Rows.All(r=>r.Cells.Count==maxColumns && r.Cells.All(c=>c.ColumnSpan==1)))
+        {
+            var align=props?.GetFirstChild<W.TableJustification>()?.Val?.Value;
+            var shares=table.Columns.Select(c=>c.Width.IsAbsolute?Math.Max(1,c.Width.Value):1).ToArray();
+            TableSizing.Set(table,new(pct/50d,align==W.TableRowAlignmentValues.Center?"Centre":
+                align==W.TableRowAlignmentValues.Right?"Right":"Left",shares),shares.Sum()*5000/pct);
         }
         return table;
     }

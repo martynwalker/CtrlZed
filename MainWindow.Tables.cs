@@ -36,18 +36,6 @@ public partial class MainWindow
             r.Cells.All(c=>c.RowSpan==1 && c.ColumnSpan==1));
     }
 
-    // TableColumn is outside WPF's text undo tree. Record both width lists on
-    // the table itself so undoing a structural edit also restores the grid.
-    sealed record GridChange(GridLength[] Before,GridLength[] After);
-    static readonly DependencyProperty GridChangeProperty=DependencyProperty.RegisterAttached(
-        "TableGridChange",typeof(GridChange),typeof(MainWindow),new FrameworkPropertyMetadata(null,
-            FrameworkPropertyMetadataOptions.AffectsMeasure,(d,e)=>{
-                var widths=(e.NewValue as GridChange)?.After??(e.OldValue as GridChange)?.Before;
-                if(d is not Table t || widths==null)return;
-                t.Columns.Clear();
-                foreach(var w in widths)t.Columns.Add(new TableColumn{Width=w});
-            }));
-
     static TableCell BlankCell(TableCell source,bool copyNumber,double height)
     {
         var f=TableLayout.Read(source);
@@ -99,7 +87,7 @@ public partial class MainWindow
                     }
                     if(action=="DeleteColumns"){widths.RemoveRange(left,right-left+1);col=Math.Min(left,widths.Count-1);}
                     else widths.Insert(col,GridLength.Auto);
-                    table.SetValue(GridChangeProperty,new GridChange(before,widths.ToArray()));
+                    TableSizing.Structure(table,widths,TextWidth);
                     break;
                 case "Number":case "Text":
                     foreach(var tr in TableLayout.Rows(table))
@@ -134,6 +122,7 @@ public partial class MainWindow
     void TableCommand(object sender,RoutedEventArgs e)
     {
         if(Editor.IsReadOnly || SelectedCells() is not TableRange area || sender is not MenuItem {Tag:string action})return;
+        if(action is "TableWidth" or "ColumnWidth" or "Equal"){WidthDialog(area,action);return;}
         double height=0;
         if(action=="Height")
         {
@@ -209,7 +198,9 @@ public partial class MainWindow
     (TableRange Area,double Y,double Height)? rowDrag;
     void InstallTableEditing()
     {
+        InstallColumnEditing();
         Editor.PreviewMouseLeftButtonDown+=(_,e)=>{
+            if(e.Handled || columnDrag!=null)return;
             var point=e.GetPosition(Editor);
             if(RowEdge(point) is not TableRange area || !Editor.CaptureMouse())return;
             double initial=TableLayout.Height(area.Group.Rows[area.Top]);

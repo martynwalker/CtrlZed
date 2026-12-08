@@ -29,7 +29,7 @@ public partial class MainWindow
             // The viewport has already moved under the pointer. Existing image
             // and context-menu handlers use coordinate hit tests, so forwarding
             // the original event preserves click count and native mouse capture.
-            if(e.ChangedButton==MouseButton.Left)Editor_PreviewMouseLeftButtonDown(Editor,e);
+            if(e.ChangedButton==MouseButton.Left && !BeginColumnDrag(e))Editor_PreviewMouseLeftButtonDown(Editor,e);
             else if(e.ChangedButton==MouseButton.Right)
             {
                 // The window-level grammar preview ran before this inactive

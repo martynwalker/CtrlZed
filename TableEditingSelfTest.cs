@@ -90,6 +90,56 @@ public partial class MainWindow
         Check(t.Columns.Count==3 && g.Rows.All(r=>r.Cells.Count==3),"Undo column deletion");
         Editor.Redo();Settle();
         Check(t.Columns.Count==2 && t.Columns[1].Width.Value==200,"Redo grid widths");
+        ApplyPage();Settle();
+        double StartX(int column)
+        {
+            var cell=g.Rows[0].Cells[column];
+            var pos=cell.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            return pos.GetCharacterRect(LogicalDirection.Forward).Left-cell.Padding.Left-cell.BorderThickness.Left;
+        }
+        void DragDivider(int distance)
+        {
+            var row=TableLayout.RowRect(g.Rows[0]);
+            var point=new Point(StartX(1),row.Top+row.Height/2);
+            Check(ColumnEdge(point)?.Index==0,$"divider missed at {point}, row end {row}, margins {t.Margin}, grid {t.Columns[0].Width}/{t.Columns[1].Width}");
+            var start=Editor.PointToScreen(point);
+            double before=t.Columns[0].Width.Value,total=before+t.Columns[1].Width.Value;
+            SetPagedCursorPosition((int)Math.Round(start.X),(int)Math.Round(start.Y));PumpInput();
+            SendKeys(new[]{new NativeInput{Type=0,Data=new InputUnion{Mouse=new MouseInput{Flags=2}}}});
+            try
+            {
+                Check(columnDrag!=null,"Windows mouse press did not capture column divider");
+                var end=Editor.PointToScreen(new Point(point.X+distance,point.Y));
+                SetPagedCursorPosition((int)Math.Round(end.X),(int)Math.Round(end.Y));PumpInput();
+            }
+            finally {SendKeys(new[]{new NativeInput{Type=0,Data=new InputUnion{Mouse=new MouseInput{Flags=4}}}});}
+            Settle();
+            Check(Math.Abs(t.Columns[0].Width.Value-before-distance)<2 &&
+                Math.Abs(t.Columns[0].Width.Value+t.Columns[1].Width.Value-total)<1,"drag changed the wrong width");
+        }
+        SizeTable(t,new(100,"Left",new[]{1d,1d}));Settle();
+        double leftEdge=StartX(0);
+        Check(Math.Abs(StartX(1)-leftEdge-TextWidth/2)<2,"full width");
+        SizeTable(t,new(80,"Centre",new[]{1d,1d}));Settle();
+        Check(Math.Abs(StartX(0)-leftEdge-TextWidth*0.1)<2 && Math.Abs(StartX(1)-leftEdge-TextWidth/2)<2,
+            $"centred 80% geometry: {StartX(0)}, {StartX(1)}, origin {leftEdge}, available {TextWidth}");
+        DragDivider(25);
+        var resized=t.Columns[0].Width.Value;
+        Editor.Undo();Settle();Check(Math.Abs(t.Columns[0].Width.Value-resized+25)<2,"Undo divider");
+        Editor.Redo();Settle();Check(Math.Abs(t.Columns[0].Width.Value-resized)<1,"Redo divider");
+        ApplyBeta35ViewMode(EditorViewMode.Paged,false);FreshPagedLayout();Settle();
+        DragDivider(-12);
+        ApplyBeta35ViewMode(EditorViewMode.Continuous,false);Settle();
+        SizeTable(t,SetColumnWidth(At(1,0),TableFit(t),52*TableLayout.Mm)!);Settle();
+        Check(Math.Abs(StartX(1)-StartX(0)-52*TableLayout.Mm)<2,"measured column");
+        var oldMargins=pageMargins;
+        pageMargins=new Thickness(100,72,100,72);ApplyPage();Settle();
+        Check(Math.Abs(t.Margin.Left-TextWidth/10)<1 && Math.Abs(t.Columns.Sum(c=>c.Width.Value)-TextWidth*.8)<1,"changed page margins");
+        pageMargins=oldMargins;ApplyPage();Settle();
+        EditTable(At(1,1),"Right");Settle();
+        Check(t.Columns.Count==3 && Math.Abs(t.Columns.Sum(c=>c.Width.Value)-TextWidth*.8)<1,"insert inside fitted table");
+        Editor.Undo();Settle();Check(t.Columns.Count==2,"Undo fitted column insertion");
+        VerifyNumbers();
         using var stream=new MemoryStream();
         WriteCzdArchive(stream);stream.Position=0;
         var package=ReadCzdArchive(stream);
@@ -97,11 +147,26 @@ public partial class MainWindow
         t=TableLayout.Tables(Editor.Document.Blocks).Single();g=t.RowGroups[0];
         VerifyNumbers();
         Check(Math.Abs(TableLayout.Read(g.Rows[1].Cells[0]).Height-15*TableLayout.Mm)<0.01,"native row height");
+        Check(TableSizing.Current(t) is {Percent:80,Alignment:"Centre"} && Math.Abs(t.Columns[0].Width.Value-52*TableLayout.Mm)<1,"native width settings");
+        var wordPath=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".docx");
+        try
+        {
+            DocxInterop.Save(wordPath,Editor.Document);
+            using(var file=DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(wordPath,false))
+            {
+                var errors=new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(file).Take(3).ToArray();
+                Check(errors.Length==0,"Word table markup "+string.Join(", ",errors.Select(e=>e.Description)));
+            }
+            var wordTable=TableLayout.Tables(DocxInterop.Load(wordPath).Blocks).Single();
+            Check(TableSizing.Current(wordTable) is {Percent:80,Alignment:"Centre"},"Word width and alignment");
+        }
+        finally {File.Delete(wordPath);}
         var bitmap=new RenderTargetBitmap((int)Math.Ceiling(ActualWidth),(int)Math.Ceiling(ActualHeight),96,96,PixelFormats.Pbgra32);
         bitmap.Render(this);
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));
         using(var image=File.Create(Path.Combine(Path.GetTempPath(),"CtrlZed57Tables.png")))png.Save(image);
         var printed=TableLayout.Tables(CloneDocument(forPrint:true).Blocks).Single();
+        Check(TableSizing.Current(printed) is {Percent:80,Alignment:"Centre"} && Math.Abs(printed.Margin.Left-TextWidth/10)<1,"print table width");
         Check(printed.RowGroups[0].Rows[2].Cells[1].Padding==g.Rows[2].Cells[1].Padding,"print padding");
         Check(CreatePreviewPaginator().PageCount>0,"empty preview");
         EditTable(At(1,1),"Auto");EditTable(At(1,1),"Text");Settle();

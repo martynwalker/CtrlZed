@@ -6,6 +6,8 @@
 <MenuItem Header="_Insert"><MenuItem Header="_Picture…" Click="Picture_Click"/><MenuItem Header="_Signature…" Click="Signature_Click"/><MenuItem Header="_Comment…" Click="Comment_Click"/><MenuItem Header="_Table…" Click="Table_Click"/><MenuItem x:Name="PageBreakMenu" Header="Page _Break" Click="PageBreak_Click"/><Separator/><MenuItem Header="_Header and Footer…" Click="HeaderFooter_Click"/></MenuItem>
 <MenuItem x:Name="FormatMenu" Header="F_ormat"><MenuItem x:Name="BoldMenu" Header="_Bold" Command="EditingCommands.ToggleBold" CommandTarget="{Binding ElementName=Editor}"/><MenuItem x:Name="ItalicMenu" Header="_Italic" Command="EditingCommands.ToggleItalic" CommandTarget="{Binding ElementName=Editor}"/><MenuItem x:Name="UnderlineMenu" Header="_Underline" Command="EditingCommands.ToggleUnderline" CommandTarget="{Binding ElementName=Editor}"/><MenuItem x:Name="TextColourMenu" Header="_Text Colour…" Click="TextColour_Click"><MenuItem.Icon><Image x:Name="TextColourMenuImage" Width="16" Height="16" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></MenuItem.Icon></MenuItem><Separator/><MenuItem Header="Align _Left" Command="EditingCommands.AlignLeft" CommandTarget="{Binding ElementName=Editor}"/><MenuItem x:Name="CentreMenu" Header="Align _Centre" Command="EditingCommands.AlignCenter" CommandTarget="{Binding ElementName=Editor}"/><MenuItem Header="Align _Right" Command="EditingCommands.AlignRight" CommandTarget="{Binding ElementName=Editor}"/><MenuItem Header="_Justify" Command="EditingCommands.AlignJustify" CommandTarget="{Binding ElementName=Editor}"/><Separator/><MenuItem Header="_Bullets" Command="EditingCommands.ToggleBullets" CommandTarget="{Binding ElementName=Editor}"/><MenuItem Header="_Numbering" Command="EditingCommands.ToggleNumbering" CommandTarget="{Binding ElementName=Editor}"/><Separator/><MenuItem Header="_Normal" Tag="Normal" Click="StyleMenu_Click"/><MenuItem Header="Heading _1" Tag="Heading 1" Click="StyleMenu_Click"/><MenuItem Header="Heading _2" Tag="Heading 2" Click="StyleMenu_Click"/><MenuItem Header="Heading _3" Tag="Heading 3" Click="StyleMenu_Click"/><MenuItem Header="_Quote" Tag="Quote" Click="StyleMenu_Click"/><MenuItem Header="_Caption" Tag="Caption" Click="StyleMenu_Click"/><Separator/><MenuItem Header="_Styles"><MenuItem Header="_Edit Styles…" Click="Styles_Click"/><MenuItem x:Name="ReformatMenu" Header="_Reformat Document…" Click="ReformatDocument_Click"/></MenuItem></MenuItem>
 <MenuItem Header="_Table" SubmenuOpened="TableMenuOpened">
+  <MenuItem Header="Table _Width and Alignment…" Tag="TableWidth" Click="TableCommand"/>
+  <Separator/>
   <MenuItem Header="Add Row _Above" Tag="Above" Click="TableCommand"/>
   <MenuItem Header="Add Row _Below" Tag="Below" Click="TableCommand"/>
   <MenuItem Header="Delete _Row" Tag="DeleteRows" Click="TableCommand"/>
@@ -15,6 +17,8 @@
   <MenuItem Header="Add Column _Left" Tag="Left" Click="TableCommand"/>
   <MenuItem Header="Add Column R_ight" Tag="Right" Click="TableCommand"/>
   <MenuItem Header="Delete _Column" Tag="DeleteColumns" Click="TableCommand"/>
+  <MenuItem Header="Column Width…" Tag="ColumnWidth" Click="TableCommand"/>
+  <MenuItem Header="Distribute Columns Evenly" Tag="Equal" Click="TableCommand"/>
   <MenuItem Header="Column _Type">
     <MenuItem x:Name="TextColumnMenu" Header="_Text" Tag="Text" IsCheckable="True" Click="TableCommand"/>
     <MenuItem x:Name="NumberColumnMenu" Header="_Number (align decimal points)" Tag="Number" IsCheckable="True" Click="TableCommand"/>
