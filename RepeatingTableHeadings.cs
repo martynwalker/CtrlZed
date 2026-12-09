@@ -51,7 +51,7 @@ internal static class RepeatingTableHeadings
                 var table=tables[i];
                 int n=TableDetails.HeadingCount(table);
                 if(n==0 || table.RowGroups.Count!=1)continue;
-                if(move.Contains(i))table.BreakPageBefore=true;
+                if(move.Contains(i))StartPage(doc,table);
                 int offset=0;
                 if(breaks.TryGetValue(i,out var ends))
                 foreach(int end in ends)
@@ -65,9 +65,11 @@ internal static class RepeatingTableHeadings
             paginator.IsBackgroundPaginationEnabled=false;
             paginator.PageSize=size;
             paginator.ComputePageCount();
-            int Page(TableRow row)
+            int Page(TableRow row,bool end=false)
             {
-                var p=row.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+                if(row.Cells.Count==0)return -1;
+                var p=end?row.Cells[row.Cells.Count-1].ContentEnd.GetInsertionPosition(LogicalDirection.Backward):
+                    row.Cells[0].ContentStart.GetInsertionPosition(LogicalDirection.Forward);
                 return p==null?-1:paginator.GetPageNumber(p);
             }
             bool changed=false;
@@ -75,13 +77,13 @@ internal static class RepeatingTableHeadings
             {
                 var rows=table.RowGroups[0].Rows;
                 int first=Page(rows[0]),split=n;
-                while(split<rows.Count && Page(rows[split])<=first)split++;
+                while(split<rows.Count && Page(rows[split],true)<=first)split++;
                 if(split==rows.Count)continue;
                 var grid=new CellGrid(table.RowGroups[0]);
                 while(grid.Slots.FirstOrDefault(x=>x.Row<split && x.Bottom>=split) is {} cross)split=cross.Row;
                 if(split<=n)
                 {
-                    if(table.BreakPageBefore || !move.Add(i))
+                    if(offset!=0 || !move.Add(i))
                         throw new InvalidOperationException("The headings and first group of rows cannot fit together. Reduce their height or turn off repetition.");
                 }
                 else
@@ -96,10 +98,19 @@ internal static class RepeatingTableHeadings
         }
     }
 
+    // WPF ignores BreakPageBefore on Table. A print-only paragraph
+    // provides a reliable hard break with a single device-independent pixel.
+    static void StartPage(FlowDocument doc,Table table)
+    {
+        doc.Blocks.InsertBefore(table,new Paragraph{BreakPageBefore=true,KeepWithNext=true,
+            FontSize=1,LineHeight=1,LineStackingStrategy=LineStackingStrategy.BlockLineHeight,
+            Margin=new Thickness(0),Padding=new Thickness(0)});
+    }
+
     static Table Continue(FlowDocument doc,Table table,int n,int split)
     {
         var rows=table.RowGroups[0].Rows;
-        var next=new Table{BreakPageBefore=true,Margin=table.Margin,Padding=table.Padding,CellSpacing=table.CellSpacing,
+        var next=new Table{Margin=table.Margin,Padding=table.Padding,CellSpacing=table.CellSpacing,
             BorderThickness=table.BorderThickness,BorderBrush=table.BorderBrush,Background=table.Background};
         foreach(var col in table.Columns)next.Columns.Add(new TableColumn{Width=col.Width});
         var group=new TableRowGroup();next.RowGroups.Add(group);
@@ -108,6 +119,7 @@ internal static class RepeatingTableHeadings
         for(int i=rows.Count-1;i>=split;i--)rows.RemoveAt(i);
         foreach(var row in rest)group.Rows.Add(row);
         doc.Blocks.InsertAfter(table,next);
+        StartPage(doc,next);
         return next;
     }
 }
