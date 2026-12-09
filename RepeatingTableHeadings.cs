@@ -41,10 +41,12 @@ internal static class RepeatingTableHeadings
     {
         var breaks=new Dictionary<int,List<int>>();
         var move=new HashSet<int>();
+        var forceBreak=new HashSet<(int Index,int End)>();
         while(true)
         {
             var doc=create();
             var tables=doc.Blocks.OfType<Table>().ToArray();
+            var joins=new List<(int Index,int End,Table Before,Table After)>();
             var tails=new List<(int Index,Table Table,int Headings,int Offset)>();
             for(int i=0;i<tables.Length;i++)
             {
@@ -56,7 +58,10 @@ internal static class RepeatingTableHeadings
                 if(breaks.TryGetValue(i,out var ends))
                 foreach(int end in ends)
                 {
-                    table=Continue(doc,table,n,end-offset+n);
+                    var previous=table;
+                    table=Continue(doc,previous,n,end-offset+n);
+                    if(forceBreak.Contains((i,end)))StartPage(doc,table);
+                    joins.Add((i,end,previous,table));
                     offset=end;
                 }
                 tails.Add((i,table,n,offset));
@@ -73,6 +78,20 @@ internal static class RepeatingTableHeadings
                 return p==null?-1:paginator.GetPageNumber(p);
             }
             bool changed=false;
+            // Normally the continuation already starts on the next page.
+            // An unconditional hard break can then add an empty page. Only
+            // insert one if a short heading actually fits below the last row.
+            foreach(var (i,end,before,after) in joins)
+            {
+                var rows=before.RowGroups[0].Rows;
+                var last=rows.Last(r=>r.Cells.Count>0);
+                if(Page(last,true)!=Page(after.RowGroups[0].Rows[0]))continue;
+                if(!forceBreak.Add((i,end)))
+                    throw new InvalidOperationException("The heading could not be placed on the following page. Check the row heights.");
+                changed=true;
+                break;
+            }
+            if(changed)continue;
             foreach(var (i,table,n,offset) in tails)
             {
                 var rows=table.RowGroups[0].Rows;
@@ -119,7 +138,6 @@ internal static class RepeatingTableHeadings
         for(int i=rows.Count-1;i>=split;i--)rows.RemoveAt(i);
         foreach(var row in rest)group.Rows.Add(row);
         doc.Blocks.InsertAfter(table,next);
-        StartPage(doc,next);
         return next;
     }
 }
