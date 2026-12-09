@@ -1,8 +1,10 @@
-# CtrlZed — Beta 57.1 release record and queue
+# CtrlZed — Beta 58 release record and queue
 
-Updated 8 December 2026.
+Updated 9 December 2026.
 
 ## Baselines and acceptance
+
+[Download Beta 58 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.58.0-beta.58/CtrlZed-0.58.0-beta.58-win-x64.zip). This is the latest test build, awaiting Martyn’s verdict. The [Windows tests and packaging](https://github.com/martynwalker/CtrlZed/actions/runs/48290437252) passed on `eff1b5712f795a89ec1dc37bfe8cc2cc20d248bd`. The published ZIP passed SHA-256 and archive integrity checks.
 
 [Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 8 December 2026. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`.
 
@@ -13,6 +15,14 @@ Updated 8 December 2026.
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 58
+
+The [Table menu](EDITING.md#tables) adds Sum, Average, Minimum and Maximum. A result uses the figures above it and skips earlier calculations. Use **Update Calculations** after editing. Saving, previewing and printing also refresh the results. Keep the master in **.czd** to retain the calculations. Word receives the displayed values.
+
+**Column Margins** sets the space inside the selected columns on each side in millimetres. You can also merge and split cells, set borders and shading, and repeat the first row or several heading rows on subsequent printed pages. The editor shows the headings once. Use Page Preview to check page breaks.
+
+Windows checks covered sterling, percentages, mixed units, protection of edited results, merge and split, Undo and Redo, native reopening, DOCX validation and reimport, and heading placement across print preview pages. Physical printing and desktop Word rendering remain unverified. Use ordinary paragraph headings in top-level tables. Split merges before inserting or deleting whole columns.
 
 ## Implemented in Beta 57.1
 

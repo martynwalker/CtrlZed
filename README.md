@@ -10,6 +10,8 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
+[Download Beta 58 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.58.0-beta.58/CtrlZed-0.58.0-beta.58-win-x64.zip). This is the latest test build, awaiting Martyn’s verdict. The [Windows tests and packaging](https://github.com/martynwalker/CtrlZed/actions/runs/48290437252) passed on `eff1b5712f795a89ec1dc37bfe8cc2cc20d248bd`. The published ZIP passed SHA-256 and archive integrity checks.
+
 [Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 8 December 2026. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`.
 
 [Beta 57](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.0-beta.57) introduced row sizing and decimal alignment. Martyn confirmed that row sizing worked well and requested column sizing and control of the table’s width and position on 8 December 2026.
@@ -33,6 +35,12 @@ An earlier accepted baseline was **[Beta 52 (0.52.0)](https://github.com/martynw
 [Beta 48](https://github.com/martynwalker/CtrlZed/releases/tag/v0.48.0-beta.48) was the preceding accepted baseline, passed by Martyn on 22 November 2026 after the [Windows gate](https://github.com/martynwalker/CtrlZed/actions/runs/45036690638) verified source `0d630c7e8e260ece357abc4b01169c975ed210dc`. Beta 46.2 and Beta 45.1 were accepted on 22 and 21 November respectively. All later development builds forward from that work.
 
 The [release record and remaining queue](docs/NEXT-RELEASE.md) distinguishes delivered work, automated verification, user acceptance and later ideas.
+
+### Beta 58 — calculations and table formatting
+
+The [Table menu](docs/EDITING.md#tables) adds Sum, Average, Minimum and Maximum. A result uses the figures above it and skips earlier calculations. Use **Update Calculations** after editing. Saving, previewing and printing also refresh the results. Keep the master in **.czd** to retain the calculations. Word receives the displayed values.
+
+**Column Margins** sets the space inside the selected columns on each side in millimetres. You can also merge and split cells, set borders and shading, and repeat the first row or several heading rows on subsequent printed pages. The editor shows the headings once. Use Page Preview to check page breaks.
 
 ### Beta 57.1 — column widths and table position
 
