@@ -71,6 +71,7 @@ public partial class MainWindow
         var bitmap=new RenderTargetBitmap((int)Math.Ceiling(ActualWidth),(int)Math.Ceiling(ActualHeight),96,96,PixelFormats.Pbgra32);
         bitmap.Render(this);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));
         using(var image=File.Create(Path.Combine(Path.GetTempPath(),"CtrlZed58Tables.png")))png.Save(image);
+        Put(3,2,"£390.00");
         for(int i=0;i<45;i++)
         {
             var row=new TableRow();
@@ -78,10 +79,27 @@ public partial class MainWindow
             g.Rows.Add(row);
         }
         var preview=CreatePreviewPaginator(new Size(794,600));
+        Check(ColumnMath.Text(C(5,2))=="£1,590.00","automatic preview refresh");
         var printed=(FlowDocument)preview.Source;
         var sections=printed.Blocks.OfType<Table>().ToArray();
         Check(preview.PageCount>=3 && sections.Length==preview.PageCount,$"headings on {sections.Length} of {preview.PageCount} pages");
         Check(sections.All(x=>ColumnMath.Text(x.RowGroups[0].Rows[0].Cells[0]).Contains("Quarterly accounts")),"heading text");
         Check(sections.Sum(x=>x.RowGroups[0].Rows.Count-1)==53 && g.Rows.Count==54,"lost or duplicated body rows");
+        var pages=(DynamicDocumentPaginator)((IDocumentPaginatorSource)printed).DocumentPaginator;
+        for(int i=0;i<sections.Length;i++)
+        {
+            var rows=sections[i].RowGroups[0].Rows;
+            Check(pages.GetPageNumber(rows[0].Cells[0].Blocks.FirstBlock!.ContentStart)==i &&
+                pages.GetPageNumber(rows[rows.Count-1].Cells[0].Blocks.LastBlock!.ContentEnd)==i,"heading and body placement on page "+(i+1));
+        }
+        Put(1,1,"12.5%");Put(2,1,"7.5%");
+        Change(()=>CalculateColumn(At(1,1),"Sum"));
+        Check(g.Rows.Count==55 && ColumnMath.Text(C(54,1))=="20.0%" && ColumnMath.Text(C(1,1))=="12.5%","append percentage result");
+        Put(2,1,"£7.50");UpdateCalculations();
+        Check(ColumnMath.Text(C(54,1))=="#MIXED UNITS","mixed units");
+        Put(54,1,"Manual edit");
+        bool protectedEdit=false;
+        try {UpdateCalculations();}catch(InvalidOperationException){protectedEdit=true;}
+        Check(protectedEdit && ColumnMath.Text(C(54,1))=="Manual edit","protect edited result");
     }
 }

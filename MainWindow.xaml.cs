@@ -750,18 +750,19 @@ public partial class MainWindow : Window
     {
         UpdateCalculations();
         var size=effectivePageSize??new Size(pageWidth,pageHeight);
-        var clone=CloneDocument(forPrint:true);
-        HideFloatingImagesInDocument(clone);
-        ExpandPreviewFields(clone);
-        clone.PageWidth=size.Width;
-        clone.PageHeight=size.Height;
-        clone.PagePadding=pageMargins;
-        TableSizing.Reflow(clone,size.Width-pageMargins.Left-pageMargins.Right);
-        clone.ColumnWidth=double.PositiveInfinity;
-        var inner=((IDocumentPaginatorSource)clone).DocumentPaginator;
-        inner.PageSize=size;
-        RepeatingTableHeadings.Apply(clone,inner);
-        inner.ComputePageCount();
+        FlowDocument Prepare()
+        {
+            var clone=CloneDocument(forPrint:true);
+            HideFloatingImagesInDocument(clone);
+            ExpandPreviewFields(clone);
+            clone.PageWidth=size.Width;
+            clone.PageHeight=size.Height;
+            clone.PagePadding=pageMargins;
+            TableSizing.Reflow(clone,size.Width-pageMargins.Left-pageMargins.Right);
+            clone.ColumnWidth=double.PositiveInfinity;
+            return clone;
+        }
+        var inner=RepeatingTableHeadings.Paginate(Prepare,size);
         return new HeaderFooterPaginator(
             inner,headerText,footerText,ExpandFields,CreateFloatingPageImages(size));
     }
@@ -1305,8 +1306,13 @@ public partial class MainWindow : Window
         var preview=new TextBlock{Foreground=Brushes.DimGray,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,8,0,8)};
         void RefreshPreview()
         {
-            preview.Text="Header example: "+ExpandFields(h.Text,1,Math.Max(1,CreatePreviewPaginator().PageCount))+
-                         "\nFooter example: "+ExpandFields(ft.Text,1,Math.Max(1,CreatePreviewPaginator().PageCount));
+            try
+            {
+                int pages=Math.Max(1,CreatePreviewPaginator().PageCount);
+                preview.Text="Header example: "+ExpandFields(h.Text,1,pages)+
+                             "\nFooter example: "+ExpandFields(ft.Text,1,pages);
+            }
+            catch(Exception ex){preview.Text="Preview unavailable. "+ex.Message;}
         }
         h.TextChanged+=(_,__)=>RefreshPreview();ft.TextChanged+=(_,__)=>RefreshPreview();
         Grid.SetRow(preview,3);Grid.SetColumnSpan(preview,2);grid.Children.Add(preview);

@@ -67,6 +67,8 @@ jobs:
           if ($t.ExitCode -ne 0) {
             $failure = Join-Path $env:TEMP "CtrlZedSelfTestFailure.txt"
             if (Test-Path $failure) { Get-Content $failure }
+            Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-3)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'CtrlZed.exe' } | Select-Object -First 2 -ExpandProperty Message
             throw "Custom styles and paragraph persistence failed with code $($t.ExitCode)"
           }
       - name: Manuscript review, Word exchange and maintained Help links

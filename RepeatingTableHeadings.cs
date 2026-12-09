@@ -34,45 +34,80 @@ internal static class RepeatingTableHeadings
         return row;
     }
 
-    internal static void Apply(FlowDocument doc,DocumentPaginator paginator)
+    // WPF retains native layout objects for rows once pagination starts.
+    // Plan breaks on a measured copy and replay them on a fresh document.
+    // Never detach a row from a table that has already been paginated.
+    internal static DocumentPaginator Paginate(Func<FlowDocument> create,Size size)
     {
-        if(paginator is not DynamicDocumentPaginator pages)return;
-        int Page(TableRow row)
+        var breaks=new Dictionary<int,List<int>>();
+        var move=new HashSet<int>();
+        while(true)
         {
-            var p=row.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
-            return p==null?-1:pages.GetPageNumber(p);
-        }
-        foreach(var original in doc.Blocks.OfType<Table>().ToArray())
-        {
-            int n=TableDetails.HeadingCount(original);
-            if(n==0 || original.RowGroups.Count!=1)continue;
-            var table=original;
-            while(table.RowGroups[0].Rows.Count>n)
+            var doc=create();
+            var tables=doc.Blocks.OfType<Table>().ToArray();
+            var tails=new List<(int Index,Table Table,int Headings,int Offset)>();
+            for(int i=0;i<tables.Length;i++)
+            {
+                var table=tables[i];
+                int n=TableDetails.HeadingCount(table);
+                if(n==0 || table.RowGroups.Count!=1)continue;
+                if(move.Contains(i))table.BreakPageBefore=true;
+                int offset=0;
+                if(breaks.TryGetValue(i,out var ends))
+                foreach(int end in ends)
+                {
+                    table=Continue(doc,table,n,end-offset+n);
+                    offset=end;
+                }
+                tails.Add((i,table,n,offset));
+            }
+            var paginator=(DynamicDocumentPaginator)((IDocumentPaginatorSource)doc).DocumentPaginator;
+            paginator.IsBackgroundPaginationEnabled=false;
+            paginator.PageSize=size;
+            paginator.ComputePageCount();
+            int Page(TableRow row)
+            {
+                var p=row.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+                return p==null?-1:paginator.GetPageNumber(p);
+            }
+            bool changed=false;
+            foreach(var (i,table,n,offset) in tails)
             {
                 var rows=table.RowGroups[0].Rows;
-                paginator.ComputePageCount();
-                int first=Page(rows[0]);
-                int split=n;
+                int first=Page(rows[0]),split=n;
                 while(split<rows.Count && Page(rows[split])<=first)split++;
-                if(split==rows.Count)break;
-                if(split==n)
-                {
-                    if(table.BreakPageBefore)throw new InvalidOperationException("The repeating headings and first body row cannot fit on one page. Reduce the heading height or turn off repetition.");
-                    table.BreakPageBefore=true;continue;
-                }
-                // Keep vertically joined cells together at a page boundary.
+                if(split==rows.Count)continue;
                 var grid=new CellGrid(table.RowGroups[0]);
                 while(grid.Slots.FirstOrDefault(x=>x.Row<split && x.Bottom>=split) is {} cross)split=cross.Row;
-                if(split<=n)throw new InvalidOperationException("A vertically merged group is too tall to repeat the headings. Split the group or turn off repetition.");
-                var next=new Table{BreakPageBefore=true,Margin=table.Margin,Padding=table.Padding,CellSpacing=table.CellSpacing,
-                    BorderThickness=table.BorderThickness,BorderBrush=table.BorderBrush,Background=table.Background};
-                foreach(var col in table.Columns)next.Columns.Add(new TableColumn{Width=col.Width});
-                var group=new TableRowGroup();next.RowGroups.Add(group);
-                for(int i=0;i<n;i++)group.Rows.Add(CopyRow(rows[i]));
-                while(rows.Count>split){var row=rows[split];rows.RemoveAt(split);group.Rows.Add(row);}
-                doc.Blocks.InsertAfter(table,next);
-                table=next;
+                if(split<=n)
+                {
+                    if(table.BreakPageBefore || !move.Add(i))
+                        throw new InvalidOperationException("The headings and first group of rows cannot fit together. Reduce their height or turn off repetition.");
+                }
+                else
+                {
+                    if(!breaks.TryGetValue(i,out var ends))breaks[i]=ends=new();
+                    ends.Add(offset+split-n);
+                }
+                changed=true;
+                break;
             }
+            if(!changed)return paginator;
         }
+    }
+
+    static Table Continue(FlowDocument doc,Table table,int n,int split)
+    {
+        var rows=table.RowGroups[0].Rows;
+        var next=new Table{BreakPageBefore=true,Margin=table.Margin,Padding=table.Padding,CellSpacing=table.CellSpacing,
+            BorderThickness=table.BorderThickness,BorderBrush=table.BorderBrush,Background=table.Background};
+        foreach(var col in table.Columns)next.Columns.Add(new TableColumn{Width=col.Width});
+        var group=new TableRowGroup();next.RowGroups.Add(group);
+        for(int i=0;i<n;i++)group.Rows.Add(CopyRow(rows[i]));
+        var rest=rows.Skip(split).ToArray();
+        for(int i=rows.Count-1;i>=split;i--)rows.RemoveAt(i);
+        foreach(var row in rest)group.Rows.Add(row);
+        doc.Blocks.InsertAfter(table,next);
+        return next;
     }
 }
