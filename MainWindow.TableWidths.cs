@@ -11,7 +11,7 @@ namespace CtrlZed;
 public partial class MainWindow
 {
     double TextWidth=>Math.Max(120,pageWidth-pageMargins.Left-pageMargins.Right);
-    Fit TableFit(Table t)=>TableSizing.Read(t,TableLayout.Rows(t)[0].Cells.Count,TextWidth);
+    Fit TableFit(Table t)=>TableSizing.Read(t,t.RowGroups.Max(g=>new CellGrid(g).Count),TextWidth);
     void SizeTable(Table t,Fit fit)
     {
         Editor.BeginChange();

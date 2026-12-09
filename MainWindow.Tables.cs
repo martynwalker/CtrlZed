@@ -26,8 +26,9 @@ public partial class MainWindow
         var b=Editor.Selection.IsEmpty?a:CellAt(Editor.Selection.End.GetNextInsertionPosition(LogicalDirection.Backward));
         if(a?.Parent is not TableRow first || b?.Parent is not TableRow last ||
             first.Parent is not TableRowGroup group || last.Parent!=group || group.Parent is not Table t)return null;
-        int r=group.Rows.IndexOf(first),s=group.Rows.IndexOf(last),i=first.Cells.IndexOf(a),j=last.Cells.IndexOf(b);
-        return new(t,group,Math.Min(r,s),Math.Max(r,s),Math.Min(i,j),Math.Max(i,j));
+        var grid=new CellGrid(group);
+        var x=grid[a];var y=grid[b];
+        return new(t,group,Math.Min(x.Row,y.Row),Math.Max(x.Bottom,y.Bottom),Math.Min(x.Col,y.Col),Math.Max(x.Right,y.Right));
     }
     static bool Regular(Table t)
     {
@@ -113,7 +114,14 @@ public partial class MainWindow
         if(e.OriginalSource!=sender)return;
         var area=SelectedCells();
         bool enabled=area!=null && !Editor.IsReadOnly && Regular(area.Table);
-        foreach(var item in ((MenuItem)sender).Items.OfType<MenuItem>())item.IsEnabled=enabled;
+        foreach(var item in ((MenuItem)sender).Items.OfType<MenuItem>())
+        {
+            string tag=item.Tag as string??"";
+            item.IsEnabled=!Editor.IsReadOnly && (tag=="Update" || area!=null && (enabled || AdvancedAction(tag) || tag=="TableWidth"));
+            if(item.IsEnabled && tag=="Split")item.IsEnabled=CellAt(Editor.Selection.Start) is TableCell c && (c.ColumnSpan>1 || c.RowSpan>1);
+            if(item.IsEnabled && tag=="Merge")item.IsEnabled=area!.Left!=area.Right || area.Top!=area.Bottom;
+            if(item.IsEnabled && tag=="NoHeadings")item.IsEnabled=TableDetails.HeadingCount(area!.Table)>0;
+        }
         var types=enabled?Enumerable.Range(area!.Left,area.Right-area.Left+1)
             .Select(i=>TableLayout.Read(area.Group.Rows[area.Top].Cells[i]).Number).Distinct().ToArray():Array.Empty<bool>();
         NumberColumnMenu.IsChecked=types.Length==1 && types[0];
@@ -121,7 +129,15 @@ public partial class MainWindow
     }
     void TableCommand(object sender,RoutedEventArgs e)
     {
-        if(Editor.IsReadOnly || SelectedCells() is not TableRange area || sender is not MenuItem {Tag:string action})return;
+        if(Editor.IsReadOnly || sender is not MenuItem {Tag:string action})return;
+        if(action=="Update")
+        {
+            try {UpdateCalculations();Status.Text="Document calculations updated.";}
+            catch(InvalidOperationException ex){MessageBox.Show(this,ex.Message,"Update Calculations");}
+            return;
+        }
+        if(SelectedCells() is not TableRange area)return;
+        if(AdvancedAction(action)){AdvancedTableCommand(area,action);return;}
         if(action is "TableWidth" or "ColumnWidth" or "Equal"){WidthDialog(area,action);return;}
         double height=0;
         if(action=="Height")

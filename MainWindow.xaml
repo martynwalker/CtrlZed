@@ -19,6 +19,25 @@
   <MenuItem Header="Delete _Column" Tag="DeleteColumns" Click="TableCommand"/>
   <MenuItem Header="Column Width…" Tag="ColumnWidth" Click="TableCommand"/>
   <MenuItem Header="Distribute Columns Evenly" Tag="Equal" Click="TableCommand"/>
+  <MenuItem Header="Column _Margins…" Tag="Margins" Click="TableCommand"/>
+  <MenuItem Header="Column Calculation">
+    <MenuItem Header="_Sum" Tag="Sum" Click="TableCommand"/>
+    <MenuItem Header="_Average" Tag="Average" Click="TableCommand"/>
+    <MenuItem Header="Mi_nimum" Tag="Minimum" Click="TableCommand"/>
+    <MenuItem Header="Ma_ximum" Tag="Maximum" Click="TableCommand"/>
+    <Separator/>
+    <MenuItem Header="Keep as Text" Tag="Unlink" Click="TableCommand"/>
+  </MenuItem>
+  <MenuItem Header="Update Calculations" Tag="Update" Click="TableCommand"/>
+  <Separator/>
+  <MenuItem Header="Merge Cells" Tag="Merge" Click="TableCommand"/>
+  <MenuItem Header="Split Merged Cell" Tag="Split" Click="TableCommand"/>
+  <MenuItem Header="Cell Borders…" Tag="Borders" Click="TableCommand"/>
+  <MenuItem Header="Cell Shading…" Tag="Shade" Click="TableCommand"/>
+  <MenuItem Header="Clear Shading" Tag="ClearShade" Click="TableCommand"/>
+  <Separator/>
+  <MenuItem Header="Repeat Heading Rows" Tag="Headings" Click="TableCommand"/>
+  <MenuItem Header="Stop Repeating Heading Rows" Tag="NoHeadings" Click="TableCommand"/>
   <MenuItem Header="Column _Type">
     <MenuItem x:Name="TextColumnMenu" Header="_Text" Tag="Text" IsCheckable="True" Click="TableCommand"/>
     <MenuItem x:Name="NumberColumnMenu" Header="_Number (align decimal points)" Tag="Number" IsCheckable="True" Click="TableCommand"/>

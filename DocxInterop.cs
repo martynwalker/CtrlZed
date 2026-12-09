@@ -1084,15 +1084,20 @@ public static class DocxInterop
     static W.Table ToWordTable(MainDocumentPart main,Table table,ref uint imageId)
     {
         var wordTable=new W.Table();
-        wordTable.AppendChild(new W.TableProperties(
-            new W.TableBorders(
-                new W.TopBorder{Val=W.BorderValues.Single,Size=4},
-                new W.LeftBorder{Val=W.BorderValues.Single,Size=4},
-                new W.BottomBorder{Val=W.BorderValues.Single,Size=4},
-                new W.RightBorder{Val=W.BorderValues.Single,Size=4},
-                new W.InsideHorizontalBorder{Val=W.BorderValues.Single,Size=2},
-                new W.InsideVerticalBorder{Val=W.BorderValues.Single,Size=2})));
-
+        wordTable.AppendChild(new W.TableProperties());
+        const string ns="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+        static OpenXmlElement Margin(OpenXmlElement side,double size)
+        {
+            side.SetAttribute(new OpenXmlAttribute("w","w",ns,Twips(TableSizing.Gap(size))));
+            side.SetAttribute(new OpenXmlAttribute("w","type",ns,"dxa"));
+            return side;
+        }
+        static W.BorderType Line(W.BorderType side,double size,string colour)
+        {
+            side.Val=size>0?W.BorderValues.Single:W.BorderValues.Nil;
+            if(size>0){side.Size=(uint)Math.Clamp(Math.Round(size*6),2,96);side.Color=colour;}
+            return side;
+        }
         var fit=TableSizing.Current(table);
         if(fit!=null)
         {
@@ -1111,18 +1116,27 @@ public static class DocxInterop
         }
         wordTable.Append(grid);
 
+        int remaining=TableDetails.HeadingCount(table);
         foreach(var group in table.RowGroups)
-        foreach(var row in group.Rows)
         {
+          var map=new CellGrid(group);
+          for(int r=0;r<group.Rows.Count;r++)
+          {
             var wordRow=new W.TableRow();
-            foreach(var cell in row.Cells)
+            if(remaining-->0)wordRow.Append(new W.TableRowProperties(new W.TableHeader()));
+            foreach(var slot in map.Area(r,r,0,map.Count-1).OrderBy(x=>x.Col))
             {
+                var cell=slot.Cell;
                 var wordCell=new W.TableCell();
                 var cellProperties=new W.TableCellProperties();
-                int column=row.Cells.IndexOf(cell);
-                if(fit!=null && column<table.Columns.Count)
-                    cellProperties.Append(new W.TableCellWidth{Type=W.TableWidthUnitValues.Dxa,Width=Twips(table.Columns[column].Width.Value)});
+                if(fit!=null && slot.Right<table.Columns.Count)
+                    cellProperties.Append(new W.TableCellWidth{Type=W.TableWidthUnitValues.Dxa,Width=Twips(table.Columns.Skip(slot.Col).Take(cell.ColumnSpan).Sum(c=>c.Width.Value))});
                 if(cell.ColumnSpan>1)cellProperties.Append(new W.GridSpan{Val=cell.ColumnSpan});
+                if(cell.RowSpan>1)cellProperties.Append(new W.VerticalMerge{Val=slot.Row==r?W.MergedCellValues.Restart:W.MergedCellValues.Continue});
+                var ink=cell.BorderBrush is SolidColorBrush pen?Rgb(pen.Color):"auto";
+                var edges=cell.BorderThickness;
+                cellProperties.Append(new W.TableCellBorders(Line(new W.TopBorder(),edges.Top,ink),
+                    Line(new W.LeftBorder(),edges.Left,ink),Line(new W.BottomBorder(),edges.Bottom,ink),Line(new W.RightBorder(),edges.Right,ink)));
                 if(cell.Background is SolidColorBrush background && background.Color.A>0)
                     cellProperties.Append(new W.Shading
                     {
@@ -1130,12 +1144,16 @@ public static class DocxInterop
                         Color="auto",
                         Fill=Rgb(background.Color)
                     });
+                var pad=TableLayout.Read(cell).Base;
+                cellProperties.Append(new W.TableCellMargin(Margin(new W.TopMargin(),pad.Top),Margin(new W.LeftMargin(),pad.Left),
+                    Margin(new W.BottomMargin(),pad.Bottom),Margin(new W.RightMargin(),pad.Right)));
                 wordCell.Append(cellProperties);
-                AppendBlocks(main,wordCell,cell.Blocks,ref imageId);
+                if(slot.Row==r)AppendBlocks(main,wordCell,cell.Blocks,ref imageId);
                 if(!wordCell.Elements<W.Paragraph>().Any())wordCell.Append(new W.Paragraph());
                 wordRow.Append(wordCell);
             }
             wordTable.Append(wordRow);
+          }
         }
         return wordTable;
     }
@@ -1367,8 +1385,20 @@ public static class DocxInterop
 
         var group=new TableRowGroup();
         table.RowGroups.Add(group);
+        var vertical=new Dictionary<int,TableCell>();
+        int headings=0;
+        static double ReadMargin(OpenXmlElement? element)
+        {
+            var raw=element?.GetAttributes().FirstOrDefault(a=>a.LocalName=="w").Value;
+            return Math.Clamp(TryTwips(raw,5),0,32000);
+        }
+        static double Weight(W.BorderType? line)=>line==null?0.5:
+            line.Val?.Value==W.BorderValues.Nil || line.Val?.Value==W.BorderValues.None?0:(line.Size?.Value??4U)/6d;
         foreach(var row in rows)
         {
+            var header=row.GetFirstChild<W.TableRowProperties>()?.GetFirstChild<W.TableHeader>();
+            if(group.Rows.Count==headings && header!=null && header.Val?.Value!=false)headings++;
+            int col=0;
             var tableRow=new TableRow();
             group.Rows.Add(tableRow);
             foreach(var cell in row.Elements<W.TableCell>())
@@ -1381,6 +1411,15 @@ public static class DocxInterop
                     Padding=new Thickness(5),
                     ColumnSpan=(int)(properties?.GetFirstChild<W.GridSpan>()?.Val?.Value??1)
                 };
+                if(properties?.GetFirstChild<W.TableCellMargin>() is {} m)
+                    tableCell.Padding=new Thickness(ReadMargin(m.LeftMargin),ReadMargin(m.TopMargin),ReadMargin(m.RightMargin),ReadMargin(m.BottomMargin));
+                if(properties?.GetFirstChild<W.TableCellBorders>() is {} borders)
+                {
+                    table.BorderThickness=new Thickness(0);
+                    tableCell.BorderThickness=new Thickness(Weight(borders.GetFirstChild<W.LeftBorder>()),Weight(borders.GetFirstChild<W.TopBorder>()),
+                        Weight(borders.GetFirstChild<W.RightBorder>()),Weight(borders.GetFirstChild<W.BottomBorder>()));
+                    if(TryBrush(borders.Elements<W.BorderType>().Select(b=>b.Color?.Value).FirstOrDefault(v=>v!=null),out var ink))tableCell.BorderBrush=ink;
+                }
                 var fill=properties?.GetFirstChild<W.Shading>()?.Fill?.Value;
                 if(TryBrush(fill,out var background))tableCell.Background=background;
                 foreach(var paragraph in cell.Elements<W.Paragraph>())
@@ -1388,13 +1427,28 @@ public static class DocxInterop
                 foreach(var nestedTable in cell.Elements<W.Table>())
                     tableCell.Blocks.Add(FromWordTable(main,nestedTable));
                 if(tableCell.Blocks.Count==0)tableCell.Blocks.Add(new Paragraph());
+                int start=col;col+=tableCell.ColumnSpan;
+                var merge=properties?.GetFirstChild<W.VerticalMerge>();
+                if(merge!=null && merge.Val?.Value!=W.MergedCellValues.Restart && vertical.TryGetValue(start,out var above) && above.ColumnSpan==tableCell.ColumnSpan)
+                {
+                    above.RowSpan++;
+                    foreach(var block in tableCell.Blocks.ToArray())
+                    {
+                        if(block is Paragraph empty && empty.Inlines.Count==0)continue;
+                        tableCell.Blocks.Remove(block);above.Blocks.Add(block);
+                    }
+                    continue;
+                }
+                if(merge?.Val?.Value==W.MergedCellValues.Restart)vertical[start]=tableCell;
+                else vertical.Remove(start);
                 tableRow.Cells.Add(tableCell);
             }
         }
+        if(headings>0)TableDetails.Headings(table,headings);
         var props=source.GetFirstChild<W.TableProperties>();
         var width=props?.GetFirstChild<W.TableWidth>();
         if(width?.Type?.Value==W.TableWidthUnitValues.Pct && int.TryParse(width.Width?.Value,out int pct) &&
-            pct>0 && pct<=5000 && maxColumns>0 && group.Rows.All(r=>r.Cells.Count==maxColumns && r.Cells.All(c=>c.ColumnSpan==1)))
+            pct>0 && pct<=5000 && maxColumns>0 && new CellGrid(group).Count==maxColumns)
         {
             var align=props?.GetFirstChild<W.TableJustification>()?.Val?.Value;
             var shares=table.Columns.Select(c=>c.Width.IsAbsolute?Math.Max(1,c.Width.Value):1).ToArray();

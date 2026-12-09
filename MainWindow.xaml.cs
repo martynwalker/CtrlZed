@@ -84,6 +84,7 @@ public partial class MainWindow : Window
         public List<DocumentCommentData> Comments { get; set; } = new();
         public List<FloatingImagePlacementData> FloatingImages { get; set; } = new();
         public List<VectorImageData> VectorImages { get; set; } = new();
+        public List<TableDetails.Saved>? TableDetailsData {get;set;}
         public List<TableSizing.Saved>? TableWidths {get;set;}
         public List<TableLayout.Saved>? Tables { get; set; }
         public StyleDocumentState? Styles { get; set; }
@@ -351,6 +352,7 @@ public partial class MainWindow : Window
         try
         {
             CheckReviewDestination(currentFile);
+            UpdateCalculations();
             var ext=Path.GetExtension(currentFile).ToLowerInvariant();
             if(ReviewData.Active && ext!=".czd" && ext!=".docx")
                 throw new InvalidOperationException("Use Save As and choose CZD or DOCX to keep comments and changes.");
@@ -443,6 +445,7 @@ public partial class MainWindow : Window
             Styles=CaptureStyleDocumentState(),
             Tables=TableLayout.Capture(Editor.Document),
             TableWidths=TableSizing.Capture(Editor.Document),
+            TableDetailsData=TableDetails.Capture(Editor.Document),
             StoryWorkshop=storyWorkshop.HasContent?SnapshotStoryWorkshop():null,
             WordplayWorkshop=wordplayWorkshop.HasContent?SnapshotWordplayWorkshop():null
         };
@@ -454,6 +457,7 @@ public partial class MainWindow : Window
         var wordplay=v.WordplayWorkshop?.DeepClone();
         RestoreStyleDocumentState(v.Styles);
         if(v.Tables is {Count:>0})formattedTables.GetOrCreateValue(Editor.Document);
+        TableDetails.Restore(Editor.Document,v.TableDetailsData,true);
         TableLayout.Restore(Editor.Document,v.Tables);
         QueueTableRefresh();
         pageWidth=v.PageWidth;
@@ -744,6 +748,7 @@ public partial class MainWindow : Window
 
     HeaderFooterPaginator CreatePreviewPaginator(Size? effectivePageSize=null)
     {
+        UpdateCalculations();
         var size=effectivePageSize??new Size(pageWidth,pageHeight);
         var clone=CloneDocument(forPrint:true);
         HideFloatingImagesInDocument(clone);
@@ -755,6 +760,7 @@ public partial class MainWindow : Window
         clone.ColumnWidth=double.PositiveInfinity;
         var inner=((IDocumentPaginatorSource)clone).DocumentPaginator;
         inner.PageSize=size;
+        RepeatingTableHeadings.Apply(clone,inner);
         inner.ComputePageCount();
         return new HeaderFooterPaginator(
             inner,headerText,footerText,ExpandFields,CreateFloatingPageImages(size));

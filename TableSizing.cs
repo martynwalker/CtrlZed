@@ -108,7 +108,7 @@ internal static class TableSizing
                 !(f.Percent>0 && f.Percent<=100) || f.Alignment is not ("Left" or "Centre" or "Right") ||
                 f.Shares is not {Length:>0} || f.Shares.Any(x=>!(x>0 && x<=1000000)))continue;
             var t=tables[item.Index];
-            if(TableLayout.Rows(t).Any(r=>r.Cells.Count!=f.Shares.Length))continue;
+            if(t.RowGroups.Any(g=>new CellGrid(g).Count!=f.Shares.Length))continue;
             if(item.Box is {Length:11} b && b.All(v=>double.IsFinite(v) && v>=0 && v<=32000))
             {
                 t.Margin=new Thickness(0,b[0],0,b[1]);

@@ -24,6 +24,7 @@ public sealed class PaginationLayoutSnapshot
     readonly Visibility[] imageVisibility;
     readonly Thickness[] cellPadding;
     readonly List<TableSizing.Saved> tableWidths;
+    readonly List<TableDetails.Saved> details;
     readonly double available;
     static IEnumerable<TableCell> Cells(FlowDocument doc)=>TableLayout.Tables(doc.Blocks)
         .SelectMany(TableLayout.Rows).SelectMany(r=>r.Cells);
@@ -37,6 +38,7 @@ public sealed class PaginationLayoutSnapshot
         this.imageVisibility=imageVisibility;
         cellPadding=padding;
         tableWidths=TableSizing.Capture(source);
+        details=TableDetails.Capture(source);
         available=double.IsFinite(source.PageWidth)?source.PageWidth-TableSizing.Gap(source.PagePadding.Left)-TableSizing.Gap(source.PagePadding.Right):650;
         SourceSymbolLength=sourceSymbolLength;
         var key=new StringBuilder().Append(sourceSymbolLength).Append('|');
@@ -54,6 +56,7 @@ public sealed class PaginationLayoutSnapshot
                 key.Append(segment.CharacterStart).Append(',').Append(segment.SourceOffset).Append(',').Append(segment.Length).Append(';');
             key.Append('\n');
         }
+        if(details.Count>0)key.Append(System.Text.Json.JsonSerializer.Serialize(details));
         if(tableWidths.Count>0)key.Append(System.Text.Json.JsonSerializer.Serialize(tableWidths));
         foreach(var pad in cellPadding)key.Append(Number(pad.Left)).Append(',').Append(Number(pad.Top))
             .Append(',').Append(Number(pad.Right)).Append(',').Append(Number(pad.Bottom)).Append('|');
@@ -93,6 +96,7 @@ public sealed class PaginationLayoutSnapshot
             paragraph.TextAlignment=layout.Alignment;
             paragraph.FlowDirection=layout.Direction;
         }
+        TableDetails.Restore(document,details,false);
         TableSizing.Restore(document,tableWidths,available);
         foreach(var (cell,pad) in Cells(document).Zip(cellPadding))cell.Padding=pad;
         var images=Images(document.Blocks).ToArray();
