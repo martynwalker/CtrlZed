@@ -169,6 +169,7 @@ internal static class TableLayout
     internal static void Refresh(Table t)
     {
         var rows=Rows(t);
+        var logical=t.RowGroups.SelectMany(g=>new CellGrid(g).Slots).ToDictionary(x=>x.Cell,x=>x.Col);
         var widths=new Dictionary<int,double>();
         var pending=new List<(TableCell cell,Cell f,int col,double? prefix,double extra)>();
         foreach(var row in rows)
@@ -190,13 +191,14 @@ internal static class TableLayout
             {
                 var c=row.Cells[i];
                 if(Stored(c) is not Cell f)continue;
-                double? prefix=f.Number && c.Blocks.FirstBlock is Paragraph p?Prefix(p):null;
+                int col=logical[c];
+                double? prefix=f.Number && c.ColumnSpan==1 && c.Blocks.FirstBlock is Paragraph p?Prefix(p):null;
                 if(prefix!=null)
                 {
                     prefix+=f.Left+Finite(c.BorderThickness.Left);
-                    widths[i]=Math.Max(widths.GetValueOrDefault(i),prefix.Value);
+                    widths[col]=Math.Max(widths.GetValueOrDefault(col),prefix.Value);
                 }
-                pending.Add((c,f,i,prefix,extra));
+                pending.Add((c,f,col,prefix,extra));
             }
         }
         foreach(var (c,f,i,prefix,extra) in pending)

@@ -11,7 +11,7 @@ namespace CtrlZed;
 public partial class MainWindow
 {
     double TextWidth=>Math.Max(120,pageWidth-pageMargins.Left-pageMargins.Right);
-    Fit TableFit(Table t)=>TableSizing.Read(t,t.RowGroups.Max(g=>new CellGrid(g).Count),TextWidth);
+    Fit TableFit(Table t)=>TableSizing.Current(t)??TableSizing.Read(t,t.RowGroups.Max(g=>new CellGrid(g).Count),TextWidth);
     void SizeTable(Table t,Fit fit)
     {
         Editor.BeginChange();
@@ -137,7 +137,11 @@ public partial class MainWindow
         for(int i=widths.Length-1;i>0;i--)
         {
             x-=widths[i]+TableSizing.Gap(t.CellSpacing);
-            if(Math.Abs(point.X-x)<=4 && Regular(t))return new(t,fit,i-1,x,widths);
+            if(Math.Abs(point.X-x)<=4)
+            {
+                int r=group.Rows.IndexOf(row);
+                if(new CellGrid(group).Area(r,r,i,i).Any(s=>s.Col==i))return new(t,fit,i-1,x,widths);
+            }
         }
         return null;
     }

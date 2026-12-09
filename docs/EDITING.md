@@ -1,4 +1,4 @@
-# Editing and documents — Beta 57.1
+# Editing and documents — Beta 58
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -125,7 +125,25 @@ For a measured width, select one or more columns and choose **Table → Column W
 
 Choose **Text** for ordinary prose, references or codes. Switching types preserves what you typed, including leading and trailing zeroes. Number controls alignment only. It does no calculations or rounding.
 
-Save as **.czd** to retain table width, position, column types and row settings. DOCX carries the table percentage, alignment and column widths. Check the result in Word, particularly decimal alignment and row heights. RTF may lose these settings. The editing commands apply to rectangular tables without merged cells.
+**Column margins.** Select the columns and choose **Table → Column Margins…**. Enter the space between the text and each cell edge in millimetres. Leave any box blank to preserve its existing settings. Wider margins leave less room for text within the same column width.
+
+**Borders and shading.** Select a cell or a rectangular group. **Cell Borders…** sets the line arrangement, weight in points and colour. Choose **No borders** to remove lines. **Cell Shading…** opens the colour picker. **Clear Shading** removes the fill.
+
+**Merging and splitting.** Select adjacent cells in a rectangle and choose **Merge Cells**. CtrlZed keeps their contents in reading order. To reverse the merge, click inside it and choose **Split Merged Cell**. CtrlZed redistributes the original paragraphs when it still knows their positions. If the paragraph count has changed or the original positions are unavailable, the text stays in the first cell. Undo is the simplest way to reverse an accidental merge. Split existing merges before adding or deleting whole columns.
+
+**Repeating headings.** Click in the first row, or in the last of several consecutive heading rows at the top, and choose **Repeat Heading Rows**. The headings appear once in the editable text. Check **Page Preview** for continuation pages. **Stop Repeating Heading Rows** cancels the setting. Use ordinary paragraph cells in a top-level table and leave room for at least one body row beneath the headings.
+
+### Column calculations
+
+Click an empty cell below the figures and choose **Table → Column Calculation → Sum**, **Average**, **Minimum** or **Maximum**. If you start in an occupied ordinary cell, CtrlZed adds a result row at the foot of the table. Choosing a different operation in a calculated cell replaces its calculation.
+
+Each result uses the figures above it in the same column. Blank cells, text labels, designated heading rows, cells spanning several columns and previous calculated results are excluded. This lets a total and an average share a column. Enter one figure per cell. Use a full stop for decimals and optional commas for thousands. Parentheses indicate a negative amount. For example, `£1,250.50`, `(£50.50)` and `£300.00` give a sum of **£1,500.00** and an average of **£500.00**.
+
+Use one currency per column. Mark every percentage with a percent sign. Currency results retain at least two decimal places. Ordinary averages can display up to six decimal places, or more if the inputs already have greater precision.
+
+After changing figures, choose **Table → Update Calculations** to refresh the document. Saving and opening Print Preview also refresh results. Review any result beginning with `#` before distributing the document. **Keep as Text** removes the calculation and leaves its displayed value, which can then count as an ordinary figure in later calculations.
+
+Save as **.czd** to keep editable calculations, split information and table settings. DOCX exports calculated values as ordinary text and supports table width, alignment, merges, borders, shading, margins and repeating headings. Check the result in Word, particularly decimal alignment and row heights. RTF may lose table settings.
 
 ## Pictures, captions and signatures
 

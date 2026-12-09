@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 57.1, 8 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 58, 9 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -10,7 +10,7 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 | Capability | Current use |
 | --- | --- |
-| Table editing | [Tables](EDITING.md#tables) covers inserting and deleting rows and columns, table width and position, column widths, row heights and decimal alignment |
+| Table editing | [Tables](EDITING.md#tables) covers inserting and deleting rows and columns, table width and position, row and column sizing, decimal alignment, margins, merging and splitting, borders, shading, repeating headings and column calculations |
 | Comments and tracked text edits | [Review](REVIEW.md) covers native storage, Word exchange and review decisions |
 | Finding installed fonts by name or description, with optional AI ranking | [Find a Font](FONT-FINDER.md) provides installed-family discovery and real previews |
 | Online font discovery, preview downloads and Windows-user installation | [Google Fonts](ONLINE-FONTS.md) supplies a supported static-family catalogue with licence information, verified previews and optional installation |

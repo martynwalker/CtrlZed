@@ -50,8 +50,11 @@ public partial class MainWindow
     {
         var (table,group,top,bottom,left,right)=area;
         var rows=group.Rows;
-        int count=rows[top].Cells.Count;
-        if(!Regular(table)){Status.Text="These commands need a rectangular table without merged cells.";return;}
+        var grid=new CellGrid(group);
+        int count=grid.Count;
+        if(action is "Left" or "Right" or "DeleteColumns" && !Regular(table))
+        {Status.Text="Split merged cells before inserting or deleting columns.";return;}
+        int headings=TableDetails.HeadingCount(table);
         if((action=="DeleteRows" && bottom-top+1==rows.Count) ||
            (action=="DeleteColumns" && right-left+1==count))
         {Status.Text="Keep at least one row and one column.";return;}
@@ -65,10 +68,20 @@ public partial class MainWindow
                 case "Above":case "Below":
                     r=action=="Above"?top:bottom+1;
                     var row=new TableRow();
-                    foreach(var c in rows[action=="Above"?top:bottom].Cells)row.Cells.Add(BlankCell(c,true,0));
+                    if(grid.Slots.Any(x=>x.Row<r && x.Bottom>=r)){Status.Text="Split the vertical merge before inserting here.";return;}
+                    for(int j=0;j<count;j++)
+                    {
+                        var source=grid.Slots.Where(x=>x.Col==j && x.Cell.ColumnSpan==1)
+                            .OrderBy(x=>x.Row<headings).ThenBy(x=>Math.Abs(x.Row-r)).FirstOrDefault()?.Cell;
+                        row.Cells.Add(source==null?new TableCell(new Paragraph()){Padding=new Thickness(5),BorderBrush=Brushes.LightGray,BorderThickness=new Thickness(.5)}:BlankCell(source,true,0));
+                    }
+                    if(r<headings)TableDetails.Headings(table,headings+1);
                     rows.Insert(r,row);
                     break;
                 case "DeleteRows":
+                    if(grid.Slots.Any(x=>x.Row<=bottom && x.Bottom>=top && (x.Row<top || x.Bottom>bottom)))
+                    {Status.Text="Select the complete vertical merge before deleting these rows.";return;}
+                    if(top<headings)TableDetails.Headings(table,headings-Math.Min(headings-top,bottom-top+1));
                     for(int i=bottom;i>=top;i--)rows.RemoveAt(i);
                     r=Math.Min(top,rows.Count-1);
                     break;
@@ -91,8 +104,9 @@ public partial class MainWindow
                     TableSizing.Structure(table,widths,TextWidth);
                     break;
                 case "Number":case "Text":
-                    foreach(var tr in TableLayout.Rows(table))
-                        for(int i=left;i<=right;i++)TableLayout.Number(tr.Cells[i],action=="Number");
+                    foreach(var rg in table.RowGroups)
+                        foreach(var x in new CellGrid(rg).Slots.Where(x=>x.Col>=left && x.Right<=right && x.Cell.ColumnSpan==1))
+                            TableLayout.Number(x.Cell,action=="Number");
                     break;
                 case "Height":case "Auto":
                     for(int i=top;i<=bottom;i++)
@@ -102,7 +116,10 @@ public partial class MainWindow
             }
             TableLayout.Refresh(table);
             if(action is "Above" or "Below" or "Left" or "Right" or "DeleteRows" or "DeleteColumns")
-                Editor.CaretPosition=rows[r].Cells[col].ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            {
+                var target=new CellGrid(group).Area(r,r,col,col).FirstOrDefault()?.Cell;
+                if(target!=null)Editor.CaretPosition=target.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            }
         }
         finally {Editor.EndChange();}
         Editor.Focus();
@@ -113,17 +130,18 @@ public partial class MainWindow
     {
         if(e.OriginalSource!=sender)return;
         var area=SelectedCells();
-        bool enabled=area!=null && !Editor.IsReadOnly && Regular(area.Table);
+        bool enabled=area!=null && !Editor.IsReadOnly;
+        bool regular=enabled && Regular(area!.Table);
         foreach(var item in ((MenuItem)sender).Items.OfType<MenuItem>())
         {
             string tag=item.Tag as string??"";
-            item.IsEnabled=!Editor.IsReadOnly && (tag=="Update" || area!=null && (enabled || AdvancedAction(tag) || tag=="TableWidth"));
+            item.IsEnabled=tag=="Update"?!Editor.IsReadOnly:enabled && (regular || tag is not ("Left" or "Right" or "DeleteColumns"));
             if(item.IsEnabled && tag=="Split")item.IsEnabled=CellAt(Editor.Selection.Start) is TableCell c && (c.ColumnSpan>1 || c.RowSpan>1);
             if(item.IsEnabled && tag=="Merge")item.IsEnabled=area!.Left!=area.Right || area.Top!=area.Bottom;
             if(item.IsEnabled && tag=="NoHeadings")item.IsEnabled=TableDetails.HeadingCount(area!.Table)>0;
         }
-        var types=enabled?Enumerable.Range(area!.Left,area.Right-area.Left+1)
-            .Select(i=>TableLayout.Read(area.Group.Rows[area.Top].Cells[i]).Number).Distinct().ToArray():Array.Empty<bool>();
+        var types=enabled?new CellGrid(area!.Group).Slots.Where(x=>x.Col>=area.Left && x.Right<=area.Right && x.Cell.ColumnSpan==1)
+            .Select(x=>TableLayout.Read(x.Cell).Number).Distinct().ToArray():Array.Empty<bool>();
         NumberColumnMenu.IsChecked=types.Length==1 && types[0];
         TextColumnMenu.IsChecked=types.Length==1 && !types[0];
     }
@@ -143,7 +161,7 @@ public partial class MainWindow
         if(action=="Height")
         {
             var row=area.Group.Rows[area.Top];
-            height=TableLayout.Read(row.Cells[0]).Height;
+            height=row.Cells.Count==0?0:TableLayout.Read(row.Cells[0]).Height;
             if(height==0)height=TableLayout.Height(row);
             var dialog=new Window{Title="Row Height",Owner=this,SizeToContent=SizeToContent.WidthAndHeight,
                 ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner};
@@ -198,7 +216,7 @@ public partial class MainWindow
                 var edge=TableLayout.RowRect(tr);
                 if(edge.Height>0)
                 {
-                    if(point.X<=edge.Right+2 && Math.Abs(point.Y-edge.Bottom)<=4 && Regular(t))return new(t,group,i,i,0,0);
+                    if(point.X<=edge.Right+2 && Math.Abs(point.Y-edge.Bottom)<=4 && tr.Cells.Count>0)return new(t,group,i,i,0,0);
                     continue;
                 }
                 var c=tr.Cells.FirstOrDefault();
@@ -206,7 +224,7 @@ public partial class MainWindow
                 if(c==null || a==null || !a.HasValidLayout)continue;
                 var rect=a.GetCharacterRect(LogicalDirection.Forward);
                 double y=rect.Top-(double.IsFinite(c.Padding.Top)?c.Padding.Top:0)-c.BorderThickness.Top+TableLayout.Height(tr);
-                if(Math.Abs(point.Y-y)<=4 && Regular(t))return new(t,group,i,i,0,0);
+                if(Math.Abs(point.Y-y)<=4 && tr.Cells.Count>0)return new(t,group,i,i,0,0);
             }
         }
         return null;

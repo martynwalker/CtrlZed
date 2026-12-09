@@ -1123,7 +1123,7 @@ public static class DocxInterop
           for(int r=0;r<group.Rows.Count;r++)
           {
             var wordRow=new W.TableRow();
-            if(remaining-->0)wordRow.Append(new W.TableRowProperties(new W.TableHeader()));
+            if(remaining-- > 0)wordRow.Append(new W.TableRowProperties(new W.TableHeader()));
             foreach(var slot in map.Area(r,r,0,map.Count-1).OrderBy(x=>x.Col))
             {
                 var cell=slot.Cell;
@@ -1397,7 +1397,7 @@ public static class DocxInterop
         foreach(var row in rows)
         {
             var header=row.GetFirstChild<W.TableRowProperties>()?.GetFirstChild<W.TableHeader>();
-            if(group.Rows.Count==headings && header!=null && header.Val?.Value!=false)headings++;
+            if(group.Rows.Count==headings && header!=null && header.Val?.Value!=W.OnOffOnlyValues.Off)headings++;
             int col=0;
             var tableRow=new TableRow();
             group.Rows.Add(tableRow);
