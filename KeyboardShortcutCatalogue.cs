@@ -54,6 +54,7 @@ public static class CtrlZedKeyboardCatalogue
 
         new("Go to page","Jump to a page in paged editing.","Ctrl+G","Ctrl+G","","Edit>Go to Page"),
         new("Page break","Insert a manual page break.","Ctrl+Enter","","","Insert>Page Break"),
+        new("Hyperlink","Add, edit or remove a web or email link. Ctrl+click opens it.","Ctrl+K","Ctrl+K","Ctrl+K, H","Insert>Hyperlink"),
         new("Insert picture","Insert a picture.","","Alt+F9","","Insert>Picture"),
         new("Bold","Toggle bold formatting.","Ctrl+B","F6","","Format>Bold"),
         new("Italic","Toggle italic formatting.","Ctrl+I","","","Format>Italic"),

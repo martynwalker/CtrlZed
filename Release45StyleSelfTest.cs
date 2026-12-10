@@ -44,6 +44,8 @@ public partial class MainWindow
             window.CheckRelease45StyleBehaviour(temporary,report);
             window.CheckTableEditing();
             window.CheckAdvancedTables();
+            window.CheckPicturesAndLinks(temporary);
+            report.AppendLine("PASS: picture paste, both editing views, corner drags and CZD and DOCX hyperlink exchange.");
             report.AppendLine("PASS: Beta 58 calculations, margins, borders, shading, merge, split, native and Word exchange, repeated print headings.");
             report.AppendLine("PASS: table structure, physical divider drags in both views, measured and equal columns, table width and alignment, Undo and Redo, rendered decimals, row heights, CZD and DOCX checks and print preview.");
             report.AppendLine("PASS: custom styles, paragraph settings, native/DOCX persistence and Return/macro following styles.");

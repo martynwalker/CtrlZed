@@ -122,6 +122,7 @@ public partial class MainWindow : Window
         InputBindings.Add(new KeyBinding(ApplicationCommands.Save,new KeyGesture(Key.S,ModifierKeys.Control)));
         Editor.SelectionChanged += (_,__) => QueueFontBoxRefresh();
         InitializeRichTextPaste();
+        InitialiseInlinePictures();
         InstallSentenceCompletion();
         InstallCharacterVoice();
         InstallStoryWorkshop();
@@ -2168,6 +2169,7 @@ public partial class MainWindow : Window
             b.EndInit();
             var img=new Image{Source=b,MaxWidth=Math.Max(100,pageWidth-pageMargins.Left-pageMargins.Right),Stretch=Stretch.Uniform,Margin=new Thickness(4)};
             var ui=new InlineUIContainer(img,Editor.CaretPosition);
+            FitNewPicture(img);
             WirePictureContainer(ui,img);
             Editor.CaretPosition=ui.ElementEnd;
             Editor.Focus();
@@ -2181,11 +2183,17 @@ public partial class MainWindow : Window
 
     void Editor_PreviewMouseLeftButtonDown(object sender,MouseButtonEventArgs e)
     {
-        if(BeginFloatingImageDrag(e) || e.ClickCount!=2)return;
+        if(e.Handled || BeginInlineResize(e))return;
+        SelectInlinePicture(null);
+        if(BeginFloatingImageDrag(e) || FollowDocumentLink(e))return;
         var img=FindPictureAtPoint(e.GetPosition(Editor));
         if(img==null)return;
+        selectedFloatingImage=null;
+        UpdateFloatingImageChrome();
+        Editor.Focus();
+        SelectInlinePicture(img);
         e.Handled=true;
-        ShowPicturePropertiesSafely(img);
+        if(e.ClickCount>=2)ShowPicturePropertiesSafely(img);
     }
 
     void Editor_PreviewMouseRightButtonDown(object sender,MouseButtonEventArgs e)
@@ -2572,7 +2580,7 @@ public partial class MainWindow : Window
     void WirePicture(Image img)
     {
         img.Cursor=Cursors.Hand;
-        img.ToolTip="Right-click for placement and resize options";
+        img.ToolTip="Click and drag a corner to resize. Right-click for placement and size.";
         img.PreviewMouseLeftButtonDown-=Picture_MouseLeftButtonDown;
         img.PreviewMouseLeftButtonDown+=Picture_MouseLeftButtonDown;
         img.ContextMenu=CreatePictureContextMenu(img);
@@ -4524,6 +4532,13 @@ INSERT_FIELD date
         {
             e.Handled=true;
             PasteUnformattedText();
+            return;
+        }
+        if(!e.Handled && profile!=KeyboardProfile.WordStar40 && e.Key==Key.K &&
+           Keyboard.Modifiers==ModifierKeys.Control && (Editor.IsKeyboardFocusWithin || MainMenu.IsKeyboardFocusWithin))
+        {
+            e.Handled=true;
+            EditDocumentLink();
             return;
         }
         if(await TryRunMacroShortcutAsync(e)){e.Handled=true;return;}

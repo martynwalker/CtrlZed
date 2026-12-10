@@ -892,12 +892,19 @@ public static class DocxInterop
     }
 
     static void AppendInlines(
-        MainDocumentPart main,W.Paragraph target,InlineCollection inlines,ref uint imageId)
+        MainDocumentPart main,OpenXmlCompositeElement target,InlineCollection inlines,ref uint imageId)
     {
         foreach(var inline in inlines)
         {
             if(inline is Run run)target.Append(ToWordRun(run));
             else if(inline is LineBreak)target.Append(new W.Run(new W.Break()));
+            else if(inline is Hyperlink link && DocumentAddress.Allowed(link.NavigateUri))
+            {
+                var relationship=main.AddHyperlinkRelationship(link.NavigateUri!,true);
+                var wordLink=new W.Hyperlink{Id=relationship.Id};
+                AppendInlines(main,wordLink,link.Inlines,ref imageId);
+                target.Append(wordLink);
+            }
             else if(inline is Span span)AppendInlines(main,target,span.Inlines,ref imageId);
             else if(inline is InlineUIContainer container &&
                     container.Child is Image image &&
@@ -1175,8 +1182,9 @@ public static class DocxInterop
         return result;
     }
 
-    static void AppendParagraphContent(MainDocumentPart main,Paragraph target,OpenXmlElement parent)
+    static void AppendParagraphContent(MainDocumentPart main,Paragraph target,OpenXmlElement parent,InlineCollection? destination=null)
     {
+        destination??=target.Inlines;
         foreach(var child in parent.ChildElements)
         {
             if(child is W.ParagraphProperties)continue;
@@ -1184,20 +1192,28 @@ public static class DocxInterop
             {
                 foreach(var item in run.ChildElements)
                 {
-                    if(item is W.Text text)target.Inlines.Add(FromWordRun(main,target,run,text.Text));
-                    else if(item is W.TabChar)target.Inlines.Add(FromWordRun(main,target,run,"\t"));
-                    else if(item is W.Break || item.LocalName=="cr")target.Inlines.Add(new LineBreak());
-                    else if(item.LocalName=="noBreakHyphen")target.Inlines.Add(FromWordRun(main,target,run,"‑"));
-                    else if(item.LocalName=="softHyphen")target.Inlines.Add(FromWordRun(main,target,run,"\u00AD"));
+                    if(item is W.Text text)destination.Add(FromWordRun(main,target,run,text.Text));
+                    else if(item is W.TabChar)destination.Add(FromWordRun(main,target,run,"\t"));
+                    else if(item is W.Break || item.LocalName=="cr")destination.Add(new LineBreak());
+                    else if(item.LocalName=="noBreakHyphen")destination.Add(FromWordRun(main,target,run,"‑"));
+                    else if(item.LocalName=="softHyphen")destination.Add(FromWordRun(main,target,run,"\u00AD"));
                     else if(item is W.Drawing drawing)
                     {
                         var image=FromWordDrawing(main,drawing);
-                        if(image!=null)target.Inlines.Add(new InlineUIContainer(image));
+                        if(image!=null)destination.Add(new InlineUIContainer(image));
                     }
                 }
             }
+            else if(child is W.Hyperlink wordLink && destination.FirstInline?.Parent is not Hyperlink &&
+                    main.HyperlinkRelationships.FirstOrDefault(r=>r.Id==wordLink.Id?.Value && r.IsExternal) is {} relationship &&
+                    DocumentAddress.Allowed(relationship.Uri))
+            {
+                var link=new Hyperlink{NavigateUri=relationship.Uri};
+                destination.Add(link);
+                AppendParagraphContent(main,target,wordLink,link.Inlines);
+            }
             else if(child is OpenXmlCompositeElement composite)
-                AppendParagraphContent(main,target,composite);
+                AppendParagraphContent(main,target,composite,destination);
         }
     }
 

@@ -145,7 +145,17 @@ After changing figures, choose **Table → Update Calculations** to refresh the 
 
 Save as **.czd** to keep editable calculations, split information and table settings. DOCX exports calculated values as ordinary text and supports table width, alignment, merges, borders, shading, margins and repeating headings. Check the result in Word, particularly decimal alignment and row heights. RTF may lose table settings.
 
+## Hyperlinks
+
+Select the words to link and choose **Insert → Hyperlink…**. Press **Ctrl+K** in the Word or WordPerfect profile. In WordStar press **Ctrl+K**, release it and press **H**. The WordPerfect and WordStar assignments are CtrlZed extensions.
+
+Enter a web or email address and press **Return**. With no selection you can supply display text or leave it blank to show the address. **Ctrl+click** opens the link. To change or remove it, place the caret inside the link and use the same command. **Remove Link** keeps the words. Select text within a single paragraph.
+
 ## Pictures, captions and signatures
+
+Paste a picture with **Ctrl+V**. CtrlZed reduces oversized pictures to fit the page margins, keeping their proportions. Smaller pictures retain their size. Click an inline picture to show four handles and drag any corner. The picture stays anchored in the text. Floating pictures retain their lower-right handle.
+
+For a picture on disk or an exact width, follow these steps.
 
 1. Put the caret at the required anchor position and choose **Insert → Picture…**.
 2. Choose a PNG, JPEG, BMP or GIF file. New ordinary pictures are inline.

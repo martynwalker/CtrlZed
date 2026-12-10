@@ -137,6 +137,9 @@ public partial class MainWindow
                 case Key.X:
                     if(SaveCurrent())Close();
                     return;
+                case Key.H:
+                    EditDocumentLink();
+                    return;
                 case Key.Q:
                     Close();
                     return;
