@@ -155,6 +155,8 @@ Enter a web or email address and press **Return**. With no selection you can sup
 
 Paste a picture with **Ctrl+V**. CtrlZed reduces oversized pictures to fit the page margins, keeping their proportions. Smaller pictures retain their size. Click an inline picture to show four handles and drag any corner. The picture stays anchored in the text. Floating pictures retain their lower-right handle.
 
+Save as **.czd** to retain the displayed picture dimensions. When opening older CtrlZed documents, the editor uses the sizes available in the file and fits oversized inline pictures within the margins. If an earlier save lost a custom size, resize the picture once and save a new copy.
+
 For a picture on disk or an exact width, follow these steps.
 
 1. Put the caret at the required anchor position and choose **Insert → Picture…**.

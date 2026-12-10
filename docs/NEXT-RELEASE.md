@@ -1,10 +1,12 @@
-# CtrlZed — Beta 59 release record and queue
+# CtrlZed — Beta 59.1 release record and queue
 
 Updated 10 December 2026.
 
 ## Baselines and acceptance
 
-[Download Beta 59 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.0-beta.59/CtrlZed-0.59.0-beta.59-win-x64.zip). This is the latest test build. Beta 58 remains the accepted baseline.
+[Download Beta 59.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.1-beta.59.1/CtrlZed-0.59.1-beta.59.1-win-x64.zip). This is the latest test build. Beta 58 remains the accepted baseline.
+
+Beta 59.1 addresses blank pasted pictures and saves picture dimensions in native documents. The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/48516668718) tested rendered colours before selection in both views, PNG transparency, resizing and reopening a saved document. The published ZIP passed the SHA-256 and archive checks.
 
 [Beta 59](https://github.com/martynwalker/CtrlZed/releases/tag/v0.59.0-beta.59) fits pasted pictures within the page margins and adds corner handles to inline pictures. **Insert → Hyperlink** links selected words to a web or email address. Use **Ctrl+K** in Word and WordPerfect, or **Ctrl+K** then **H** in WordStar. **Ctrl+click** opens a link.
 
