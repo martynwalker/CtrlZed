@@ -18,6 +18,7 @@ public partial class MainWindow
             PumpInput();
         }
         void ButtonEvent(uint flags)=>SendKeys(new[]{new NativeInput{Type=0,Data=new InputUnion{Mouse=new MouseInput{Flags=flags}}}});
+        CheckLinkExchange(temporary);
         var previous=Clipboard.GetDataObject();
         try
         {
@@ -26,7 +27,9 @@ public partial class MainWindow
             Editor.Focus();
             Editor.CaretPosition=Editor.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
             Clipboard.SetImage(BitmapSource.Create(1800,540,96,96,PixelFormats.Bgr32,null,new byte[1800*540*4],7200));
-            Editor.Paste();PumpInput();Editor.UpdateLayout();
+            PressPasteKeyChord();PumpInput();Editor.UpdateLayout();
+            Check(EnumeratePictures().Any(),"Ctrl+V inserted no inline picture. Clipboard "+string.Join(",",Clipboard.GetDataObject()!.GetFormats())+
+                " blocks "+string.Join(",",Editor.Document.Blocks.Select(b=>b.GetType().Name))+" focus "+Editor.IsKeyboardFocusWithin);
             var picture=EnumeratePictures().Single();
             Check(picture.ActualWidth<=pageWidth-pageMargins.Left-pageMargins.Right && picture.ActualWidth>100 &&
                 Math.Abs(picture.ActualHeight/picture.ActualWidth-.3)<.01,"wide bitmap paste");
@@ -57,6 +60,11 @@ public partial class MainWindow
             if(previous==null)Clipboard.Clear();else Clipboard.SetDataObject(previous,true);
         }
 
+    }
+
+    void CheckLinkExchange(string temporary)
+    {
+        static void Check(bool ok,string why){if(!ok)throw new InvalidOperationException("Links — "+why);}
         var run=new Run("Read the guide today");
         Editor.Document=new FlowDocument(new Paragraph(run));ApplyPage();
         var uri=DocumentAddress.Parse("example.org/guide?a=1&b=2")!;

@@ -5,6 +5,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Windows.Media.Imaging;
+using System.Runtime.InteropServices;
 
 namespace CtrlZed;
 
@@ -18,16 +20,19 @@ public partial class MainWindow
 
     void InitialiseInlinePictures()
     {
+        Editor.AddHandler(CommandManager.PreviewExecutedEvent,new ExecutedRoutedEventHandler(PasteStandalonePicture));
         DataObject.AddPastingHandler(Editor,(_,args)=>
         {
             if(args.CommandCancelled || Editor.IsReadOnly)return;
             // Let WPF negotiate bitmap, RTF and mixed clipboard fragments. Only
             // size new pictures, never another illustration already on the page.
             var document=Editor.Document;
-            var before=EnumeratePictures().ToHashSet();
+            var before=EnumeratePictures().Concat(BlockPictures().Select(b=>(Image)b.Child)).ToHashSet();
             Dispatcher.BeginInvoke(DispatcherPriority.DataBind,new Action(()=>
             {
                 if(Editor.Document!=document)return;
+                foreach(var block in BlockPictures().Where(b=>!before.Contains((Image)b.Child)).ToArray())
+                    MakePictureInline(block);
                 var added=EnumeratePictures().Where(i=>!before.Contains(i)).ToArray();
                 foreach(var image in added)
                 {
@@ -54,6 +59,62 @@ public partial class MainWindow
         };
         Editor.LostMouseCapture+=(_,_)=>dragCorner=-1;
         Editor.PreviewKeyDown+=(_,_)=>SelectInlinePicture(null);
+    }
+
+    void PasteStandalonePicture(object sender,ExecutedRoutedEventArgs e)
+    {
+        if(e.Handled || e.Command!=ApplicationCommands.Paste || Editor.IsReadOnly)return;
+        BitmapSource? bitmap;
+        try
+        {
+            var data=Clipboard.GetDataObject();
+            if(data==null || data.GetDataPresent(DataFormats.XamlPackage,false) ||
+               data.GetDataPresent(DataFormats.Xaml,false) || data.GetDataPresent(DataFormats.Rtf,false))return;
+            if(data.GetDataPresent(DataFormats.Html,false) &&
+               data.GetData(DataFormats.UnicodeText,true) is string text && !string.IsNullOrWhiteSpace(text))return;
+            bitmap=Clipboard.GetImage();
+            if(bitmap==null && data.GetData("PNG",false) is System.IO.MemoryStream png)
+            {
+                using var copy=new System.IO.MemoryStream(png.ToArray());
+                bitmap=BitmapFrame.Create(copy,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
+            }
+        }
+        catch(Exception ex) when(ex is ExternalException or System.IO.IOException or NotSupportedException or ArgumentException)
+        {
+            return;
+        }
+        if(bitmap==null)return;
+        e.Handled=true;
+        Editor.BeginChange();
+        try
+        {
+            if(!Editor.Selection.IsEmpty)Editor.Selection.Text="";
+            var image=new Image{Source=bitmap,Margin=new Thickness(4)};
+            var container=new InlineUIContainer(image,Editor.CaretPosition);
+            FitNewPicture(image);
+            WirePictureContainer(container,image);
+            Editor.CaretPosition=container.ElementEnd;
+        }
+        finally{Editor.EndChange();}
+        MarkDirty("Picture pasted. Click it to resize.");
+        ScheduleBeta35PaginationMap();
+    }
+
+    IEnumerable<BlockUIContainer> BlockPictures()
+    {
+        for(var p=Editor.Document.ContentStart;p!=null;p=p.GetNextContextPosition(LogicalDirection.Forward))
+            if(p.GetPointerContext(LogicalDirection.Forward)==TextPointerContext.ElementStart &&
+               p.GetAdjacentElement(LogicalDirection.Forward) is BlockUIContainer {Child:Image} block)
+                yield return block;
+    }
+
+    static void MakePictureInline(BlockUIContainer block)
+    {
+        var siblings=block.SiblingBlocks!;
+        var image=block.Child;
+        block.Child=null;
+        siblings.InsertBefore(block,new Paragraph(new InlineUIContainer(image)){TextAlignment=block.TextAlignment});
+        siblings.Remove(block);
     }
 
     Size PictureLimit(Image image)
