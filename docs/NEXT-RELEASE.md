@@ -1,8 +1,14 @@
-# CtrlZed — Beta 58 release record and queue
+# CtrlZed — Beta 59 release record and queue
 
-Updated 9 December 2026.
+Updated 10 December 2026.
 
 ## Baselines and acceptance
+
+[Download Beta 59 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.0-beta.59/CtrlZed-0.59.0-beta.59-win-x64.zip). This is the latest test build. Beta 58 remains the accepted baseline.
+
+[Beta 59](https://github.com/martynwalker/CtrlZed/releases/tag/v0.59.0-beta.59) fits pasted pictures within the page margins and adds corner handles to inline pictures. **Insert → Hyperlink** links selected words to a web or email address. Use **Ctrl+K** in Word and WordPerfect, or **Ctrl+K** then **H** in WordStar. **Ctrl+click** opens a link.
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/48513222342) passed on `2474a2ee870f2172dee70290346889f363d798f4`. They covered bitmap paste, mouse resizing in both editing views and hyperlink exchange through CZD and DOCX. The published ZIP passed the SHA-256 and archive checks. Desktop Word rendering remains unverified.
 
 [Beta 58 (0.58.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.58.0-beta.58) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 9 December 2026. [Download Beta 58 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.58.0-beta.58/CtrlZed-0.58.0-beta.58-win-x64.zip). The [Windows tests and packaging](https://github.com/martynwalker/CtrlZed/actions/runs/48290437252) passed on `eff1b5712f795a89ec1dc37bfe8cc2cc20d248bd`. The published ZIP passed SHA-256 and archive integrity checks.
 
