@@ -83,6 +83,7 @@ public partial class MainWindow : Window
         public ManuscriptReview? Review {get;set;}
         public List<DocumentCommentData> Comments { get; set; } = new();
         public List<FloatingImagePlacementData> FloatingImages { get; set; } = new();
+        public PictureDimensions?[]? PictureSizes { get; set; }
         public List<VectorImageData> VectorImages { get; set; } = new();
         public List<TableDetails.Saved>? TableDetailsData {get;set;}
         public List<TableSizing.Saved>? TableWidths {get;set;}
@@ -442,6 +443,7 @@ public partial class MainWindow : Window
             Title=documentTitle,Author=documentAuthor,Subject=documentSubject,Keywords=documentKeywords,Version=documentVersion,
             Review=CaptureReview(),
             FloatingImages=CaptureFloatingImagePlacements(),
+            PictureSizes=PictureDimensions.Capture(Editor.Document),
             VectorImages=VectorImageSupport.Capture(Editor.Document),
             Styles=CaptureStyleDocumentState(),
             Tables=TableLayout.Capture(Editor.Document),
@@ -491,7 +493,26 @@ public partial class MainWindow : Window
         RefreshMacroMenus();
         ReadReview(v);
         VectorImageSupport.Restore(Editor.Document,v.VectorImages);
+        PictureDimensions.Restore(Editor.Document,v.PictureSizes);
         RestoreFloatingImagePlacements(v.FloatingImages);
+        // Older documents have only the RTF dimensions for ordinary images.
+        // Keep smaller sizes intact and constrain oversized inline pictures.
+        if(v.PictureSizes==null)
+        {
+            int index=0;
+            foreach(var item in EnumerateImageContainers(Editor.Document))
+            {
+                if(!floatingImagePlacements.Any(f=>f.ImageIndex==index) &&
+                   PictureDimensions.Measure(item.Image) is {} size)
+                {
+                    var limit=PictureLimit(item.Image);
+                    if(size.Width>limit.Width || size.Height>limit.Height)
+                        SizeInlinePicture(item.Image,size.Width,size.Height);
+                }
+                index++;
+            }
+        }
+        ScheduleBeta35PaginationMap();
         ReplaceStoryWorkshopDocument(workshop);
         ReplaceWordplayWorkshopDocument(wordplay);
 

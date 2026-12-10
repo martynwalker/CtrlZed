@@ -22,6 +22,7 @@ public sealed class PaginationLayoutSnapshot
 
     readonly ParagraphLayout[] paragraphs;
     readonly Visibility[] imageVisibility;
+    readonly PictureDimensions?[] pictureSizes;
     readonly Thickness[] cellPadding;
     readonly List<TableSizing.Saved> tableWidths;
     readonly List<TableDetails.Saved> details;
@@ -36,6 +37,7 @@ public sealed class PaginationLayoutSnapshot
     {
         this.paragraphs=paragraphs;
         this.imageVisibility=imageVisibility;
+        pictureSizes=PictureDimensions.Capture(source);
         cellPadding=padding;
         tableWidths=TableSizing.Capture(source);
         details=TableDetails.Capture(source);
@@ -60,6 +62,7 @@ public sealed class PaginationLayoutSnapshot
         if(tableWidths.Count>0)key.Append(System.Text.Json.JsonSerializer.Serialize(tableWidths));
         foreach(var pad in cellPadding)key.Append(Number(pad.Left)).Append(',').Append(Number(pad.Top))
             .Append(',').Append(Number(pad.Right)).Append(',').Append(Number(pad.Bottom)).Append('|');
+        key.Append(System.Text.Json.JsonSerializer.Serialize(pictureSizes));
         foreach(var visibility in imageVisibility)key.Append((int)visibility).Append(',');
         CacheDiscriminator=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToString())));
     }
@@ -99,6 +102,7 @@ public sealed class PaginationLayoutSnapshot
         TableDetails.Restore(document,details,false);
         TableSizing.Restore(document,tableWidths,available);
         foreach(var (cell,pad) in Cells(document).Zip(cellPadding))cell.Padding=pad;
+        PictureDimensions.Restore(document,pictureSizes);
         var images=Images(document.Blocks).ToArray();
         for(var index=0;index<Math.Min(images.Length,imageVisibility.Length);index++)
             images[index].Visibility=imageVisibility[index];

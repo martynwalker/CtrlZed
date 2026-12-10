@@ -20,6 +20,18 @@ public partial class MainWindow
 
     void InitialiseInlinePictures()
     {
+        Editor.AddHandler(CommandManager.PreviewCanExecuteEvent,new CanExecuteRoutedEventHandler((_,e)=>{
+            if(e.Command!=ApplicationCommands.Paste || Editor.IsReadOnly)return;
+            try
+            {
+                if(Clipboard.ContainsData("PNG") || Clipboard.ContainsData("image/png"))
+                {
+                    e.CanExecute=true;
+                    e.Handled=true;
+                }
+            }
+            catch(ExternalException){ }
+        }));
         Editor.AddHandler(CommandManager.PreviewExecutedEvent,new ExecutedRoutedEventHandler(PasteStandalonePicture));
         DataObject.AddPastingHandler(Editor,(_,args)=>
         {
@@ -72,12 +84,7 @@ public partial class MainWindow
                data.GetDataPresent(DataFormats.Xaml,false) || data.GetDataPresent(DataFormats.Rtf,false))return;
             if(data.GetDataPresent(DataFormats.Html,false) &&
                data.GetData(DataFormats.UnicodeText,true) is string text && !string.IsNullOrWhiteSpace(text))return;
-            bitmap=Clipboard.GetImage();
-            if(bitmap==null && data.GetData("PNG",false) is System.IO.MemoryStream png)
-            {
-                using var copy=new System.IO.MemoryStream(png.ToArray());
-                bitmap=BitmapFrame.Create(copy,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
-            }
+            bitmap=ClipboardPicture.Read(data);
         }
         catch(Exception ex) when(ex is ExternalException or System.IO.IOException or NotSupportedException or ArgumentException)
         {

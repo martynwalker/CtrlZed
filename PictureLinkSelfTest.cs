@@ -18,6 +18,21 @@ public partial class MainWindow
             PumpInput();
         }
         void ButtonEvent(uint flags)=>SendKeys(new[]{new NativeInput{Type=0,Data=new InputUnion{Mouse=new MouseInput{Flags=flags}}}});
+        void CheckPage(System.Windows.Controls.Image image,string stage)
+        {
+            Editor.UpdateLayout();PumpInput();
+            var origin=image.TranslatePoint(new Point(),PagedEditor);
+            var rendered=RenderPagedDebugVisual(PagedEditor,PagedEditor.RenderSize);
+            foreach(var fraction in new[]{.25,.75})
+            {
+                var pixel=new byte[4];
+                var x=(int)(origin.X+fraction*image.ActualWidth);
+                var y=(int)(origin.Y+.5*image.ActualHeight);
+                rendered.CopyPixels(new Int32Rect(x,y,1,1),pixel,4,0);
+                Check(pixel[3]>220 && (fraction<.5?pixel[2]>180 && pixel[0]<80:pixel[0]>180 && pixel[2]<80),
+                    stage+" missing colour at "+x+","+y+" BGRA "+string.Join(",",pixel));
+            }
+        }
         CheckLinkExchange(temporary);
         var previous=Clipboard.GetDataObject();
         try
@@ -26,7 +41,11 @@ public partial class MainWindow
             ApplyPage();
             Editor.Focus();
             Editor.CaretPosition=Editor.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
-            Clipboard.SetImage(BitmapSource.Create(1800,540,96,96,PixelFormats.Bgr32,null,new byte[1800*540*4],7200));
+            // The unused fourth byte is zero, as in many Windows screenshots.
+            var pixels=new byte[1800*540*4];
+            for(int i=0;i<pixels.Length;i+=4)pixels[i+(i%7200<3600?2:0)]=230;
+            var source=BitmapSource.Create(1800,540,96,96,PixelFormats.Bgr32,null,pixels,7200);
+            Clipboard.SetImage(source);
             PressPasteKeyChord();PumpInput();Editor.UpdateLayout();
             Check(EnumeratePictures().Any(),"Ctrl+V inserted no inline picture. Clipboard "+string.Join(",",Clipboard.GetDataObject()!.GetFormats())+
                 " blocks "+string.Join(",",Editor.Document.Blocks.Select(b=>b.GetType().Name))+" focus "+Editor.IsKeyboardFocusWithin);
@@ -38,6 +57,7 @@ public partial class MainWindow
                 ApplyBeta35ViewMode(mode,false);
                 if(mode==EditorViewMode.Paged)FreshPagedLayout();
                 ManuscriptScroll.ScrollToTop();PumpInput();Editor.UpdateLayout();
+                CheckPage(picture,"before click "+mode);
                 var before=picture.ActualWidth;
                 Move(picture.TranslatePoint(new Point(30,30),InlineHandles));
                 ButtonEvent(2);ButtonEvent(4);
@@ -49,10 +69,47 @@ public partial class MainWindow
                 PumpInput();Editor.UpdateLayout();
                 Check(picture.ActualWidth<before-30 && Math.Abs(picture.ActualHeight/picture.ActualWidth-.3)<.01,"drag "+mode);
             }
+            SelectInlinePicture(null);
+            double savedWidth=picture.ActualWidth,savedHeight=picture.ActualHeight;
+            using var archive=new MemoryStream();
+            WriteCzdArchive(archive);archive.Position=0;
+            var reopened=ReadCzdArchive(archive);
+            Editor.Document=reopened.Document;
+            ApplyRecoveredSettings(reopened.Settings!);WirePictureHandlers();
+            Editor.CaretPosition=Editor.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            FreshPagedLayout();PumpInput();
+            picture=EnumeratePictures().Single();
+            Check(Math.Abs(picture.ActualWidth-savedWidth)<1 && Math.Abs(picture.ActualHeight-savedHeight)<1,
+                "saved dimensions before selection");
+            CheckPage(picture,"reopened CZD");
+            reopened.Settings!.PictureSizes=null;
+            ApplyRecoveredSettings(reopened.Settings);FreshPagedLayout();
+            Check(Math.Abs(picture.ActualWidth-savedWidth)<1,"legacy smaller width");
+            picture.Width=1800;picture.Height=540;
+            ApplyRecoveredSettings(reopened.Settings);FreshPagedLayout();
+            Check(picture.ActualWidth<=pageWidth-pageMargins.Left-pageMargins.Right,"legacy oversized picture");
+            CheckPage(picture,"legacy fit");
             SizeInlinePicture(picture,200,3000);
             Check(picture.Height<=pageHeight-pageMargins.Top-pageMargins.Bottom,"portrait fit");
             SizeInlinePicture(picture,70,21);
             Check(picture.Width==70,"small image enlarged");
+
+            // A PNG offered alongside an incompatible bitmap must win and
+            // keep genuine alpha values, including transparent pixels.
+            var png=new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(BitmapSource.Create(2,1,96,96,PixelFormats.Bgra32,null,
+                new byte[]{0,0,0,0,0,0,230,255},8)));
+            using var encoded=new MemoryStream();png.Save(encoded);encoded.Position=0;
+            var data=new DataObject();data.SetImage(source);data.SetData("PNG",encoded,false);
+            Clipboard.SetDataObject(data,true);
+            Editor.Document=new FlowDocument(new Paragraph());ApplyPage();Editor.Focus();
+            Editor.CaretPosition=Editor.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            PressPasteKeyChord();PumpInput();
+            var pasted=(BitmapSource)EnumeratePictures().Single().Source;
+            Check(pasted.PixelWidth==2,"PNG preference");
+            var decoded=new byte[8];
+            new FormatConvertedBitmap(pasted,PixelFormats.Bgra32,null,0).CopyPixels(decoded,8,0);
+            Check(decoded[3]==0 && decoded[6]>200 && decoded[7]==255,"PNG transparency");
             SelectInlinePicture(null);
         }
         finally
