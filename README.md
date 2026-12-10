@@ -10,7 +10,7 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Download Beta 59.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.1-beta.59.1/CtrlZed-0.59.1-beta.59.1-win-x64.zip). This is the latest test build. Beta 58 remains the accepted baseline.
+[Beta 59.1 (0.59.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.59.1-beta.59.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 10 December 2026. [Download Beta 59.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.1-beta.59.1/CtrlZed-0.59.1-beta.59.1-win-x64.zip).
 
 Beta 59.1 addresses blank pasted pictures and saves picture dimensions in native documents. The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/48516668718) tested rendered colours before selection in both views, PNG transparency, resizing and reopening a saved document. The published ZIP passed the SHA-256 and archive checks.
 
@@ -18,9 +18,9 @@ Beta 59.1 addresses blank pasted pictures and saves picture dimensions in native
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/48513222342) passed on `2474a2ee870f2172dee70290346889f363d798f4`. They covered bitmap paste, mouse resizing in both editing views and hyperlink exchange through CZD and DOCX. The published ZIP passed the SHA-256 and archive checks. Desktop Word rendering remains unverified.
 
-[Beta 58 (0.58.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.58.0-beta.58) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 9 December 2026. [Download Beta 58 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.58.0-beta.58/CtrlZed-0.58.0-beta.58-win-x64.zip). The [Windows tests and packaging](https://github.com/martynwalker/CtrlZed/actions/runs/48290437252) passed on `eff1b5712f795a89ec1dc37bfe8cc2cc20d248bd`. The published ZIP passed SHA-256 and archive integrity checks.
+[Beta 58 (0.58.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.58.0-beta.58) was the previous accepted baseline. Martyn confirmed this build as a pass on 9 December 2026. [Download Beta 58 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.58.0-beta.58/CtrlZed-0.58.0-beta.58-win-x64.zip). The [Windows tests and packaging](https://github.com/martynwalker/CtrlZed/actions/runs/48290437252) passed on `eff1b5712f795a89ec1dc37bfe8cc2cc20d248bd`. The published ZIP passed SHA-256 and archive integrity checks.
 
-[Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) was the previous accepted baseline. Martyn confirmed this build as a pass on 8 December 2026. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`.
+[Beta 57.1 (0.57.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.1-beta.57.1) was an earlier accepted baseline. Martyn confirmed this build as a pass on 8 December 2026. [Download the Windows 64-bit ZIP](https://github.com/martynwalker/CtrlZed/releases/download/v0.57.1-beta.57.1/CtrlZed-0.57.1-beta.57.1-win-x64.zip). The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/48074012164) passed on `62e3f53d1da54f50a57f14f95b8c3f45316c8b36`.
 
 [Beta 57](https://github.com/martynwalker/CtrlZed/releases/tag/v0.57.0-beta.57) introduced row sizing and decimal alignment. Martyn confirmed that row sizing worked well and requested column sizing and control of the table’s width and position on 8 December 2026.
 
