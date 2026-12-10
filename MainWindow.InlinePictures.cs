@@ -37,6 +37,13 @@ public partial class MainWindow
                 if(added.Length>0)ScheduleBeta35PaginationMap();
             }));
         });
+        Editor.AddHandler(Mouse.QueryCursorEvent,new QueryCursorEventHandler((_,e)=>{
+            if(selectedInline==null)return;
+            int corner=dragCorner>=0?dragCorner:HitInlineCorner(Mouse.GetPosition(InlineHandles));
+            if(corner<0)return;
+            e.Cursor=corner is 0 or 3?Cursors.SizeNWSE:Cursors.SizeNESW;
+            e.Handled=true;
+        }),true);
         Editor.PreviewMouseMove+=MoveInlineHandle;
         Editor.PreviewMouseLeftButtonUp+=(_,e)=>
         {
@@ -53,7 +60,8 @@ public partial class MainWindow
     {
         var m=image.Margin;
         var p=GetPictureParagraph(FindContainer(image));
-        var indent=p==null?0:p.Margin.Left+p.Margin.Right+p.Padding.Left+p.Padding.Right+Math.Max(0,p.TextIndent);
+        var indent=p==null?0:TableSizing.Gap(p.Margin.Left)+TableSizing.Gap(p.Margin.Right)+
+            TableSizing.Gap(p.Padding.Left)+TableSizing.Gap(p.Padding.Right)+Math.Max(0,p.TextIndent);
         // Allow for the editor inset and the descender below an inline object.
         return new Size(Math.Max(1,pageWidth-pageMargins.Left-pageMargins.Right-m.Left-m.Right-indent-12),
             Math.Max(1,pageHeight-pageMargins.Top-pageMargins.Bottom-m.Top-m.Bottom-Math.Max(16,Editor.FontSize)));
@@ -145,8 +153,6 @@ public partial class MainWindow
     void MoveInlineHandle(object sender,MouseEventArgs e)
     {
         if(selectedInline is not {} image)return;
-        int corner=dragCorner>=0?dragCorner:HitInlineCorner(e.GetPosition(InlineHandles));
-        if(corner>=0)Editor.Cursor=corner is 0 or 3?Cursors.SizeNWSE:Cursors.SizeNESW;
         if(dragCorner<0 || e.LeftButton!=MouseButtonState.Pressed)return;
         ResizeFromCorner(image,e.GetPosition(PagedEditor)-resizeStart);
         e.Handled=true;

@@ -1182,9 +1182,9 @@ public static class DocxInterop
         return result;
     }
 
-    static void AppendParagraphContent(MainDocumentPart main,Paragraph target,OpenXmlElement parent,InlineCollection? destination=null)
+    static void AppendParagraphContent(MainDocumentPart main,Paragraph target,OpenXmlElement parent,Hyperlink? enclosingLink=null)
     {
-        destination??=target.Inlines;
+        var destination=enclosingLink?.Inlines??target.Inlines;
         foreach(var child in parent.ChildElements)
         {
             if(child is W.ParagraphProperties)continue;
@@ -1204,16 +1204,16 @@ public static class DocxInterop
                     }
                 }
             }
-            else if(child is W.Hyperlink wordLink && destination.FirstInline?.Parent is not Hyperlink &&
+            else if(child is W.Hyperlink wordLink && enclosingLink==null &&
                     main.HyperlinkRelationships.FirstOrDefault(r=>r.Id==wordLink.Id?.Value && r.IsExternal) is {} relationship &&
                     DocumentAddress.Allowed(relationship.Uri))
             {
                 var link=new Hyperlink{NavigateUri=relationship.Uri};
                 destination.Add(link);
-                AppendParagraphContent(main,target,wordLink,link.Inlines);
+                AppendParagraphContent(main,target,wordLink,link);
             }
             else if(child is OpenXmlCompositeElement composite)
-                AppendParagraphContent(main,target,composite,destination);
+                AppendParagraphContent(main,target,composite,enclosingLink);
         }
     }
 
