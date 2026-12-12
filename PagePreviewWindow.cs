@@ -1,149 +1,180 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace CtrlZed;
 
 public sealed class PagePreviewWindow : Window
 {
-    static readonly Brush PreviewSurround=CreatePreviewSurround();
+    const double Surround=18;
     readonly DocumentPaginator paginator;
-    readonly Border pageHost;
-    readonly TextBlock pageLabel;
-    readonly ComboBox zoomBox;
-    readonly Action? printAction;
+    readonly ScrollViewer scroll;
+    readonly Border paper=new(){Background=Brushes.White};
+    readonly TextBlock sizeLabel=new(){VerticalAlignment=VerticalAlignment.Center,Foreground=Brushes.DarkSlateGray};
+    readonly Button previous=CommandButton("◀  Previous","Previous page (Page Up)");
+    readonly Button next=CommandButton("Next  ▶","Next page (Page Down)");
+    readonly TextBox number=new(){MinWidth=42,MaxWidth=80,TextAlignment=TextAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center};
+    readonly ComboBox zoom=new(){Width=100,VerticalContentAlignment=VerticalAlignment.Center};
+    readonly int count;
+    Size sheet;
     int pageIndex;
-    double zoom=0.72;
+    static readonly int[] Percentages={50,72,85,100,125,150,200};
 
-    public PagePreviewWindow(DocumentPaginator paginator,Action? printAction=null)
+    static Button CommandButton(string label,string hint)=>new()
+    {
+        Content=label,ToolTip=hint,MinWidth=70,Padding=new Thickness(10,3,10,3),Margin=new Thickness(3,0,3,0)
+    };
+
+    public PagePreviewWindow(DocumentPaginator paginator,Action? printAction=null,string? notice=null)
     {
         this.paginator=paginator;
-        this.printAction=printAction;
         Title=printAction==null?"CtrlZed Page Preview":"CtrlZed Print Preview";
-        Width=1000;
-        Height=820;
+        Width=Math.Min(1000,SystemParameters.WorkArea.Width);
+        Height=Math.Min(860,SystemParameters.WorkArea.Height);
+        MinHeight=340;
+        MinWidth=Math.Min(690,Width);
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
-        Background=PreviewSurround;
+        Background=new SolidColorBrush(Color.FromRgb(230,233,235));
+        if(!paginator.IsPageCountValid)paginator.ComputePageCount();
+        count=Math.Max(1,paginator.PageCount);
 
-        paginator.ComputePageCount();
-
-        var root=new DockPanel{Background=PreviewSurround};
-        var bar=new StackPanel
-        {
-            Orientation=Orientation.Horizontal,
-            Background=Brushes.WhiteSmoke,
-            Margin=new Thickness(0),
-            Height=42,
-            VerticalAlignment=VerticalAlignment.Top
-        };
+        var root=new DockPanel();
+        Content=root;
+        var bar=new DockPanel{Background=Brushes.WhiteSmoke,LastChildFill=false};
         DockPanel.SetDock(bar,Dock.Top);
+        root.Children.Add(bar);
+        var nav=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(9,9,0,9),Height=29};
+        bar.Children.Add(nav);
+        void Label(string text)=>nav.Children.Add(new TextBlock
+            {Text=text,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(9,0,9,0)});
+        nav.Children.Add(previous);
+        Label("Page");
+        AutomationProperties.SetName(number,"Page number");
+        number.ToolTip="Enter a page number and press Enter";
+        nav.Children.Add(number);
+        Label("of "+count);
+        nav.Children.Add(next);
+        Label("Zoom");
+        AutomationProperties.SetName(zoom,"Preview magnification");
+        zoom.Items.Add("Fit page");
+        zoom.Items.Add("Fit width");
+        foreach(int value in Percentages)zoom.Items.Add(value+"%");
+        zoom.SelectedIndex=0;
+        nav.Children.Add(zoom);
 
-        var previous=new Button{Content="◀ Previous",Margin=new Thickness(8,7,4,7),Padding=new Thickness(12,2,12,2)};
-        var next=new Button{Content="Next ▶",Margin=new Thickness(4,7,12,7),Padding=new Thickness(12,2,12,2)};
-        pageLabel=new TextBlock{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,18,0)};
-        zoomBox=new ComboBox{Width=90,Margin=new Thickness(0,7,8,7)};
-        zoomBox.Items.Add("50%");
-        zoomBox.Items.Add("72%");
-        zoomBox.Items.Add("85%");
-        zoomBox.Items.Add("100%");
-        zoomBox.SelectedItem="72%";
-
-        previous.Click+=(_,__)=>{if(pageIndex>0){pageIndex--;RenderPage();}};
-        next.Click+=(_,__)=>{if(pageIndex<paginator.PageCount-1){pageIndex++;RenderPage();}};
-        zoomBox.SelectionChanged+=(_,__)=>
-        {
-            zoom=zoomBox.SelectedItem?.ToString() switch
-            {
-                "50%" => 0.50,
-                "85%" => 0.85,
-                "100%" => 1.00,
-                _ => 0.72
-            };
-            RenderPage();
-        };
-
-        bar.Children.Add(previous);
-        bar.Children.Add(next);
-        bar.Children.Add(pageLabel);
-        bar.Children.Add(new TextBlock{Text="Zoom",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,0)});
-        bar.Children.Add(zoomBox);
+        var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,9,9,9),Height=29};
+        DockPanel.SetDock(actions,Dock.Right);
+        bar.Children.Add(actions);
         if(printAction!=null)
         {
-            var print=new Button{Content="Print",Margin=new Thickness(12,7,4,7),Padding=new Thickness(16,2,16,2),MinWidth=76};
-            var cancel=new Button{Content="Cancel",Margin=new Thickness(4,7,8,7),Padding=new Thickness(12,2,12,2),MinWidth=76};
-            print.Click+=(_,__)=>
+            var print=CommandButton("_Print","Print this document on the selected printer");
+            print.Click+=(_,_) =>
             {
-                try
-                {
-                    printAction();
-                    Close();
-                }
-                catch(Exception ex)
-                {
-                    MessageBox.Show(this,ex.Message,"Printing failed",MessageBoxButton.OK,MessageBoxImage.Error);
-                }
+                try{printAction();Close();}
+                catch(Exception ex){MessageBox.Show(this,ex.Message,"Printing failed",MessageBoxButton.OK,MessageBoxImage.Error);}
             };
-            cancel.Click+=(_,__)=>Close();
-            bar.Children.Add(print);
-            bar.Children.Add(cancel);
+            actions.Children.Add(print);
         }
-        root.Children.Add(bar);
+        var close=CommandButton(printAction==null?"Close":"Cancel","Close without printing (Esc)");
+        close.Click+=(_,_)=>Close();
+        actions.Children.Add(close);
+        var status=new StackPanel{Background=Brushes.WhiteSmoke};
+        DockPanel.SetDock(status,Dock.Bottom);
+        root.Children.Add(status);
+        sizeLabel.Margin=new Thickness(14,7,14,7);
+        status.Children.Add(sizeLabel);
+        if(!string.IsNullOrWhiteSpace(notice))
+            status.Children.Add(new TextBlock{Text=notice,TextWrapping=TextWrapping.Wrap,
+                Foreground=Brushes.SaddleBrown,Margin=new Thickness(14,0,14,8)});
 
-        pageHost=new Border
+        var frame=new Border
         {
-            Background=Brushes.White,
-            BorderBrush=new SolidColorBrush(Color.FromRgb(184,181,172)),
-            BorderThickness=new Thickness(1),
-            HorizontalAlignment=HorizontalAlignment.Center,
-            VerticalAlignment=VerticalAlignment.Top,
-            Margin=new Thickness(24),
-            Effect=new System.Windows.Media.Effects.DropShadowEffect
-            {
-                BlurRadius=7,
-                ShadowDepth=2,
-                Opacity=0.18,
-                Color=Colors.Black
-            }
+            BorderBrush=new SolidColorBrush(Color.FromRgb(172,179,184)),BorderThickness=new Thickness(1),
+            Margin=new Thickness(Surround),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Top,
+            Child=paper,Background=Brushes.White
         };
-
-        var scroll=new ScrollViewer
+        scroll=new ScrollViewer
         {
-            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
-            Background=PreviewSurround,
-            Content=pageHost
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
+            Content=frame,CanContentScroll=false
         };
         root.Children.Add(scroll);
-
-        Content=root;
-        RenderPage();
-    }
-
-    static Brush CreatePreviewSurround()
-    {
-        var brush=new SolidColorBrush(Color.FromRgb(239,237,229));
-        brush.Freeze();
-        return brush;
-    }
-
-    void RenderPage()
-    {
-        var count=Math.Max(1,paginator.PageCount);
-        pageIndex=Math.Clamp(pageIndex,0,count-1);
-        var page=paginator.GetPage(pageIndex);
-        pageLabel.Text=$"Page {pageIndex+1} of {count}";
-
-        if(page==DocumentPage.Missing || page.Visual==null)
+        scroll.SizeChanged+=(_,_)=>ResizePage();
+        previous.Click+=(_,_)=>ShowPage(pageIndex-1);
+        next.Click+=(_,_)=>ShowPage(pageIndex+1);
+        number.GotKeyboardFocus+=(_,_)=>number.SelectAll();
+        number.LostKeyboardFocus+=(_,_)=>number.Text=(pageIndex+1).ToString();
+        number.KeyDown+=(_,e)=>
         {
-            pageHost.Background=Brushes.White;
-            pageHost.Width=600;
-            pageHost.Height=800;
-            return;
-        }
+            if(e.Key!=Key.Enter)return;
+            e.Handled=true;
+            if(int.TryParse(number.Text,out int n) && n>=1 && n<=count){ShowPage(n-1);scroll.Focus();}
+            else{number.Text=(pageIndex+1).ToString();number.SelectAll();}
+        };
+        zoom.SelectionChanged+=(_,_)=>ResizePage();
+        PreviewKeyDown+=(_,e)=>
+        {
+            if(zoom.IsDropDownOpen)return;
+            if(e.Key==Key.Escape){e.Handled=true;Close();return;}
+            if(Keyboard.Modifiers!=ModifierKeys.None)return;
+            int? target=e.Key switch
+            {
+                Key.PageUp=>pageIndex-1,Key.PageDown=>pageIndex+1,
+                Key.Home when !number.IsKeyboardFocused=>0,Key.End when !number.IsKeyboardFocused=>count-1,
+                _=>(int?)null
+            };
+            if(target.HasValue){e.Handled=true;ShowPage(target.Value);}
+        };
+        ShowPage(0);
+    }
 
-        pageHost.Width=Math.Max(200,page.Size.Width*zoom);
-        pageHost.Height=Math.Max(260,page.Size.Height*zoom);
-        pageHost.Background=new VisualBrush(page.Visual){Stretch=Stretch.Fill};
+    void ShowPage(int index)
+    {
+        pageIndex=Math.Clamp(index,0,count-1);
+        number.Text=(pageIndex+1).ToString();
+        previous.IsEnabled=pageIndex>0;
+        next.IsEnabled=pageIndex+1<count;
+        var page=paginator.GetPage(pageIndex);
+        if(page==DocumentPage.Missing || page.Visual==null)
+            throw new InvalidOperationException($"Could not display page {pageIndex+1}.");
+        sheet=page.Size;
+        paper.Background=PageDrawing.PaperBrush(page);
+        ResizePage();
+        scroll.ScrollToTop();
+    }
+
+    void ResizePage()
+    {
+        if(sheet.Width<=0 || sheet.Height<=0)return;
+        double width=Math.Max(1,scroll.ActualWidth-2*(Surround+1)-2);
+        double height=Math.Max(1,scroll.ActualHeight-2*(Surround+1)-2);
+        double scale=zoom.SelectedIndex switch
+        {
+            0=>Math.Min(width/sheet.Width,height/sheet.Height),
+            1=>Math.Max(1,width-SystemParameters.VerticalScrollBarWidth)/sheet.Width,
+            _=>Percentages[zoom.SelectedIndex-2]/100.0
+        };
+        paper.Width=sheet.Width*scale;
+        paper.Height=sheet.Height*scale;
+        sizeLabel.Text=$"{sheet.Width*25.4/96:0.#} × {sheet.Height*25.4/96:0.#} mm     ·     {(sheet.Width>sheet.Height?"Landscape":"Portrait")}     ·     {scale:P0}";
+    }
+
+    internal void VerifyNavigation61()
+    {
+        if(count<2 || previous.IsEnabled || !next.IsEnabled || paper.Height>scroll.ActualHeight)
+            throw new InvalidOperationException("Fit page or initial preview navigation failed.");
+        next.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(number.Text!="2" || !previous.IsEnabled)throw new InvalidOperationException("Next did not reach page two.");
+        zoom.SelectedIndex=1;
+        if(paper.Width>scroll.ActualWidth || Math.Abs(paper.Width/paper.Height-sheet.Width/sheet.Height)>0.001)
+            throw new InvalidOperationException("Fit width distorted the sheet.");
+        zoom.SelectedItem="100%";
+        if(paper.Width!=sheet.Width || paper.Height!=sheet.Height)throw new InvalidOperationException("100% scale changed the paper size.");
+        ShowPage(count);
+        if(next.IsEnabled || number.Text!=count.ToString())throw new InvalidOperationException("Last page navigation failed.");
+        zoom.SelectedIndex=0;
     }
 }

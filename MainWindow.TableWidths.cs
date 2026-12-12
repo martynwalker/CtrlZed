@@ -17,6 +17,7 @@ public partial class MainWindow
         Editor.BeginChange();
         try {TableSizing.Set(t,fit,TextWidth);}
         finally {Editor.EndChange();}
+        FitEditorPictures61();
         QueueTableRefresh();
         ScheduleBeta35PaginationMap();
         Editor.Focus();

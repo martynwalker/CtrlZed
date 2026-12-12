@@ -203,6 +203,7 @@ public partial class MainWindow
                 container.Child=image;
             }
             image.Visibility=Visibility.Visible;
+            PictureDimensions.Refit(image,PictureLimit(image));
             image.IsHitTestVisible=false;
             image.Focusable=false;
             RefreshFloatingImagePlacements();
@@ -559,7 +560,20 @@ public partial class MainWindow
                 images[placement.ImageIndex].Image.Visibility=Visibility.Collapsed;
     }
 
-    List<FloatingPageImage> CreateFloatingPageImages(Size targetPageSize)
+    // Floating pictures may deliberately occupy document margins. Keep
+    // their physical size where possible and constrain only the output
+    // rectangle to the actual sheet or printer's imageable area.
+    static Rect FloatingOutputBounds61(Rect bounds,Size paper,Thickness insets)
+    {
+        double width=Math.Max(1,paper.Width-insets.Left-insets.Right);
+        double height=Math.Max(1,paper.Height-insets.Top-insets.Bottom);
+        double scale=Math.Min(1,Math.Min(width/bounds.Width,height/bounds.Height));
+        double w=bounds.Width*scale,h=bounds.Height*scale;
+        return new Rect(insets.Left+Math.Clamp(bounds.X-insets.Left,0,Math.Max(0,width-w)),
+            insets.Top+Math.Clamp(bounds.Y-insets.Top,0,Math.Max(0,height-h)),w,h);
+    }
+
+    List<FloatingPageImage> CreateFloatingPageImages(Size targetPageSize,Thickness? printerInsets=null)
     {
         var result=new List<FloatingPageImage>();
         var map=beta35PaginationMap;
@@ -591,9 +605,9 @@ public partial class MainWindow
             var bounds=new Rect(
                 (pageMargins.Left+rect.Left+placement.OffsetX)*sx,
                 (pageMargins.Top+rect.Top-pageTop+placement.OffsetY)*sy,
-                placement.Width*sx,
-                placement.Height*sy);
-            result.Add(new FloatingPageImage(pageIndex,source,bounds,placement.Mode));
+                placement.Width,placement.Height);
+            var output=FloatingOutputBounds61(bounds,targetPageSize,printerInsets??default);
+            result.Add(new FloatingPageImage(pageIndex,source,output,placement.Mode));
         }
         return result;
     }

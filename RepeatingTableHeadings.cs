@@ -8,36 +8,91 @@ namespace CtrlZed;
 // offsets and saved text must contain each heading exactly once.
 internal static class RepeatingTableHeadings
 {
+    static T Formatted<T>(T source,T copy) where T:TextElement
+    {
+        copy.Background=source.Background;
+        copy.Foreground=source.Foreground;
+        copy.FontFamily=source.FontFamily;
+        copy.FontSize=source.FontSize;
+        copy.FontWeight=source.FontWeight;
+        copy.FontStyle=source.FontStyle;
+        copy.FontStretch=source.FontStretch;
+        copy.Language=source.Language;
+        return copy;
+    }
+
     static TableRow CopyRow(TableRow source)
     {
-        var row=new TableRow{Background=source.Background};
+        var row=Formatted(source,new TableRow());
         foreach(var c in source.Cells)
         {
-            var copy=new TableCell{ColumnSpan=c.ColumnSpan,RowSpan=c.RowSpan,Background=c.Background,
-                BorderBrush=c.BorderBrush,BorderThickness=c.BorderThickness,Padding=c.Padding};
-            foreach(var block in c.Blocks)
+            var copy=Formatted(c,new TableCell{ColumnSpan=c.ColumnSpan,RowSpan=c.RowSpan,
+                BorderBrush=c.BorderBrush,BorderThickness=c.BorderThickness,Padding=c.Padding,
+                TextAlignment=c.TextAlignment,FlowDirection=c.FlowDirection});
+            foreach(var p in c.Blocks.Cast<Paragraph>())
             {
-                if(block is not Paragraph p)throw new InvalidOperationException("Use paragraphs in repeating heading cells. Nested tables and lists cannot repeat.");
-                var q=new Paragraph{Margin=p.Margin,Padding=p.Padding,TextAlignment=p.TextAlignment,TextIndent=p.TextIndent,
-                    FontFamily=p.FontFamily,FontSize=p.FontSize,FontWeight=p.FontWeight,FontStyle=p.FontStyle,
-                    LineHeight=p.LineHeight,LineStackingStrategy=p.LineStackingStrategy,Foreground=p.Foreground,Background=p.Background};
+                var q=Formatted(p,new Paragraph{Margin=p.Margin,Padding=p.Padding,
+                    BorderThickness=p.BorderThickness,BorderBrush=p.BorderBrush,
+                    TextAlignment=p.TextAlignment,TextIndent=p.TextIndent,FlowDirection=p.FlowDirection,
+                    LineHeight=p.LineHeight,LineStackingStrategy=p.LineStackingStrategy,
+                    IsHyphenationEnabled=p.IsHyphenationEnabled,KeepTogether=p.KeepTogether,
+                    KeepWithNext=p.KeepWithNext,MinOrphanLines=p.MinOrphanLines,MinWidowLines=p.MinWidowLines});
                 copy.Blocks.Add(q);
-                // The package never leaves memory and is generated solely from
-                // the live paragraph. Preserve inline formatting and pictures.
+                // Preserve rich runs and inline pictures. Page-dependent
+                // fields need fresh markers in each repeated paragraph.
                 using var stream=new MemoryStream();
                 new TextRange(p.ContentStart,p.ContentEnd).Save(stream,DataFormats.XamlPackage);
                 stream.Position=0;
                 new TextRange(q.ContentStart,q.ContentEnd).Load(stream,DataFormats.XamlPackage);
+                MainWindow.CopyHeadingFields61(p,q);
             }
             row.Cells.Add(copy);
         }
         return row;
     }
 
+    // A row and every subsequent row linked by a vertical merge must
+    // travel together. The last physical cell may be the shortest one.
+    readonly record struct Band(int Start,int FirstPage,int LastPage);
+    static IEnumerable<Band> Bands(TableRowGroup group,int start,DynamicDocumentPaginator pages)
+    {
+        var rows=group.Rows;
+        for(int r=start;r<rows.Count;)
+        {
+            int top=r,limit=r+1,first=int.MaxValue,last=-1;
+            for(;r<limit;r++)
+            foreach(var cell in rows[r].Cells)
+            {
+                limit=Math.Max(limit,Math.Min(rows.Count,r+cell.RowSpan));
+                var a=cell.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+                var b=cell.ContentEnd.GetInsertionPosition(LogicalDirection.Backward);
+                if(a==null || b==null || a.CompareTo(b)>0)continue;
+                int page=pages.GetPageNumber(a);
+                if(page>=0)first=Math.Min(first,page);
+                last=Math.Max(last,Math.Max(page,pages.GetPageNumber(b)));
+            }
+            if(first!=int.MaxValue)yield return new Band(top,first,last);
+        }
+    }
+
+    static int RepeatableRows(Table table)
+    {
+        int n=TableDetails.HeadingCount(table);
+        var rows=table.RowGroups[0].Rows;
+        if(n<=0 || n>=rows.Count)return 0;
+        // Some imported headings contain other tables, lists or merges
+        // extending into the body. Leave these intact rather than copying
+        // body text into a heading or preventing the document from printing.
+        for(int i=0;i<n;i++)
+            if(rows[i].Cells.Any(c=>i+c.RowSpan>n || c.Blocks.Any(b=>b is not Paragraph)))return 0;
+        return n;
+    }
+
     // WPF retains native layout objects for rows once pagination starts.
     // Plan breaks on a measured copy and replay them on a fresh document.
     // Never detach a row from a table that has already been paginated.
-    internal static DocumentPaginator Paginate(Func<FlowDocument> create,Size size)
+    internal static DocumentPaginator Paginate(Func<FlowDocument> create,Size size,
+        Action<FlowDocument,DynamicDocumentPaginator>? refreshFields=null)
     {
         var breaks=new Dictionary<int,List<int>>();
         var move=new HashSet<int>();
@@ -51,8 +106,8 @@ internal static class RepeatingTableHeadings
             for(int i=0;i<tables.Length;i++)
             {
                 var table=tables[i];
-                int n=TableDetails.HeadingCount(table);
-                if(n==0 || table.RowGroups.Count!=1)continue;
+                if(table.RowGroups.Count!=1 || table.RowGroups[0].Rows.Count==0)continue;
+                int n=RepeatableRows(table);
                 if(move.Contains(i))StartPage(doc,table);
                 int offset=0;
                 if(breaks.TryGetValue(i,out var ends))
@@ -70,48 +125,55 @@ internal static class RepeatingTableHeadings
             paginator.IsBackgroundPaginationEnabled=false;
             paginator.PageSize=size;
             paginator.ComputePageCount();
-            int Page(TableRow row,bool end=false)
-            {
-                if(row.Cells.Count==0)return -1;
-                var p=end?row.Cells[row.Cells.Count-1].ContentEnd.GetInsertionPosition(LogicalDirection.Backward):
-                    row.Cells[0].ContentStart.GetInsertionPosition(LogicalDirection.Forward);
-                return p==null?-1:paginator.GetPageNumber(p);
-            }
+            refreshFields?.Invoke(doc,paginator);
             bool changed=false;
-            // Normally the continuation already starts on the next page.
-            // An unconditional hard break can then add an empty page. Only
-            // insert one if a short heading actually fits below the last row.
+            // A hard break is needed only if the next heading or first
+            // lines still fit below the preceding table. Otherwise WPF
+            // already started the continuation on a fresh page.
             foreach(var (i,end,before,after) in joins)
             {
-                var rows=before.RowGroups[0].Rows;
-                var last=rows.Last(r=>r.Cells.Count>0);
-                if(Page(last,true)!=Page(after.RowGroups[0].Rows[0]))continue;
-                if(!forceBreak.Add((i,end)))
-                    throw new InvalidOperationException("The heading could not be placed on the following page. Check the row heights.");
+                if(forceBreak.Contains((i,end)))continue;
+                var last=Bands(before.RowGroups[0],0,paginator).LastOrDefault();
+                var next=Bands(after.RowGroups[0],0,paginator).FirstOrDefault();
+                if(last.LastPage<next.FirstPage)continue;
+                forceBreak.Add((i,end));
                 changed=true;
                 break;
             }
             if(changed)continue;
             foreach(var (i,table,n,offset) in tails)
             {
-                var rows=table.RowGroups[0].Rows;
-                int first=Page(rows[0]),split=n;
-                while(split<rows.Count && Page(rows[split],true)<=first)split++;
-                if(split==rows.Count)continue;
-                var grid=new CellGrid(table.RowGroups[0]);
-                while(grid.Slots.FirstOrDefault(x=>x.Row<split && x.Bottom>=split) is {} cross)split=cross.Row;
-                if(split<=n)
+                var group=table.RowGroups[0];
+                var first=Bands(group,0,paginator).FirstOrDefault();
+                int page=first.FirstPage;
+                foreach(var band in Bands(group,n,paginator))
                 {
-                    if(offset!=0 || !move.Add(i))
-                        throw new InvalidOperationException("The headings and first group of rows cannot fit together. Reduce their height or turn off repetition.");
-                }
-                else
-                {
+                    // Without repeated headings a natural break *between*
+                    // groups is fine. Intervene only if a group straddles it.
+                    if(n==0 && band.FirstPage>page)page=band.FirstPage;
+                    if(band.LastPage<=page)continue;
+                    if(band.Start==n)
+                    {
+                        if(offset==0 && table.PreviousBlock is Block previous && !move.Contains(i) &&
+                            previous.ContentEnd.GetInsertionPosition(LogicalDirection.Backward) is TextPointer p &&
+                            paginator.GetPageNumber(p)==page)
+                        {
+                            move.Add(i);
+                            changed=true;
+                            break;
+                        }
+                        // Already at the top of a page. A group taller than
+                        // the available paper has to flow natively. Keep all
+                        // its content and resume repetition at the next break.
+                        page=band.LastPage;
+                        continue;
+                    }
                     if(!breaks.TryGetValue(i,out var ends))breaks[i]=ends=new();
-                    ends.Add(offset+split-n);
+                    ends.Add(offset+band.Start-n);
+                    changed=true;
+                    break;
                 }
-                changed=true;
-                break;
+                if(changed)break;
             }
             if(!changed)return paginator;
         }
@@ -129,10 +191,13 @@ internal static class RepeatingTableHeadings
     static Table Continue(FlowDocument doc,Table table,int n,int split)
     {
         var rows=table.RowGroups[0].Rows;
-        var next=new Table{Margin=table.Margin,Padding=table.Padding,CellSpacing=table.CellSpacing,
-            BorderThickness=table.BorderThickness,BorderBrush=table.BorderBrush,Background=table.Background};
-        foreach(var col in table.Columns)next.Columns.Add(new TableColumn{Width=col.Width});
-        var group=new TableRowGroup();next.RowGroups.Add(group);
+        var next=Formatted(table,new Table{Margin=table.Margin,Padding=table.Padding,
+            CellSpacing=table.CellSpacing,BorderThickness=table.BorderThickness,BorderBrush=table.BorderBrush,
+            TextAlignment=table.TextAlignment,FlowDirection=table.FlowDirection,LineHeight=table.LineHeight,
+            LineStackingStrategy=table.LineStackingStrategy,IsHyphenationEnabled=table.IsHyphenationEnabled});
+        foreach(var col in table.Columns)next.Columns.Add(new TableColumn{Width=col.Width,Background=col.Background});
+        var group=Formatted(table.RowGroups[0],new TableRowGroup());
+        next.RowGroups.Add(group);
         for(int i=0;i<n;i++)group.Rows.Add(CopyRow(rows[i]));
         var rest=rows.Skip(split).ToArray();
         for(int i=rows.Count-1;i>=split;i--)rows.RemoveAt(i);

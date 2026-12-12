@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -572,8 +571,7 @@ public sealed class PagedEditorHost : Panel
         if(HeaderFooterProvider is { } provider)
         {
             var labels=provider(page+1,PageCount);
-            DrawTriplet(dc,labels.Header,42,bounds.Top+18,WidthOfPaper-84);
-            DrawTriplet(dc,labels.Footer,42,bounds.Bottom-38,WidthOfPaper-84);
+            PageDrawing.DrawBands(dc,bounds,Margins,default,labels.Header,labels.Footer);
         }
     }
 
@@ -624,23 +622,6 @@ public sealed class PagedEditorHost : Panel
         var range=VisiblePages();
         for(var page=range.First;page<=range.Last;page++)
             if(plane==1)DrawProjectedText(dc,page);else DrawPicturePlane(dc,page,plane==2);
-    }
-
-    static void DrawTriplet(DrawingContext dc,string? text,double x,double y,double width)
-    {
-        var parts=(text??"").Split('\t');
-        if(parts.Length<2){DrawText(dc,text,x,y,width,TextAlignment.Center);return;}
-        for(var i=0;i<3;i++)DrawText(dc,parts.ElementAtOrDefault(i)??"",x+width/3*i,y,width/3,
-            i==0?TextAlignment.Left:i==1?TextAlignment.Center:TextAlignment.Right);
-    }
-
-    static void DrawText(DrawingContext dc,string? text,double x,double y,double width,TextAlignment alignment)
-    {
-        if(string.IsNullOrWhiteSpace(text))return;
-        var formatted=new FormattedText(text,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,
-            new Typeface("Calibri"),10*96/72,Brushes.DimGray,1)
-        {MaxTextWidth=Math.Max(20,width),TextAlignment=alignment,Trimming=TextTrimming.CharacterEllipsis};
-        dc.DrawText(formatted,new Point(x,y));
     }
 
     sealed class NativeViewport : AdornerDecorator

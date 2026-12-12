@@ -326,6 +326,7 @@ public partial class MainWindow : Window
             new TextRange(imported.ContentStart,imported.ContentEnd).Save(stream,DataFormats.Rtf);
             stream.Position=0;
             Editor.Selection.Load(stream,DataFormats.Rtf);
+            FitEditorPictures61();
             WirePictureHandlers();
             MarkDirty($"Imported {Path.GetFileName(d.FileName)}.");
             UpdateDocumentStats();
@@ -495,23 +496,7 @@ public partial class MainWindow : Window
         VectorImageSupport.Restore(Editor.Document,v.VectorImages);
         PictureDimensions.Restore(Editor.Document,v.PictureSizes);
         RestoreFloatingImagePlacements(v.FloatingImages);
-        // Older documents have only the RTF dimensions for ordinary images.
-        // Keep smaller sizes intact and constrain oversized inline pictures.
-        if(v.PictureSizes==null)
-        {
-            int index=0;
-            foreach(var item in EnumerateImageContainers(Editor.Document))
-            {
-                if(!floatingImagePlacements.Any(f=>f.ImageIndex==index) &&
-                   PictureDimensions.Measure(item.Image) is {} size)
-                {
-                    var limit=PictureLimit(item.Image);
-                    if(size.Width>limit.Width || size.Height>limit.Height)
-                        SizeInlinePicture(item.Image,size.Width,size.Height);
-                }
-                index++;
-            }
-        }
+        FitPagePictures61(Editor.Document,new Size(pageWidth,pageHeight),pageMargins);
         ScheduleBeta35PaginationMap();
         ReplaceStoryWorkshopDocument(workshop);
         ReplaceWordplayWorkshopDocument(wordplay);
@@ -624,38 +609,21 @@ public partial class MainWindow : Window
 
     void Print_Click(object s,RoutedEventArgs e)
     {
-        var pd=new PrintDialog();
-        if(pd.ShowDialog()!=true)return;
-
         try
         {
-            var paginator=CreatePreviewPaginator(GetSelectedPrinterPageSize(pd));
-            var preview=new PagePreviewWindow(
-                paginator,
-                ()=>pd.PrintDocument(paginator,"CtrlZed document"))
-            {
-                Owner=this
-            };
+            var pd=new PrintDialog();
+            if(pd.ShowDialog()!=true)return;
+            var paper=new Size(pageWidth,pageHeight);
+            var layout=PrinterLayout.Read(pd,paper);
+            var paginator=CreatePreviewPaginator(layout.Paper,layout.Insets);
+            var preview=new PagePreviewWindow(paginator,()=>pd.PrintDocument(paginator,"CtrlZed document"),
+                layout.Describe(paper,pageMargins,!string.IsNullOrWhiteSpace(headerText),!string.IsNullOrWhiteSpace(footerText))){Owner=this};
             preview.ShowDialog();
         }
         catch(Exception ex)
         {
             MessageBox.Show(ex.Message,"Print preview failed",MessageBoxButton.OK,MessageBoxImage.Error);
         }
-    }
-
-    static Size? GetSelectedPrinterPageSize(PrintDialog dialog)
-    {
-        var media=dialog.PrintTicket?.PageMediaSize;
-        if(media?.Width is not double width || media.Height is not double height || width<=0 || height<=0)
-            return null;
-
-        if(dialog.PrintTicket?.PageOrientation==PageOrientation.Landscape && height>width)
-            (width,height)=(height,width);
-        else if(dialog.PrintTicket?.PageOrientation==PageOrientation.Portrait && width>height)
-            (width,height)=(height,width);
-
-        return new Size(width,height);
     }
 
     void NavigationPane_Click(object s,RoutedEventArgs e)
@@ -732,61 +700,30 @@ public partial class MainWindow : Window
                 yield return p;
     }
 
-    void ExpandPreviewFields(FlowDocument document)
-    {
-        foreach(var paragraph in EnumerateParagraphs(document).ToList())
-            ExpandPreviewInlineCollection(paragraph.Inlines);
-    }
-
-    void ExpandPreviewInlineCollection(InlineCollection inlines)
-    {
-        foreach(var inline in inlines.ToList())
-        {
-            if(inline is Span span)
-            {
-                ExpandPreviewInlineCollection(span.Inlines);
-                continue;
-            }
-            if(inline is not Run run || string.IsNullOrEmpty(run.Text))continue;
-
-            var matches=System.Text.RegularExpressions.Regex.Matches(run.Text,@"\{(?:(?:field|system|user)[:.])?[A-Za-z0-9_-]+\}");
-            if(matches.Count==0)continue;
-
-            var replacements=new List<Inline>();
-            var pos=0;
-            foreach(System.Text.RegularExpressions.Match match in matches)
-            {
-                if(match.Index>pos)replacements.Add(CloneRun(run,run.Text[pos..match.Index]));
-                var token=match.Value;
-                replacements.Add(CloneRun(run,TryExpandDocumentField(token,out var expanded)?expanded:token));
-                pos=match.Index+match.Length;
-            }
-            if(pos<run.Text.Length)replacements.Add(CloneRun(run,run.Text[pos..]));
-
-            foreach(var replacement in replacements)inlines.InsertBefore(run,replacement);
-            inlines.Remove(run);
-        }
-    }
-
-    HeaderFooterPaginator CreatePreviewPaginator(Size? effectivePageSize=null)
+    HeaderFooterPaginator CreatePreviewPaginator(Size? effectivePageSize=null,Thickness? printerInsets=null)
     {
         UpdateCalculations();
         var size=effectivePageSize??new Size(pageWidth,pageHeight);
+        var margins=PrinterLayout.BodyMargins(pageMargins,printerInsets??default,
+            !string.IsNullOrWhiteSpace(headerText),!string.IsNullOrWhiteSpace(footerText));
+        if(size.Width-margins.Left-margins.Right<120 || size.Height-margins.Top-margins.Bottom<180)
+            throw new InvalidOperationException("The margins leave too little room for text on the selected paper. Choose a larger sheet or reduce the margins in Page Setup.");
         FlowDocument Prepare()
         {
             var clone=CloneDocument(forPrint:true);
             HideFloatingImagesInDocument(clone);
-            ExpandPreviewFields(clone);
+            PreparePreviewFields61(clone);
             clone.PageWidth=size.Width;
             clone.PageHeight=size.Height;
-            clone.PagePadding=pageMargins;
-            TableSizing.Reflow(clone,size.Width-pageMargins.Left-pageMargins.Right);
+            clone.PagePadding=margins;
+            TableSizing.FitForPrint(clone,size.Width);
+            FitPagePictures61(clone,size,margins);
             clone.ColumnWidth=double.PositiveInfinity;
             return clone;
         }
-        var inner=RepeatingTableHeadings.Paginate(Prepare,size);
+        var inner=PaginateFields61(Prepare,size);
         return new HeaderFooterPaginator(
-            inner,headerText,footerText,ExpandFields,CreateFloatingPageImages(size));
+            inner,headerText,footerText,ExpandFields,CreateFloatingPageImages(size,printerInsets),margins,printerInsets);
     }
 
     FlowDocument CloneDocument(bool forPrint=false)
@@ -1049,24 +986,24 @@ public partial class MainWindow : Window
 
     internal const string FieldTagPrefix="CtrlZedField:";
 
-    bool TryExpandDocumentField(string token,out string value)
+    bool TryExpandDocumentField(string token,out string value,int page=1,int pages=1)
     {
         value="";
         if(string.IsNullOrWhiteSpace(token) || token.Length<3 || token[0]!='{' || token[^1]!='}')return false;
         var inner=token[1..^1].Trim();
 
-        if(inner.StartsWith("system:",StringComparison.OrdinalIgnoreCase))
+        if(inner.StartsWith("system:",StringComparison.OrdinalIgnoreCase) || inner.StartsWith("system.",StringComparison.OrdinalIgnoreCase))
         {
             var key=inner[7..];
             if(!systemFields.TryGetValue(key,out var template))return false;
-            value=ExpandFields(template,1,1);
+            value=ExpandFields(template,page,pages);
             return true;
         }
-        if(inner.StartsWith("user:",StringComparison.OrdinalIgnoreCase))
+        if(inner.StartsWith("user:",StringComparison.OrdinalIgnoreCase) || inner.StartsWith("user.",StringComparison.OrdinalIgnoreCase))
         {
             var key=inner[5..];
             if(!userFields.TryGetValue(key,out var template))return false;
-            value=ExpandFields(template,1,1);
+            value=ExpandFields(template,page,pages);
             return true;
         }
 
@@ -1076,23 +1013,23 @@ public partial class MainWindow : Window
 
         if(userFields.TryGetValue(name,out var user))
         {
-            value=ExpandFields(user,1,1);
+            value=ExpandFields(user,page,pages);
             return true;
         }
         if(customFields.TryGetValue(name,out var legacy))
         {
-            value=ExpandFields(legacy,1,1);
+            value=ExpandFields(legacy,page,pages);
             return true;
         }
         if(systemFields.TryGetValue(name,out var system))
         {
-            value=ExpandFields(system,1,1);
+            value=ExpandFields(system,page,pages);
             return true;
         }
 
         var builtins=new HashSet<string>(new[]{"page","pages","date","time","filename","moonphase","moonicon","version","title"},StringComparer.OrdinalIgnoreCase);
         if(!builtins.Contains(inner))return false;
-        value=ExpandFields(token,1,1);
+        value=ExpandFields(token,page,pages);
         return true;
     }
 
@@ -1101,51 +1038,13 @@ public partial class MainWindow : Window
         var clone=new Run(text)
         {
             FontFamily=source.FontFamily,FontSize=source.FontSize,FontWeight=source.FontWeight,
-            FontStyle=source.FontStyle,Foreground=source.Foreground,Background=source.Background
+            FontStyle=source.FontStyle,FontStretch=source.FontStretch,BaselineAlignment=source.BaselineAlignment,
+            Language=source.Language,FlowDirection=source.FlowDirection,
+            Foreground=source.Foreground,Background=source.Background
         };
         if(source.TextDecorations!=null)
             clone.TextDecorations=source.TextDecorations.Clone();
         return clone;
-    }
-
-    void ExpandFieldsInInlineCollection(InlineCollection inlines,HashSet<string> missingFields)
-    {
-        foreach(var inline in inlines.ToList())
-        {
-            if(inline is Span span)
-            {
-                ExpandFieldsInInlineCollection(span.Inlines,missingFields);
-                continue;
-            }
-            if(inline is not Run run || string.IsNullOrEmpty(run.Text) || run.Tag!=null)continue;
-
-            var matches=System.Text.RegularExpressions.Regex.Matches(run.Text,@"\{(?:(?:field|system|user)[:.])?[A-Za-z0-9_-]+\}");
-            if(matches.Count==0)continue;
-
-            var replacements=new List<Inline>();
-            var pos=0;
-            foreach(System.Text.RegularExpressions.Match match in matches)
-            {
-                if(match.Index>pos)replacements.Add(CloneRun(run,run.Text[pos..match.Index]));
-                var token=match.Value;
-                if(TryExpandDocumentField(token,out var expanded))
-                {
-                    var fieldRun=CloneRun(run,expanded);
-                    fieldRun.Tag=FieldTagPrefix+token;
-                    replacements.Add(fieldRun);
-                }
-                else
-                {
-                    replacements.Add(CloneRun(run,token));
-                    missingFields.Add(token);
-                }
-                pos=match.Index+match.Length;
-            }
-            if(pos<run.Text.Length)replacements.Add(CloneRun(run,run.Text[pos..]));
-
-            foreach(var replacement in replacements)inlines.InsertBefore(run,replacement);
-            inlines.Remove(run);
-        }
     }
 
     void RestoreFieldCodesInInlineCollection(InlineCollection inlines)
@@ -1155,9 +1054,7 @@ public partial class MainWindow : Window
             if(inline is Span span)RestoreFieldCodesInInlineCollection(span.Inlines);
             else if(inline is Run run && run.Tag is string tag && tag.StartsWith(FieldTagPrefix,StringComparison.Ordinal))
             {
-                run.Text=tag[FieldTagPrefix.Length..];
-                run.Tag=null;
-                run.ClearValue(TextElement.BackgroundProperty);
+                RestoreFieldRun61(run,tag[FieldTagPrefix.Length..]);
             }
         }
     }
@@ -1197,6 +1094,7 @@ public partial class MainWindow : Window
                 else RestoreFieldCodesInInlineCollection(paragraph.Inlines);
             }
 
+            if(visible)ResolveEditorPageFields61();
             fieldValuesVisible=visible;
             if(FieldDisplayToggle!=null)
             {
@@ -2188,7 +2086,7 @@ public partial class MainWindow : Window
             b.CacheOption=BitmapCacheOption.OnLoad;
             b.UriSource=new Uri(d.FileName);
             b.EndInit();
-            var img=new Image{Source=b,MaxWidth=Math.Max(100,pageWidth-pageMargins.Left-pageMargins.Right),Stretch=Stretch.Uniform,Margin=new Thickness(4)};
+            var img=new Image{Source=b,Stretch=Stretch.Uniform,Margin=new Thickness(4)};
             var ui=new InlineUIContainer(img,Editor.CaretPosition);
             FitNewPicture(img);
             WirePictureContainer(ui,img);
@@ -2873,30 +2771,14 @@ public partial class MainWindow : Window
 
     void PageSetup_Click(object s,RoutedEventArgs e)
     {
-        var w=new Window{Title="Page Setup",Owner=this,Width=390,Height=350,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize};
-        var p=new StackPanel{Margin=new Thickness(16)};
-        var paper=new ComboBox{ItemsSource=new[]{"A4 Portrait","A4 Landscape","A5 Portrait","US Letter"},SelectedIndex=0,Margin=new Thickness(0,0,0,10)};
-        p.Children.Add(new TextBlock{Text="Paper"});p.Children.Add(paper);
-        TextBox Box(double dip)=>new(){Text=(dip*25.4/96).ToString("0.0"),Margin=new Thickness(0,2,0,6)};
-        TextBox l=Box(pageMargins.Left);TextBox t=Box(pageMargins.Top);TextBox r=Box(pageMargins.Right);TextBox b=Box(pageMargins.Bottom);
-        foreach(var pair in new[]{("Left margin (mm)",l),("Top margin (mm)",t),("Right margin (mm)",r),("Bottom margin (mm)",b)})
-        {
-            p.Children.Add(new TextBlock{Text=pair.Item1});
-            p.Children.Add(pair.Item2);
-        }
-        var ok=new Button{Content="Apply",Width=90,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,8,0,0)};
-        p.Children.Add(ok);
-        ok.Click+=(_,__)=>
-        {
-            (pageWidth,pageHeight)=paper.SelectedIndex switch{1=>(1123d,794d),2=>(559d,794d),3=>(816d,1056d),_=>(794d,1123d)};
-            double mm(TextBox x)=>double.TryParse(x.Text,out var v)?v*96/25.4:72;
-            pageMargins=new Thickness(mm(l),mm(t),mm(r),mm(b));
-            ApplyPage();
-            MarkDirty("Page setup updated.");
-            w.DialogResult=true;
-        };
-        w.Content=p;
-        w.ShowDialog();
+        var window=new PageSetupWindow(new Size(pageWidth,pageHeight),pageMargins){Owner=this};
+        if(window.ShowDialog()!=true)return;
+        pageWidth=window.PaperSize.Width;
+        pageHeight=window.PaperSize.Height;
+        pageMargins=window.Margins;
+        ApplyPage();
+        RefreshHeaderFooter();
+        MarkDirty("Page setup updated.");
     }
 
     void ApplyPage()
@@ -2913,6 +2795,7 @@ public partial class MainWindow : Window
         Editor.Document.PageHeight=double.NaN;
         Editor.Document.PagePadding=new Thickness(0);
         Editor.Document.ColumnWidth=double.PositiveInfinity;
+        FitPagePictures61(Editor.Document,new Size(pageWidth,pageHeight),pageMargins);
 
         if(PageGuides!=null)
         {
@@ -3151,6 +3034,7 @@ public partial class MainWindow : Window
                         Stretch=Stretch.Uniform,Margin=new Thickness(4,8,4,8)
                     };
                     new InlineUIContainer(image,Editor.CaretPosition);
+                    FitNewPicture(image);
                     EditingCommands.EnterParagraphBreak.Execute(null,Editor);
                     WirePicture(image);
                 }
@@ -4305,6 +4189,7 @@ INSERT_FIELD date
         }
         var image=new Image{Source=bitmap,Width=180,Height=180,Stretch=Stretch.Uniform,Margin=new Thickness(4)};
         var ui=new InlineUIContainer(image,Editor.CaretPosition);
+        FitNewPicture(image);
         WirePictureContainer(ui,image);
         Editor.CaretPosition=ui.ElementEnd;
         MarkDirty("QR code inserted.");

@@ -284,7 +284,7 @@ public partial class MainWindow
     {
         SetBeta35PageSurfaceVisibility();
         if(!beta35PaginationInstalled)return;
-        if(CurrentEditorViewMode==EditorViewMode.Paged || PageThumbnailsRequested)
+        if(CurrentEditorViewMode==EditorViewMode.Paged || PageThumbnailsRequested || DisplayedPageFields61)
             ScheduleBeta35PaginationMap(120);
         else
         {
@@ -309,7 +309,7 @@ public partial class MainWindow
         }
         UpdatePageNavigation();
         OnBeta46PaginationPending();
-        if(CurrentEditorViewMode!=EditorViewMode.Paged && !PageThumbnailsRequested)return;
+        if(CurrentEditorViewMode!=EditorViewMode.Paged && !PageThumbnailsRequested && !DisplayedPageFields61)return;
 
         beta35PaginationCancellation?.Cancel();
         beta35PaginationGeneration++;
@@ -324,7 +324,7 @@ public partial class MainWindow
     async Task RebuildBeta35PaginationMapAsync()
     {
         var includeThumbnails=PageThumbnailsRequested;
-        if(CurrentEditorViewMode!=EditorViewMode.Paged && !includeThumbnails)return;
+        if(CurrentEditorViewMode!=EditorViewMode.Paged && !includeThumbnails && !DisplayedPageFields61)return;
         var document=Editor.Document;
 
         byte[] rtf;
@@ -397,6 +397,7 @@ public partial class MainWindow
         if(CurrentEditorViewMode==EditorViewMode.Paged)ApplyBeta35PaginationMap(map);
         UpdatePageNavigation();
         OnBeta46PaginationMapApplied(map);
+        UpdateDisplayedPageFields61(map);
     }
 
     void ApplyBeta35PaginationMap(PaginationMapResult map)

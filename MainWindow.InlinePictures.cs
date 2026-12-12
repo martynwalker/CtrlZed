@@ -20,6 +20,12 @@ public partial class MainWindow
 
     void InitialiseInlinePictures()
     {
+        // A column resize can be undone independently of its pictures.
+        Editor.TextChanged+=(_,e)=>
+        {
+            if(e.UndoAction is UndoAction.Undo or UndoAction.Redo && CellAt(Editor.CaretPosition)!=null)
+                Dispatcher.BeginInvoke(DispatcherPriority.DataBind,new Action(FitEditorPictures61));
+        };
         Editor.AddHandler(CommandManager.PreviewCanExecuteEvent,new CanExecuteRoutedEventHandler((_,e)=>{
             if(e.Command!=ApplicationCommands.Paste || Editor.IsReadOnly)return;
             try
@@ -124,26 +130,14 @@ public partial class MainWindow
         siblings.Remove(block);
     }
 
-    Size PictureLimit(Image image)
-    {
-        var m=image.Margin;
-        var p=GetPictureParagraph(FindContainer(image));
-        var indent=p==null?0:TableSizing.Gap(p.Margin.Left)+TableSizing.Gap(p.Margin.Right)+
-            TableSizing.Gap(p.Padding.Left)+TableSizing.Gap(p.Padding.Right)+Math.Max(0,p.TextIndent);
-        // Allow for the editor inset and the descender below an inline object.
-        return new Size(Math.Max(1,pageWidth-pageMargins.Left-pageMargins.Right-m.Left-m.Right-indent-12),
-            Math.Max(1,pageHeight-pageMargins.Top-pageMargins.Bottom-m.Top-m.Bottom-Math.Max(16,Editor.FontSize)));
-    }
+    Size PictureLimit(Image image)=>PictureLimit61(FindContainer(image),image,
+        new Size(pageWidth,pageHeight),pageMargins,new());
 
     void SizeInlinePicture(Image image,double width,double height)
     {
         if(!double.IsFinite(width+height) || width<=0 || height<=0)return;
-        var limit=PictureLimit(image);
-        var scale=Math.Min(1,Math.Min(limit.Width/width,limit.Height/height));
         image.Stretch=Stretch.Uniform;
-        image.MaxWidth=image.MaxHeight=double.PositiveInfinity;
-        image.Width=width*scale;
-        image.Height=height*scale;
+        new PictureDimensions(width,height).Fit(image,PictureLimit(image));
     }
 
     void FitNewPicture(Image image)

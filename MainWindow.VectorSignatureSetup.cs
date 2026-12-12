@@ -97,6 +97,7 @@ public partial class MainWindow
             try
             {
                 var container=new InlineUIContainer(image,insertion){BaselineAlignment=BaselineAlignment.Baseline};
+                SizeInlinePicture(image,image.Width,image.Height);
                 WirePictureContainer(container,image);
                 Editor.CaretPosition=container.ElementEnd.GetInsertionPosition(LogicalDirection.Forward)??container.ElementEnd;
             }

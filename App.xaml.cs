@@ -8,9 +8,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        if(e.Args.Any(a=>a.Equals("--help-links-test",StringComparison.OrdinalIgnoreCase)))
+        var pageLayout=e.Args.Any(a=>a.Equals("--page-layout-test",StringComparison.OrdinalIgnoreCase));
+        if(pageLayout || e.Args.Any(a=>a.Equals("--help-links-test",StringComparison.OrdinalIgnoreCase)))
         {
-            Shutdown(CtrlZed.MainWindow.RunHelpLinksSelfTest());
+            Shutdown(CtrlZed.MainWindow.RunDocumentSelfTest(pageLayout));
             return;
         }
 

@@ -93,6 +93,70 @@ internal static class TableSizing
             if(Current(t) is Fit f)Resolve(t,f);
         }
     }
+    internal static double CellWidthForPrint(Table table,CellGrid.Slot slot,double automaticColumnWidth)
+    {
+        var cell=slot.Cell;
+        double width=(cell.ColumnSpan-1)*Gap(table.CellSpacing);
+        for(int i=slot.Col;i<=slot.Right;i++)
+            width+=i<table.Columns.Count && table.Columns[i].Width.IsAbsolute?
+                table.Columns[i].Width.Value:automaticColumnWidth;
+        return Math.Max(1,width-Gap(cell.Padding.Left)-Gap(cell.Padding.Right)
+            -Gap(cell.BorderThickness.Left)-Gap(cell.BorderThickness.Right));
+    }
+
+    // Only call on the disposable print document. Imported tables often
+    // have absolute column widths and no CtrlZed width setting. Reduce them
+    // proportionally on smaller paper, leaving spare room for automatic
+    // columns. Never enlarge an imported table to fill a wider sheet.
+    internal static void FitForPrint(FlowDocument document,double paperWidth)
+    {
+        static double Sides(Thickness t)=>Gap(t.Left)+Gap(t.Right);
+        static void FitBlocks(IEnumerable<Block> blocks,double available)
+        {
+            available=Math.Max(1,available);
+            foreach(var b in blocks)
+            {
+                if(b is Section section)
+                    FitBlocks(section.Blocks,available-Sides(b.Margin)-Sides(b.Padding)-Sides(b.BorderThickness));
+                if(b is System.Windows.Documents.List list)
+                {
+                    double indent=Sides(b.Margin)+Sides(b.Padding)+Sides(b.BorderThickness);
+                    if(!double.IsFinite(b.Padding.Left))indent+=2*b.FontSize;
+                    foreach(var item in list.ListItems)
+                        FitBlocks(item.Blocks,available-indent-Sides(item.Margin)-Sides(item.Padding)-Sides(item.BorderThickness));
+                }
+                if(b is not Table t)continue;
+                if(Current(t) is Fit f)
+                {
+                    t.SetValue(Available,available);
+                    Resolve(t,f);
+                }
+                var grids=t.RowGroups.Select(g=>new CellGrid(g)).ToArray();
+                int count=Math.Max(t.Columns.Count,grids.Select(g=>g.Count).DefaultIfEmpty().Max());
+                if(count==0)continue;
+                double room=Math.Max(1,available-Sides(t.Margin)-Frame(t,count));
+                var fixedColumns=t.Columns.Where(c=>c.Width.IsAbsolute).ToArray();
+                double total=fixedColumns.Sum(c=>c.Width.Value);
+                int flexible=count-fixedColumns.Length;
+                if(total>room || (total==room && flexible>0))
+                {
+                    double ratio=room*fixedColumns.Length/count/total;
+                    foreach(var c in fixedColumns)c.Width=new GridLength(c.Width.Value*ratio);
+                    total*=ratio;
+                }
+                // A nested percentage refers to the enclosing cell, including
+                // all columns covered by a horizontal merge.
+                double auto=Math.Max(1,(room-total)/Math.Max(1,flexible));
+                foreach(var slot in grids.SelectMany(g=>g.Slots))
+                {
+                    var cell=slot.Cell;
+                    if(!cell.Blocks.Any(x=>x is Table or Section or System.Windows.Documents.List))continue;
+                    FitBlocks(cell.Blocks,CellWidthForPrint(t,slot,auto));
+                }
+            }
+        }
+        FitBlocks(document.Blocks,paperWidth-Sides(document.PagePadding));
+    }
     internal static List<Saved> Capture(FlowDocument doc)=>TableLayout.Tables(doc.Blocks)
         .Select((t,i)=>Current(t) is Fit f?new Saved(i,f,new[]{
             Gap(t.Margin.Top),Gap(t.Margin.Bottom),Gap(t.CellSpacing),

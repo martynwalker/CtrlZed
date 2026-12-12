@@ -225,6 +225,7 @@ public partial class MainWindow
         try
         {
             var container = new InlineUIContainer(image, insertion) { BaselineAlignment = BaselineAlignment.Baseline };
+            if (placement == PicturePlacementMode.Inline) SizeInlinePicture(image, width, height);
             WirePictureContainer(container, image);
             var next = container.ElementEnd.GetInsertionPosition(LogicalDirection.Forward);
             if (next is not null) Editor.CaretPosition = next;

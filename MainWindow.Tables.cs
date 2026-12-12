@@ -122,6 +122,7 @@ public partial class MainWindow
             }
         }
         finally {Editor.EndChange();}
+        if(action is "Left" or "Right" or "DeleteColumns")FitEditorPictures61();
         Editor.Focus();
         MarkDirty("Table updated.");
     }

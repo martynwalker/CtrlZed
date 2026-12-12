@@ -62,6 +62,7 @@ public partial class MainWindow
             Editor.BeginChange();
             try {apply();TableLayout.Refresh(table);}
             finally {Editor.EndChange();}
+            if(action is "Margins" or "Borders" or "Merge" or "Split")FitEditorPictures61();
             Editor.Focus();MarkDirty(ColumnMath.Operations.Contains(action)?null:message);
         }
         catch(InvalidOperationException ex){MessageBox.Show(this,ex.Message,"Table",MessageBoxButton.OK,MessageBoxImage.Information);}
