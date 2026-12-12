@@ -10,7 +10,7 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 60.1 (0.60.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.1-beta.60.1) is the **latest prerelease**, ready for user testing. [Download Beta 60.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.sha256).
+[Beta 60.1 (0.60.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.1-beta.60.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 12 December 2026. [Download Beta 60.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.sha256).
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49008963530) passed on `d3b8b02c83a73497b4a46e103c02099b76b351c5`. The release ZIP passed the archive and SHA-256 checks. Voice tests used simulated responses. They confirm the controls and request contents, leaving the literary interpretation to the reader.
 
@@ -22,7 +22,7 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/490023
 
 Use **Review → Comments and Changes** to reply to a specific reviewer, inspect a formatting change or decide a move from either end. Rejecting deleted text restores its supported character formatting. Undo and Redo work for individual and bulk decisions. See the [review guide](docs/REVIEW.md) for step-by-step examples and Word exchange limits.
 
-[Beta 59.1 (0.59.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.59.1-beta.59.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 10 December 2026. [Download Beta 59.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.1-beta.59.1/CtrlZed-0.59.1-beta.59.1-win-x64.zip).
+[Beta 59.1 (0.59.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.59.1-beta.59.1) was the previous accepted baseline, passed on 10 December 2026. [Download Beta 59.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.1-beta.59.1/CtrlZed-0.59.1-beta.59.1-win-x64.zip).
 
 Beta 59.1 addresses blank pasted pictures and saves picture dimensions in native documents. The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/48516668718) tested rendered colours before selection in both views, PNG transparency, resizing and reopening a saved document. The published ZIP passed the SHA-256 and archive checks.
 
