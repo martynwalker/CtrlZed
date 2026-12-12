@@ -117,10 +117,13 @@ public partial class MainWindow
 
     void PreparePreviewFields61(FlowDocument clone)
     {
+        // Editing a Run also invalidates WPF enumerators over enclosing blocks.
+        // Finish the paragraph walk before changing anything in the print copy.
+        var paragraphs=EnumerateParagraphs(clone).ToArray();
         if(fieldValuesVisible)
-            foreach(var (source,target) in EnumerateParagraphs(Editor.Document).Zip(EnumerateParagraphs(clone)))
+            foreach(var (source,target) in EnumerateParagraphs(Editor.Document).Zip(paragraphs))
                 CopyHeadingFields61(source,target);
-        foreach(var paragraph in EnumerateParagraphs(clone))
+        foreach(var paragraph in paragraphs)
             ExpandFieldsInInlineCollection(paragraph.Inlines,null);
     }
 
