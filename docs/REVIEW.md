@@ -1,43 +1,72 @@
 # Comments and tracked changes
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 56.2.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 60.
 
-To try a review, type “The red boat sailed.” Turn on **Review → Track Changes**, select “red” and replace it with “blue”. Open **Review → Comments and Changes**. You can now inspect the deletion of “red” and the insertion of “blue”. Reject both to restore the original wording, or accept both to keep “blue”.
+To try a review, type “The red boat sailed.” Turn on **Review → Track Changes**, select “red” and replace it with “blue”. Open **Review → Comments and Changes**. Reject both the deletion and the insertion to restore “red”. Press **Ctrl+Z** to undo the last decision or **Ctrl+Y** to redo it.
 
 ## Reviewing a manuscript
 
-Tracking starts off in a new document. The title shows **[Tracking]** when it is on. Turning it off leaves outstanding changes for review. The setting travels with the document in CZD and DOCX.
+Tracking starts off in a new document. The title shows **[Tracking]** when it is on. Turning it off leaves outstanding changes for review. CZD and DOCX files retain this setting.
 
-The editor, preview and printed pages show the current wording. Select an entry in the right-hand review pane or use **Previous**, **Next** and **Go to text**. The manuscript highlights the selected insertion in green or the commented passage in amber. A red vertical mark shows where deleted text used to be. Read the removed words in the pane. A comment without a text range has an amber position mark.
+Select an entry in the right-hand pane or use **Previous**, **Next** and **Go to text**. The highlight follows the passage as you scroll or zoom in either editing view. Closing the pane clears the highlight. The editor, preview and printed pages show the current wording. The review colours, markers and comments never print.
 
-The highlight remains visible while you work in the pane, including in documents with revisions and no comments. It follows the passage when you scroll or zoom in either editing view. Closing the pane clears the review highlight. It never changes the document’s formatting or appears in saved or printed copies.
+| Mark | What you can review |
+| --- | --- |
+| Green | Inserted text or the destination of a move |
+| Red vertical bar | The position of a deletion or the source of a move. Read the removed words in the pane. |
+| Blue | A change to character formatting. The pane describes what changed. |
+| Amber | A comment on a passage or a note at the caret |
 
-**Accept** keeps the current wording and removes the selected revision. **Reject** removes an insertion or puts deleted wording back. A replacement may have separate entries for the old and new wording. Word can also divide a revision at formatting boundaries. Check both sides of a replacement. **Accept all** and **Reject all** ask for confirmation and leave comments alone. Save a copy before making decisions. Ordinary typing supports Undo and Redo, but review decisions and comment edits have no general undo history.
+**Accept** keeps the current version. **Reject** reverses the selected proposal. A replacement can have separate entries for the old and new wording. Word can also divide a revision at formatting boundaries. Check both sides of a replacement.
+
+**Accept all** and **Reject all** ask for confirmation. They apply to the pending text, moves and formatting together and leave the discussions in place. Use **Undo** or **Redo** in the pane, the Edit menu or the usual shortcuts. One bulk decision is one undo step. The undo history belongs to the current editing session. Save a copy before making decisions you may want to revisit after closing the document.
 
 ## Comments
 
-Select a passage or put the caret where you want the note. Choose **Insert → Comment** or **Review → New Comment**. Enter one or more lines and choose **Save comment**. The review pane shows the reviewer and date. The reviewer name comes from the local Office profile where available, otherwise from the Windows account.
+Select a passage or put the caret where you want the note. Choose **Insert → Comment** or **Review → New Comment**. Enter one or more lines and choose **Save comment**. The reviewer name comes from the local Office profile where available, otherwise from the Windows account.
 
-A speech bubble marks the first line of each comment in **Continuous Editing** and **Paged Editing**. Hover over it to read the note. Click it to open the side pane and select the passage. If several notes share a marker, click again to cycle through them. Grey marks indicate resolved comments. Closing the pane leaves the markers in place. Neither the markers nor the pane prints.
+A speech bubble marks the first line of each discussion in **Continuous Editing** and **Paged Editing**. Hover to read the note. Click to open the pane and select the passage. Click again to cycle through notes sharing a marker. Grey marks indicate resolved discussions. Closing the pane leaves the markers in place.
 
-Opening **Review → Comments and Changes** takes you to a comment at the caret or the first comment in the document. Selecting a different entry scrolls to its line. A note made without selecting text has a caret position and no text range to highlight.
+**Review → Comments and Changes** takes you to a comment at the caret or the first comment in the document. Earlier CtrlZed sticky notes appear here, with approximate positions where the older format used layout offsets.
 
-Use **Edit comment**, **Resolve**, **Reopen** or **Delete comment**. Resolving keeps the note available to the next reader. Earlier CtrlZed sticky notes appear here, with approximate positions where the older format used layout offsets. Notes stay outside the printed text.
+### Replying to a comment
+
+Select the discussion, then the individual message in the yellow box. Choose **Reply…**, enter the reply and choose **Save reply**. You can reply to a reply. Each response identifies the writer and the message it answers. Select a message and press **Ctrl+C** to copy its text.
+
+**Edit…** changes the selected message. **Resolve** closes the whole discussion and **Reopen** allows further replies. Deleting a reply preserves the responses beneath it by attaching them to its parent. Deleting the opening comment removes the whole discussion after confirmation. Undo and Redo also cover these actions.
+
+## Tracked formatting
+
+With tracking on, select text and change its appearance. CtrlZed records the typeface, size, bold, italics, underline, strikethrough, text and background colours, subscript and superscript. Select the blue entry to see what changed. Rejecting the change restores the earlier appearance of each part of the selection. Reverting to the original appearance removes the proposal.
+
+If several people restyle the same characters, CtrlZed shows the combined change against the first version and credits the latest edit on the overlapping portion. A change made with tracking off is final for the properties it alters. Rejecting a deletion restores the supported original character formatting, including a mixture of styles within a passage. Older files without this information can restore only the words.
+
+## Moving a passage
+
+Turn on **Track Changes**. With field codes showing, select ordinary text within one paragraph. Choose **Review → Move Selection**, click the destination and choose **Review → Place Here**. The destination may be in another paragraph. **Cancel Move** clears a selection you have marked for moving.
+
+You can also cut the passage and immediately paste it at an empty caret in the same document. Keep the clipboard unchanged and make no intervening edits. CtrlZed links the two ends when the inserted text exactly matches the cut. The menu operation takes one undo step. Ordinary Cut and Paste remain two editing steps.
+
+The pane shows **Moved from** and **Moved to**. Use **Other end of move** to switch between them. The total counts one move. Choosing **Accept move** or **Reject move** at either end decides both. If you edit the moved wording, the remaining proposals can become independent insertions and deletions.
+
+Keep the selection clear of existing revisions, comments, links, pictures, fields and line or paragraph breaks. For more complex passages, use ordinary editing and inspect the resulting changes individually.
 
 ## Exchanging files with Word
 
-Keep a CZD master. Use **File → Save As** to make a DOCX copy. Open returned files with **File → Open** so that CtrlZed can read the review information. In Word, choose **Review → All Markup** to inspect the changes. Use a separate copy when testing an unfamiliar layout.
+Keep a CZD master. Use **File → Save As** to make a DOCX copy. Open returned files with **File → Open** so CtrlZed can read the review information. In Word, choose **Review → All Markup** to inspect the changes.
 
-CZD and supported DOCX files include pending deletions, comments (including resolved ones), reviewer names and dates. Before circulating a clean copy, accept or reject all changes, delete comments, switch tracking off and check the saved copy. Hiding the review pane leaves that information in the file. Earlier versions of CtrlZed cannot preserve the new review data on save.
+Supported body comments, replies, resolution, names, dates, insertions, deletions, linked moves and character changes travel with DOCX files. If a reviewer deleted another reviewer's pending insertion, rejecting just that deletion restores the earlier proposal and its author. Rejecting both removes the proposal.
+
+To circulate a clean copy, accept or reject all changes, delete the discussions, switch tracking off and check the saved copy. Hiding the pane or resolving comments leaves review information in the file. Earlier CtrlZed versions may lose newer review data on save. RTF and plain text cannot retain the review history.
 
 ## When Word offers more review information
 
-If the file includes tracked formatting or inserted pictures, CtrlZed offers to open a **working copy**. Choose **OK** to review the text. Save under a different name and retain the original for its formatting history, picture positioning and header artwork. The copy uses supported current formatting and treats inserted pictures as existing content. Accepting or rejecting all text changes leaves those pictures in place.
+For some unsupported formatting history or tracked picture insertions, CtrlZed offers a **working copy**. Keep the original. The working copy uses supported current formatting and treats inserted pictures as existing content. Review decisions leave those pictures in place. Save the working copy under a different name.
 
-If one reviewer deleted another reviewer’s pending insertion, rejecting just that deletion restores the earlier proposal with its original author. Rejecting both removes the proposal. These nested text edits can travel back to Word.
+CtrlZed declines some files with broken reply links, incomplete move pairs or structural revisions. Use Word to inspect and resolve those items in a separate copy.
 
 ## Scope and limitations
 
-Tracking covers manuscript text. It does not record formatting, picture edits, table structure or page layout. Restoring a deletion recovers wording in the surrounding style and may lose its former formatting. Edits affecting several passages at once can appear as one larger replacement. Review ordinary paragraph breaks carefully, especially in lists and tables. Field values can be displayed during review. Rejecting a change switches back to field codes for accurate placement.
+Tracking covers the main manuscript. Paragraph and page layout, table structure, pictures, rich formatting inside comments, mentions, revisions in headers or footers and moves spanning paragraph marks are outside this release. A link's appearance and its destination are separate. Restoring deleted formatting does not restore a deleted hyperlink address.
 
-Word exchange covers ordinary body comments, their ranges and resolution, and text insertions and deletions. Rich comment formatting, replies, mentions, moves, changes outside the main body and advanced revision types are outside this version. CtrlZed declines some unsupported documents to protect their review history. Use Word for those originals. RTF and plain text cannot retain the review history.
+Edits affecting several passages at once can appear as one larger replacement. Check paragraph breaks carefully, especially in lists and tables. You can display field values during review. Rejecting a change switches back to field codes for accurate placement.

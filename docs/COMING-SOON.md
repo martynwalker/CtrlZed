@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 59, 10 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 60, 12 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -11,7 +11,7 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 | Capability | Current use |
 | --- | --- |
 | Table editing | [Tables](EDITING.md#tables) covers inserting and deleting rows and columns, table width and position, row and column sizing, decimal alignment, margins, merging and splitting, borders, shading, repeating headings and column calculations |
-| Comments and tracked text edits | [Review](REVIEW.md) covers native storage, Word exchange and review decisions |
+| Comments and tracked changes | [Review](REVIEW.md) covers threaded replies, text moves, character formatting, styled deletions, Undo and Redo, native storage and Word exchange |
 | Finding installed fonts by name or description, with optional AI ranking | [Find a Font](FONT-FINDER.md) provides installed-family discovery and real previews |
 | Online font discovery, preview downloads and Windows-user installation | [Google Fonts](ONLINE-FONTS.md) supplies a supported static-family catalogue with licence information, verified previews and optional installation |
 | Named styles and paragraph settings | [Editing and formatting](EDITING.md) covers style sets, custom styles, following styles and document reformatting |
@@ -47,7 +47,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Remaining work includes threaded Word comments, rich deleted formatting, tracked moves and formatting changes, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
+Remaining work includes rich comment content, mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
 
 ## Keeping this page current
 

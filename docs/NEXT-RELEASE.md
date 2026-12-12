@@ -1,8 +1,12 @@
-# CtrlZed — Beta 59.1 release record and queue
+# CtrlZed — Beta 60 release record and queue
 
-Updated 10 December 2026.
+Updated 12 December 2026.
 
 ## Baselines and acceptance
+
+[Beta 60 (0.60.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.0-beta.60) is the **latest prerelease**, ready for user testing. [Download Beta 60 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.0-beta.60/CtrlZed-0.60.0-beta.60-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.0-beta.60/CtrlZed-0.60.0-beta.60-win-x64.sha256).
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49002394646) passed on `e03e42242770d66ea69a1463c74621ffba22d118`. They covered the review pane, native reopening, independent DOCX examples, Open XML validation and the earlier feature tests. The release ZIP passed integrity and SHA-256 checks. Desktop Microsoft Word remains unverified.
 
 [Beta 59.1 (0.59.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.59.1-beta.59.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 10 December 2026. [Download Beta 59.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.59.1-beta.59.1/CtrlZed-0.59.1-beta.59.1-win-x64.zip).
 
@@ -23,6 +27,14 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/485132
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 60
+
+The [review pane](REVIEW.md) keeps a discussion together under its opening comment. You can reply to a particular message, edit or delete a reply, resolve the thread or reopen it. Character formatting changes appear in blue. Rejecting a deletion can restore different character styles within the same passage.
+
+**Review → Move Selection** and **Place Here** track text moved within or between paragraphs. The source passage must lie within one paragraph. A matching Cut and Paste can also link the two ends. Accepting or rejecting either end decides the whole move. The pane's Undo and Redo buttons share the document's editing history, including comment changes and bulk decisions.
+
+Windows checks used the real reply editor and clipboard, saved and reopened CZD files, restored mixed styles, checked changes across overlapping ranges and exercised Undo and Redo between ordinary edits. DOCX checks included nested replies, linked moves, historical run properties, hyperlink order and rejection of broken references. Picture decisions, paragraph and page layout changes and moves spanning paragraph marks remain outside this release.
 
 ## Implemented in Beta 58
 
