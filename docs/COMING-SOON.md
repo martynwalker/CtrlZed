@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 60, 12 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 60.1, 12 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -18,7 +18,7 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 | Text colour | [Text Colour](TEXT-COLOUR.md) is available through Format and the toolbar palette icon |
 | Vector signatures | [Pictures and signatures](EDITING.md) covers supported SVG import and raster tracing, resizing, placement and native retention |
 | Sentence endings with stylistic inflections | [Finish Sentence](SENTENCE-COMPLETION.md) supplies editable alternatives in the selected Writing Mode |
-| Author/character voice previews | [Character Voice](CHARACTER-VOICE.md) supports supplied voices, explicit AI discovery and your own Story Workshop characters |
+| Author/character voice previews | [Character Voice](CHARACTER-VOICE.md) offers the author’s own voice, supplied characters, explicit AI discovery and your own Story Workshop characters |
 | Character traits, arcs and a planning storyboard | [Story Workshop](STORY-WORKSHOP.md) stores a document's planning notes and conversation |
 | Associations, phrases, comic flavours and wordplay devices | [Wordplay Workshop](WORDPLAY-WORKSHOP.md) saves the word pile, connections and favourites |
 | Central AI configuration and workshop provider choices | [AI Settings](AI-SETTINGS.md) manages direct keys, models and the saved default; each workshop can choose its own provider locally |

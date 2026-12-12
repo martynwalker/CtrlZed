@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 60**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 60.1**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -68,7 +68,7 @@ Start with [Language Assistance](LANGUAGE-ASSISTANCE.md) for language selection,
 | Tool and guide | Use it when you want to… |
 | --- | --- |
 | [Finish Sentence](SENTENCE-COMPLETION.md) | Complete a sentence at the caret, or replace a short selected phrase, with a chosen inflection, strength and amount of document context |
-| [Character Voice](CHARACTER-VOICE.md) | Rewrite selected or pasted prose using a chosen author/character profile, or a character supplied by your own Story Workshop |
+| [Character Voice](CHARACTER-VOICE.md) | Preview selected or pasted prose in [the author’s own voice](CHARACTER-VOICE.md#the-authors-own-voice), a fictional character’s voice or the voice of a Story Workshop character |
 | [Story Workshop](STORY-WORKSHOP.md) | Develop cast, traits, contrasting behaviour, character arcs, plot logic, events, clues and continuity questions through a guided planning conversation |
 | [Wordplay Workshop](WORDPLAY-WORKSHOP.md) | Explore associations between a supplied pile of words and fragments, with independent form/style/comic choices, editable examples and favourites |
 | [AI Settings](AI-SETTINGS.md) | Configure direct provider models and keys, save an application default, and understand local provider choices in the two workshops |

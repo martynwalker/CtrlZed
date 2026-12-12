@@ -10,7 +10,13 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 60 (0.60.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.0-beta.60) is the **latest prerelease**, ready for user testing. [Download Beta 60 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.0-beta.60/CtrlZed-0.60.0-beta.60-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.0-beta.60/CtrlZed-0.60.0-beta.60-win-x64.sha256).
+[Beta 60.1 (0.60.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.1-beta.60.1) is the **latest prerelease**, ready for user testing. [Download Beta 60.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.sha256).
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49008963530) passed on `d3b8b02c83a73497b4a46e103c02099b76b351c5`. The release ZIP passed the archive and SHA-256 checks. Voice tests used simulated responses. They confirm the controls and request contents, leaving the literary interpretation to the reader.
+
+In [Character Voice](docs/CHARACTER-VOICE.md), select **Willie Rushton → Himself** to preview the author's own delivery. Jane Austen has **Herself**. Authors found through AI have **Author’s own voice**. You can edit the notes and choose **Rewrite** without looking up a fictional character.
+
+[Beta 60 (0.60.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.0-beta.60) was the previous prerelease. [Download Beta 60 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.0-beta.60/CtrlZed-0.60.0-beta.60-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.0-beta.60/CtrlZed-0.60.0-beta.60-win-x64.sha256).
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49002394646) passed on `e03e42242770d66ea69a1463c74621ffba22d118`. They covered the review pane, native reopening, independent DOCX examples, Open XML validation and the earlier feature tests. The release ZIP passed integrity and SHA-256 checks. Desktop Microsoft Word remains unverified.
 
