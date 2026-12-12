@@ -1,4 +1,4 @@
-# Editing and documents — Beta 60
+# Editing and documents — Beta 61
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -131,7 +131,9 @@ Choose **Text** for ordinary prose, references or codes. Switching types preserv
 
 **Merging and splitting.** Select adjacent cells in a rectangle and choose **Merge Cells**. CtrlZed keeps their contents in reading order. To reverse the merge, click inside it and choose **Split Merged Cell**. CtrlZed redistributes the original paragraphs when it still knows their positions. If the paragraph count has changed or the original positions are unavailable, the text stays in the first cell. Undo is the simplest way to reverse an accidental merge. Split existing merges before adding or deleting whole columns.
 
-**Repeating headings.** Click in the first row, or in the last of several consecutive heading rows at the top, and choose **Repeat Heading Rows**. The headings appear once in the editable text. Check **Page Preview** for continuation pages. **Stop Repeating Heading Rows** cancels the setting. Use ordinary paragraph cells in a top-level table and leave room for at least one body row beneath the headings.
+**Repeating headings.** Click in the last of the consecutive heading rows at the top of the table, then choose **Repeat Heading Rows**. The headings appear once in the editor. **Page Preview** shows them again on continuation pages. This works with a top-level table containing one row group and ordinary paragraphs in the heading cells. Merged heading cells must end within the headings. **Stop Repeating Heading Rows** cancels the setting.
+
+Preview and print fit wide tables to the available width, including tables inside cells. CtrlZed checks each cell in a row and keeps rows linked by vertical merges together where space permits. If a row is taller than a sheet, its contents can continue on the next page. Headings resume at the next suitable row break.
 
 ### Column calculations
 
@@ -155,7 +157,7 @@ Enter a web or email address and press **Return**. With no selection you can sup
 
 Paste a picture with **Ctrl+V**. CtrlZed reduces oversized pictures to fit the page margins, keeping their proportions. Smaller pictures retain their size. Click an inline picture to show four handles and drag any corner. The picture stays anchored in the text. Floating pictures retain their lower-right handle.
 
-Save as **.czd** to retain the displayed picture dimensions. When opening older CtrlZed documents, the editor uses the sizes available in the file and fits oversized inline pictures within the margins. If an earlier save lost a custom size, resize the picture once and save a new copy.
+A change of paper, margins or cell width can temporarily reduce an inline picture. Make room again and it returns to its requested size. Dragging a handle sets a new requested size. **.czd** keeps both sizes, so this also works after reopening the file. Older files can only restore the dimensions they contain. Check pictures in automatically sized table columns in **Page Preview**, as the editor estimates how much space each column will take.
 
 For a picture on disk or an exact width, follow these steps.
 
@@ -194,7 +196,7 @@ Select a passage and choose **Insert → Comment…**. Click the margin marker i
 
 **View → Continuous Editing** provides continuous scrolling for drafting. Switching views does not convert the document or alter the paper setup. CtrlZed remembers the chosen view locally and includes it in portable profile preferences.
 
-The page map updates after edits. Page counts and thumbnails can briefly show that they are updating, especially after changes involving pictures. Use Page Preview to review the settled printed layout. Further field/comment display, complex tables and oversized-object fidelity remain [planned work](COMING-SOON.md).
+The page map updates after edits. Page counts and thumbnails can briefly show that they are updating, especially after changes involving pictures. For the final position of repeated table headings and printed page numbers, use **Page Preview**. See [remaining layout work](COMING-SOON.md).
 
 ### Headings and page navigation
 
@@ -206,7 +208,7 @@ The **View → Zoom** choices range from 50% to 150%. Zoom changes the screen vi
 
 ### Paper, margins and page breaks
 
-Open **File → Page Setup…** to select A4 portrait/landscape, A5 portrait or US Letter and enter the four margins in millimetres. Choose **Apply** and review the result.
+Open **File → Page Setup…** to see the current paper, orientation and margins. Choose A3, A4, A5, US Letter, US Legal or a custom size. Use **Portrait** or **Landscape** and enter dimensions in millimetres. The diagram shows the space left for text as you adjust the margins. **Apply** becomes available when the settings leave enough space. **Cancel** leaves the page untouched.
 
 Use **Insert → Page Break** for an intentional new page, rather than adding repeated blank paragraphs. A style's **Start on a new page** option is useful for chapter headings. Paragraph keep options can keep short units together; **File → Settings → General…** also has the document-flow preference for paragraphs occupying no more than half a page.
 
@@ -218,7 +220,11 @@ For a common header, choose a title/page-count template, set the document title 
 
 ### Preview and print
 
-**View → Page Preview…** opens CtrlZed's paginated review. **File → Print…** first opens Windows printer settings; after you choose those settings, CtrlZed opens its own preview before sending a job. Use the preview's **Print** action to send it, or **Cancel** to send nothing.
+**View → Page Preview…** shows the document on its own paper. Use **Fit page** for the whole sheet or **Fit width** for easier reading. Fixed magnifications range from 50% to 200%. Enter a page number and press **Enter**, or use **Page Up**, **Page Down**, **Home** and **End**. **Esc** closes the preview.
+
+**File → Print…** opens the Windows printer settings first. After you confirm them, check the dimensions at the foot of CtrlZed’s Print Preview. It lays out a copy for the selected paper and keeps the text and pictures inside the printable area reported by the driver. A message explains any change of paper or increase in margins for this job. If the driver supplies no printable area, check the edges carefully. The document’s own Page Setup stays unchanged.
+
+Choose **Print** to send the job, or **Cancel** to return to your document. If a header or footer is cut short, allow a wider margin above or below the text and check the preview again.
 
 The standard Windows print dialogue itself does not display CtrlZed's page preview. For a PDF output file, use an installed PDF printer through the normal Windows print route. PDF is not a separate Save As format.
 

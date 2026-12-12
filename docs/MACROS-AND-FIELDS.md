@@ -1,4 +1,4 @@
-# Fields, profile images and macros — Beta 55
+# Fields, profile images and macros — Beta 61
 
 [User Guide](USER-GUIDE.md) · [Editing and documents](EDITING.md) · [AI Settings](AI-SETTINGS.md)
 
@@ -41,7 +41,9 @@ Templates may themselves contain field codes. For example, a user field called `
 
 Set document-specific title, author, subject, keywords and version under **File → Document Properties…**. The built-in codes available for text and header/footer templates are `{title}`, `{version}`, `{filename}`, `{date}`, `{time}`, `{page}`, `{pages}`, `{moonphase}` and `{moonicon}`. The supplied system templates include `today`, `now`, `documentTitle`, `documentVersion`, `fileName`, `moonPhase` and `moon`.
 
-Use `{page}` and `{pages}` in headers and footers for actual printed pagination. The body field display currently resolves them with placeholder page counts; it is not a page-number field system for arbitrary positions in the manuscript.
+Use `Page {page} of {pages}` in the body, a table, a header or a footer. **Values** uses the editor’s current page map. For example, on the second of three pages it shows “Page 2 of 3”. After changing the layout, give CtrlZed time to recalculate. Preview and print calculate these fields again for their own paper and repeated headings, so the numbers can differ from the editor.
+
+If a page number keeps shifting across a page break as the text changes width, leave more room around the field or insert an explicit page break. If a displayed field cannot be matched to the print copy, switch to **Fields** and reopen the preview.
 
 Older `{name}`, `{field:name}` and `{field.name}` spellings remain recognised. An unqualified name resolves to a user field before a legacy document field or system template with the same name. Explicit `{user:name}` and `{system:name}` codes make the intended scope clear. Older documents can carry legacy custom fields, which CtrlZed migrates into persistent user fields without replacing an existing user value. The current Fields dialogue creates user-profile fields rather than a separate set of new document-only fields.
 

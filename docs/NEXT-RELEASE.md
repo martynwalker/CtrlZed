@@ -1,8 +1,14 @@
-# CtrlZed — Beta 60.1 release record and queue
+# CtrlZed — Beta 61 release record and queue
 
 Updated 12 December 2026.
 
 ## Baselines and acceptance
+
+[Beta 61 (0.61.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.0-beta.61) is the latest prerelease, awaiting user testing. [Download Beta 61 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.sha256).
+
+Use **File → Page Setup** to check the current paper and margins or set a custom sheet size. **View → Page Preview** fits the page or its width and lets you jump to a page. **File → Print** shows a second preview using the selected printer settings. See [pages and printing](EDITING.md#pages-navigation-and-printing).
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49025118851) passed on `aa005341151af492ec49b8671be7d563f4ab5465`. They covered the Page Setup dialogue, preview scale and navigation, simulated printer margins, picture resizing and reopening, body fields and continued tables. The release ZIP passed the archive and SHA-256 checks. Physical printing remains unverified.
 
 [Beta 60.1 (0.60.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.1-beta.60.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 12 December 2026. [Download Beta 60.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.sha256).
 
@@ -33,6 +39,12 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/485132
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 61
+
+The paper diagram updates as you edit dimensions in millimetres. Inline pictures remember their requested size through paper and margin changes in CZD. Print Preview fits wide tables and images to the available space. Merged heading rows can repeat and fields on those rows use the continuation page number. Use [Fields and Values](MACROS-AND-FIELDS.md#show-field-codes-or-values) to check page numbers within a manuscript.
+
+Repetition covers top-level tables with a single row group and paragraph headings. With automatically sized columns, picture limits use an estimate of the space each column occupies. [Issue #30](https://github.com/martynwalker/CtrlZed/issues/30) remains deferred.
 
 ## Implemented in Beta 60
 

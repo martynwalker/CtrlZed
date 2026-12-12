@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 60.1**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 61**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -37,7 +37,9 @@ The [Editing guide](EDITING.md) explains these tasks in detail.
 | Change paper size, orientation, margins and headers/footers | File → Page Setup; Insert → Header and Footer |
 | [Move a passage with tracking on](REVIEW.md#moving-a-passage) | Review → Move Selection, then Review → Place Here |
 | Switch editing views, change zoom, navigate and preview | View menu |
-| Print the reviewed document | File → Print |
+| [Check page size, zoom and jump to a page](EDITING.md#preview-and-print) | View → Page Preview |
+| [Print using the selected printer’s paper and margins](EDITING.md#preview-and-print) | File → Print |
+| [Display the current page and page count in text](MACROS-AND-FIELDS.md#show-field-codes-or-values) | Type `{page}` and `{pages}`, then choose Values |
 | Move a portable profile between installations | File → Settings → General → Export Profile / Import Profile |
 | Choose familiar keyboard commands | Keyboard menu; Help → Keyboard Shortcuts |
 

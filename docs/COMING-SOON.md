@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 60.1, 12 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 61, 12 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -27,7 +27,7 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 ## Page editing and publishing fidelity
 
-Further work remains on field-code display, complex tables, oversized objects and advanced publishing layout. Current Continuous and Page Editing views, navigation, preview and printing are available; this item does not mean that page editing itself is still waiting to be built.
+Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables and tables with several row groups, headings containing lists or sub-tables, and closer agreement between the editing view and final pagination when headings repeat.
 
 The reported floating-picture display behaviour in Page Editing remains a separate, explicitly deferred low-priority [issue #30](https://github.com/martynwalker/CtrlZed/issues/30). It should not be described as resolved by unrelated writing-tool work.
 
