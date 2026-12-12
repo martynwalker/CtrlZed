@@ -10,6 +10,7 @@ namespace CtrlZed;
 internal sealed class ManuscriptMap
 {
     readonly List<(int Start,int Length,TextPointer A,TextPointer B,bool Run)> pieces=new();
+    internal IEnumerable<(int Start,int Length,TextPointer A,TextPointer B,bool Run)> Pieces=>pieces;
     public string Text {get;}
     public ManuscriptMap(FlowDocument doc)
     {
@@ -69,18 +70,31 @@ internal sealed class ManuscriptMap
     }
 }
 
-internal enum ReviewKind { Comment, Insert, Delete }
+internal enum ReviewKind { Comment, Insert, Delete, Format }
 internal sealed record ReviewEntry(ReviewKind Kind,int Start,int End,string Text,string Author,DateTime Utc)
 {
     public string Id {get;init;}=Guid.NewGuid().ToString("N");
     public bool Resolved {get;init;}
+    public ReviewReply[] Replies {get;init;}=Array.Empty<ReviewReply>();
+    public ReviewSpan[] Before {get;init;}=Array.Empty<ReviewSpan>();
+    public ReviewSpan[] After {get;init;}=Array.Empty<ReviewSpan>();
+    // The source and destination share an identity, including across a CZD save.
+    public string? MoveId {get;init;}
     // Word can record one reviewer deleting a second reviewer's pending insertion.
     public string? EarlierAuthor {get;init;}
     public DateTime EarlierUtc {get;init;}
     public ReviewEntry EarlierInsertion()=>new(ReviewKind.Insert,Start,Start+Text.Length,Text,EarlierAuthor!,EarlierUtc);
     public override string ToString()
     {
-        var label=Kind switch {ReviewKind.Insert=>"Inserted",ReviewKind.Delete=>EarlierAuthor==null?"Deleted":"Deleted insertion",_=>Resolved?"Resolved":"Comment"};
+        var label=Kind switch
+        {
+            ReviewKind.Insert=>MoveId==null?"Inserted":"Moved to",
+            ReviewKind.Delete when MoveId!=null=>"Moved from",
+            ReviewKind.Delete=>EarlierAuthor==null?"Deleted":"Deleted insertion",
+            ReviewKind.Format=>"Formatting",
+            _=>Resolved?"Resolved":"Comment"
+        };
+        if(Replies.Length!=0)label+=Replies.Length==1?" · 1 reply":$" · {Replies.Length} replies";
         var line=Text.Replace("\r","").Replace("\n"," ¶ ").Replace("\v"," ↵ ");
         return $"{label}   ·   {Author}    {(line.Length>110?line[..110]+"…":line)}";
     }
@@ -96,23 +110,45 @@ internal sealed class ManuscriptReview
     public bool Tracking {get;set;}
     public List<ReviewEntry> Entries {get;set;}=new();
     public bool Active=>Tracking || Entries.Count!=0;
-    public ManuscriptReview Copy()=>new(){Tracking=Tracking,Entries=Entries.ToList()};
+    public ManuscriptReview Copy()=>new(){Tracking=Tracking,Entries=Entries.ToList(),ImportNotice=ImportNotice};
     public void Check(string text)
     {
         if(Entries==null || Entries.Any(x=>x==null || !Enum.IsDefined(x.Kind) || x.Text==null ||
+            string.IsNullOrWhiteSpace(x.Id) || x.Author==null || x.Replies==null || x.Before==null || x.After==null ||
             x.Start<0 || x.End<x.Start || x.End>text.Length ||
             (x.Kind==ReviewKind.Delete && x.Start!=x.End) ||
-            (x.Kind==ReviewKind.Insert && (x.Start==x.End || text[x.Start..x.End]!=x.Text))))
+            ((x.Kind is ReviewKind.Insert or ReviewKind.Format) && (x.Start==x.End || text[x.Start..x.End]!=x.Text))))
             throw new InvalidDataException("Review marks do not match the manuscript. Keep the original file.");
-        int end=0;
-        foreach(var x in Entries.Where(x=>x.Kind==ReviewKind.Insert).OrderBy(x=>x.Start))
+        var unique=new HashSet<string>();
+        foreach(var x in Entries)
         {
-            if(x.Start<end)throw new InvalidDataException("Overlapping insertions cannot be exchanged safely.");
-            end=x.End;
+            if(!unique.Add(x.Id))throw new InvalidDataException("Duplicate review mark.");
+            ReviewThreads.Check(x);
+            ReviewFormatting.Check(x);
         }
+        foreach(var kind in new[]{ReviewKind.Insert,ReviewKind.Format})
+        {
+            int end=0;
+            foreach(var x in Entries.Where(x=>x.Kind==kind).OrderBy(x=>x.Start))
+            {
+                if(x.Start<end)throw new InvalidDataException("Overlapping revisions of the same kind cannot be exchanged safely.");
+                end=x.End;
+            }
+        }
+        foreach(var pair in Entries.Where(x=>x.MoveId!=null).GroupBy(x=>x.MoveId))
+            if(string.IsNullOrWhiteSpace(pair.Key) || pair.Count()!=2 || !IsMove(pair))
+                throw new InvalidDataException("The two ends of a tracked move do not match. Keep the original document.");
     }
 
-    public void Edit(string before,string after,int hint,string author,bool record)
+    static bool IsMove(IEnumerable<ReviewEntry> pair)
+    {
+        var from=pair.FirstOrDefault(x=>x.Kind==ReviewKind.Delete);
+        var to=pair.FirstOrDefault(x=>x.Kind==ReviewKind.Insert);
+        return from!=null && to!=null && from.Text==to.Text && from.EarlierAuthor==null &&
+            (from.Start<=to.Start || from.Start>=to.End);
+    }
+
+    public void Edit(string before,string after,int hint,string author,bool record,ReviewSpan[]? styles=null)
     {
         if(before==after)return;
         int i=0,old=before.Length,next=after.Length;
@@ -122,22 +158,32 @@ internal sealed class ManuscriptReview
         while(i<old && i<next && before[i]==after[i])i++;
         if(i>0 && i<before.Length && char.IsLowSurrogate(before[i]))i--;
         if(old<before.Length && char.IsLowSurrogate(before[old])){old++;next++;}
-        Splice(before,after,i,old,next,author,record);
+        Splice(before,after,i,old,next,author,record,styles);
     }
 
-    internal void Splice(string before,string after,int a,int b,int c,string author,bool record)
+    internal void Splice(string before,string after,int a,int b,int c,string author,bool record,ReviewSpan[]? styles=null,bool separate=false)
     {
         int delta=c-b;
         int Move(int x,bool right)=>x<a?x:x>b?x+delta:x==b && b>a?c:right?c:a;
         var now=DateTime.UtcNow;
         var result=new List<ReviewEntry>();
         int cursor=a;
+        // If an edited passage was also reformatted, Reject all must restore its
+        // original appearance, including when only part of the passage was cut.
+        var original=record && b>a && styles!=null ? ReviewFormatting.Original(styles,Entries) : Array.Empty<ReviewSpan>();
         void Deleted(int until)
         {
             if(record && until>cursor)
             {
-                var lost=before[cursor..until].Replace("\ufffc","");
-                if(lost.Length>0)result.Add(new(ReviewKind.Delete,a,a,lost,author,now));
+                for(int start=cursor;start<until;)
+                {
+                    if(before[start]=='\ufffc'){start++;continue;}
+                    int stop=start+1;
+                    while(stop<until && before[stop]!='\ufffc')stop++;
+                    result.Add(new ReviewEntry(ReviewKind.Delete,a,a,before[start..stop],author,now)
+                        {Before=ReviewFormatting.Slice(original,start,stop-start)});
+                    start=stop;
+                }
             }
         }
         // Deleting previously proposed text cancels that proposal. Only original
@@ -154,6 +200,23 @@ internal sealed class ManuscriptReview
                 if(x.Start>a && x.Start<=b){Deleted(x.Start);cursor=Math.Max(cursor,x.Start);}
                 int pos=x.Start<=a?x.Start:x.Start<=b?a:x.Start+delta;
                 result.Add(x with {Start=pos,End=pos});
+            }
+            else if(x.Kind==ReviewKind.Format)
+            {
+                // Formatting describes existing characters, never the text inserted
+                // between them. Retain each unaffected portion with relative spans.
+                if(x.End<=a){result.Add(x);continue;}
+                if(x.Start>=b){result.Add(x with {Start=x.Start+delta,End=x.End+delta});continue;}
+                void Keep(int start,int end,int shift,bool split)
+                {
+                    if(start>=end)return;
+                    result.Add(x with {Start=start+shift,End=end+shift,Text=before[start..end],
+                        Id=split?Guid.NewGuid().ToString("N"):x.Id,
+                        Before=ReviewFormatting.Slice(x.Before,start-x.Start,end-start),
+                        After=ReviewFormatting.Slice(x.After,start-x.Start,end-start)});
+                }
+                Keep(x.Start,a,0,false);
+                Keep(b,x.End,delta,x.Start<a);
             }
             else
             {
@@ -176,13 +239,21 @@ internal sealed class ManuscriptReview
                 i=j;
             }
         }
+        // Once a destination has been edited, its surviving text and the source
+        // remain independent proposals. Never link an unrelated later paste.
+        var unpaired=result.Where(x=>x.MoveId!=null).GroupBy(x=>x.MoveId)
+            .Where(g=>g.Count()!=2 || !IsMove(g)).Select(g=>g.Key).ToHashSet();
         Entries=new();
-        foreach(var x in result.OrderBy(x=>x.Start).ThenBy(x=>x.Kind==ReviewKind.Insert?1:0))
+        foreach(var item in result.OrderBy(x=>x.Start).ThenBy(x=>x.Kind==ReviewKind.Insert?1:0))
         {
+            var x=item.MoveId!=null && unpaired.Contains(item.MoveId)?item with {MoveId=null}:item;
             var p=Entries.LastOrDefault();
-            if(record && p!=null && p.EarlierAuthor==null && x.EarlierAuthor==null && p.Kind==x.Kind && x.Kind!=ReviewKind.Comment && p.Author==x.Author &&
+            if(record && !separate && p!=null && p.MoveId==null && x.MoveId==null &&
+               p.EarlierAuthor==null && x.EarlierAuthor==null && p.Kind==x.Kind &&
+               (x.Kind is ReviewKind.Insert or ReviewKind.Delete) && p.Author==x.Author &&
                p.End==x.Start && Math.Abs((p.Utc-x.Utc).TotalSeconds)<60)
-                Entries[^1]=p with {End=x.End,Text=p.Text+x.Text};
+                Entries[^1]=p with {End=x.End,Text=p.Text+x.Text,
+                    Before=ReviewFormatting.Join(p.Before,p.Text.Length,x.Before)};
             else Entries.Add(x);
         }
     }

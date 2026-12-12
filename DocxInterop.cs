@@ -945,15 +945,17 @@ public static class DocxInterop
         if(!double.IsNaN(size) && size>0)
             properties.Append(new W.FontSize{Val=((int)Math.Round(size*72/96*2)).ToString()});
 
+        var background=EffectiveInlineBackground(run);
+        var highlight=background!=null && background.Color.A>0?ToWordHighlight(background.Color):null;
+        // A close palette match can erase a pending colour change on exchange.
+        // Use shading for non-palette RGB values.
+        if(highlight!=null && BrushFromHighlight(highlight.Value)?.Color!=background!.Color)highlight=null;
+        if(highlight!=null)properties.Append(new W.Highlight{Val=highlight});
         properties.Append(new W.Underline{Val=HasDecoration(decorations,TextDecorationLocation.Underline)
             ?W.UnderlineValues.Single:W.UnderlineValues.None});
-
-        var background=EffectiveInlineBackground(run);
-        if(background!=null && background.Color.A>0)
+        if(background!=null && background.Color.A>0 && highlight==null)
         {
-            var highlight=ToWordHighlight(background.Color);
-            if(highlight!=null)properties.Append(new W.Highlight{Val=highlight});
-            else properties.Append(new W.Shading
+            properties.Append(new W.Shading
             {
                 Val=W.ShadingPatternValues.Clear,
                 Color="auto",
@@ -1253,6 +1255,25 @@ public static class DocxInterop
                 ApplyTextProperties(result,inherited.StyleRunProperties);
         ApplyTextProperties(result,source.RunProperties);
         return result;
+    }
+
+    // Historical direct properties inherit the paragraph style, not the current run.
+    // Use the same style chain and units as ordinary Word text.
+    internal static ReviewStyle HistoricalStyle(MainDocumentPart main,string? paragraphStyle,XElement? properties)
+    {
+        var prototype=new Run("X");
+        paragraphStyle??=main.StyleDefinitionsPart?.Styles?.Elements<W.Style>()
+            .FirstOrDefault(item=>item.Type?.Value==W.StyleValues.Paragraph && item.Default?.Value==true)?.StyleId?.Value;
+        foreach(var inherited in StyleChain(main,paragraphStyle??"Normal"))
+            ApplyTextProperties(prototype,inherited.StyleRunProperties);
+        if(properties!=null)
+        {
+            var direct=new W.RunProperties(properties.ToString(SaveOptions.DisableFormatting));
+            foreach(var inherited in StyleChain(main,direct.GetFirstChild<W.RunStyle>()?.Val?.Value))
+                ApplyTextProperties(prototype,inherited.StyleRunProperties);
+            ApplyTextProperties(prototype,direct);
+        }
+        return ReviewFormatting.Style(prototype);
     }
 
     static void ApplyTextProperties(TextElement target,OpenXmlElement? properties)

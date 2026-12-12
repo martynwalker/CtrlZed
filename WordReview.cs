@@ -5,11 +5,10 @@ using System.Windows.Documents;
 using System.Xml.Linq;
 using DocumentFormat.OpenXml.Packaging;
 using W=DocumentFormat.OpenXml.Wordprocessing;
-using W15=DocumentFormat.OpenXml.Office2013.Word;
 
 namespace CtrlZed;
 
-internal static class WordReview
+internal static partial class WordReview
 {
     static readonly XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         w14="http://schemas.microsoft.com/office/word/2010/wordml",
@@ -56,49 +55,48 @@ internal static class WordReview
         var state=new ManuscriptReview{Tracking=toggle!=null && (toggle.Val?.Value??true)};
         var body=main.Document!.Body!;
         var notes=main.WordprocessingCommentsPart?.Comments;
-        if(notes==null && !body.Descendants().Any(e=>e.LocalName is "ins" or "del" or "moveFrom" or "moveTo" or "commentReference" || e.LocalName.EndsWith("Change",StringComparison.Ordinal)))
+        if(notes==null && !body.Descendants().Any(e=>e.LocalName is "ins" or "del" or "commentReference" ||
+            e.LocalName.StartsWith("move",StringComparison.Ordinal) || e.LocalName.EndsWith("Change",StringComparison.Ordinal)))
             return new(state,null);
         var xml=XElement.Parse(body.OuterXml,LoadOptions.PreserveWhitespace);
-        // Keep the current formatting. Historical property trees can themselves
-        // contain obsolete paragraph insertions, so remove them before counting marks.
         var warnings=new List<string>();
-        var formatting=xml.Descendants().Where(e=>e.Name==w+"rPrChange" || e.Name==w+"pPrChange" ||
-            e.Name==w+"sectPrChange" || e.Name==w+"tblPrChange" || e.Name==w+"trPrChange" || e.Name==w+"tcPrChange").ToArray();
-        if(formatting.Length>0)
-        {
-            warnings.Add($"Word records {formatting.Length} formatting or layout change(s). CtrlZed uses the supported current formatting. Earlier formatting remains in the original.");
-            foreach(var change in formatting)change.Remove();
-        }
+        ReadFormatting(main,xml,warnings);
+        ReadMoves(xml);
         var unsupported=xml.Descendants().FirstOrDefault(e=>e.Name.Namespace==w && (e.Name.LocalName.StartsWith("move",StringComparison.Ordinal) ||
             e.Name.LocalName.EndsWith("Change",StringComparison.Ordinal) || e.Name.LocalName is "cellIns" or "cellDel" or "cellMerge"));
         if(unsupported!=null)throw Unsupported("Word move or structural revisions ("+unsupported.Name.LocalName+")");
         int drawings=xml.Descendants(w+"drawing").Count(e=>e.Ancestors(w+"ins").Any());
         if(drawings>0)warnings.Add($"The document contains {drawings} tracked picture insertion(s). CtrlZed treats these pictures as current content. Picture placement, headers and footers may differ from Word.");
-        var done=new HashSet<string>();
-        if(main.WordprocessingCommentsExPart?.CommentsEx is {} extra)
-            foreach(var ext in XElement.Parse(extra.OuterXml).Elements(w15+"commentEx"))
-            {
-                if(ext.Attribute(w15+"paraIdParent")!=null)throw Unsupported("threaded Word replies");
-                if(On((string?)ext.Attribute(w15+"done")??"0"))done.Add((string?)ext.Attribute(w15+"paraId")??"");
-            }
         var starts=new Dictionary<string,int>();var ends=new Dictionary<string,int>();var refs=new Dictionary<string,int>();
         var final=new StringBuilder();
         XElement? previousElement=null;
-        void Revision(XElement e,ReviewKind kind,string text,XElement? earlier=null)
+        int previousIndex=-1;
+        void Revision(XElement e,ReviewKind kind,string text,XElement? earlier=null,ReviewStyle? deletedStyle=null)
         {
             if(text.Length==0)return;
             int pos=final.Length;
             if(kind==ReviewKind.Insert)final.Append(text);
             var entry=new ReviewEntry(kind,pos,final.Length,text,Author(e),Date(e))
             {
+                MoveId=e.Annotation<WordMove>()?.Id,
+                Before=deletedStyle==null?Array.Empty<ReviewSpan>():new[]{new ReviewSpan(0,text.Length,deletedStyle)},
                 EarlierAuthor=earlier==null?null:Author(earlier),
                 EarlierUtc=earlier==null?default:Date(earlier)
             };
             // Join adjacent runs split by proofing and formatting within the same Word edit.
-            if(previousElement==e && state.Entries.LastOrDefault() is {} prev &&
+            var prev=previousIndex<0?null:state.Entries[previousIndex];
+            if(prev!=null && (previousElement==e || entry.MoveId!=null && prev.MoveId==entry.MoveId) &&
                prev.Kind==kind && prev.End==pos && prev.EarlierAuthor==entry.EarlierAuthor)
-                state.Entries[^1]=prev with {End=final.Length,Text=prev.Text+text};
-            else state.Entries.Add(entry);
+            {
+                if(prev.Author!=entry.Author)throw Unsupported("a move with multiple authors");
+                var spans=ReviewFormatting.Join(prev.Before,prev.Text.Length,entry.Before);
+                state.Entries[previousIndex]=prev with {End=final.Length,Text=prev.Text+text,Before=spans};
+            }
+            else
+            {
+                previousIndex=state.Entries.Count;
+                state.Entries.Add(entry);
+            }
             previousElement=e;
         }
         void Visit(XElement el,XElement? insertion=null,XElement? deletion=null)
@@ -109,6 +107,8 @@ internal static class WordReview
             else if(el.Name==w+"commentReference")refs[Id(el)]=final.Length;
             else if(el.Name==w+"r")
             {
+                int start=final.Length;
+                var old=deletion==null?null:DocxInterop.HistoricalStyle(main,ParagraphStyle(el),el.Element(w+"rPr"));
                 foreach(var item in el.Elements())
                 {
                     if(item.Name==w+"commentReference"){refs[Id(item)]=final.Length;continue;}
@@ -118,9 +118,18 @@ internal static class WordReview
                         if(deletion!=null)throw Unsupported("a tracked picture deletion");
                         final.Append(value);previousElement=null;
                     }
-                    else if(deletion!=null)Revision(deletion,ReviewKind.Delete,value,insertion);
+                    else if(deletion!=null)Revision(deletion,ReviewKind.Delete,value,insertion,value=="\v"?null:old);
                     else if(insertion!=null)Revision(insertion,ReviewKind.Insert,value);
                     else final.Append(value);
+                }
+                if(el.Annotation<WordFormatting>() is {} f && final.Length>start)
+                {
+                    var length=final.Length-start;
+                    state.Entries.Add(new ReviewEntry(ReviewKind.Format,start,final.Length,final.ToString(start,length),Author(f.Stamp),Date(f.Stamp))
+                    {
+                        Before=new[]{new ReviewSpan(0,length,f.Before)},
+                        After=new[]{new ReviewSpan(0,length,f.After)}
+                    });
                 }
             }
             else
@@ -141,18 +150,7 @@ internal static class WordReview
             else if(ins!=null)Revision(ins,ReviewKind.Insert,"\n");
             else final.Append('\n');
         }
-        if(notes!=null)
-            foreach(var note in XElement.Parse(notes.OuterXml,LoadOptions.PreserveWhitespace).Elements(w+"comment"))
-            {
-                string id=Id(note);
-                if(!refs.ContainsKey(id) && !starts.ContainsKey(id))throw Unsupported("a comment without a body anchor");
-                int start=starts.GetValueOrDefault(id,refs.GetValueOrDefault(id));
-                int end=ends.GetValueOrDefault(id,start);
-                var ps=note.Descendants(w+"p").ToArray();
-                var value=string.Join("\n",ps.Select(ParagraphText)).Replace("\v","\n");
-                var pid=(string?)ps.LastOrDefault()?.Attribute(w14+"paraId")??"";
-                state.Entries.Add(new ReviewEntry(ReviewKind.Comment,start,end,value,Author(note),Date(note)){Resolved=done.Contains(pid)});
-            }
+        ReadComments(main,state,starts,ends,refs);
         // The editor presents the final text. The review window owns removed text.
         foreach(var p in paragraphs.SkipLast(1).Reverse())
         {
@@ -184,14 +182,17 @@ internal static class WordReview
         var xml=XElement.Parse(main.Document!.Body!.OuterXml,LoadOptions.PreserveWhitespace);
         var ps=xml.Descendants(w+"p").ToArray();
         if(string.Join("\n",ps.Select(ParagraphText))!=text)throw new InvalidDataException("The Word layout changes review positions. Save as CZD to keep every mark.");
-        var notes=state.Entries.Where(x=>x.Kind==ReviewKind.Comment).ToArray();
-        if(notes.Length>0)WriteComments(main,notes);
-        var ids=notes.Select((x,i)=>(x,i)).ToDictionary(t=>t.x,t=>t.i);
+        var notes=WriteComments(main,state.Entries.Where(x=>x.Kind==ReviewKind.Comment).ToArray());
         var inserts=state.Entries.Where(x=>x.Kind==ReviewKind.Insert).OrderBy(x=>x.Start).ToArray();
         var removed=state.Entries.Where(x=>x.Kind==ReviewKind.Delete).ToLookup(x=>x.Start);
-        var starts=notes.ToLookup(x=>x.Start);var ends=notes.ToLookup(x=>x.End);
+        var starts=notes.ToLookup(x=>x.Start);var ends=notes.Reverse().ToLookup(x=>x.End);
         var cuts=state.Entries.SelectMany(x=>new[]{x.Start,x.End}).ToHashSet();
-        int pos=0,serial=notes.Length,insIndex=0;
+        var formats=state.Entries.Where(x=>x.Kind==ReviewKind.Format).OrderBy(x=>x.Start).ToArray();
+        foreach(var x in formats)foreach(var span in x.Before)cuts.Add(x.Start+span.Start);
+        var moves=state.Entries.Where(x=>x.MoveId!=null).Select(x=>x.MoveId!).Distinct()
+            .Select((id,index)=>(id,name:"CtrlZedMove"+index)).ToDictionary(x=>x.id,x=>x.name);
+        int pos=0,serial=notes.Length,insIndex=0,formatIndex=0;
+        int destinationId=-1;
         ReviewEntry? Insertion()
         {
             while(insIndex<inserts.Length && inserts[insIndex].End<=pos)insIndex++;
@@ -200,8 +201,29 @@ internal static class WordReview
         foreach(var original in ps)
         {
             var p=original;
-            var runs=p.Elements(w+"r").ToArray();
-            foreach(var run in runs)run.Remove();
+            // Keep hyperlinks in manuscript order. Splitting runs at revision
+            // boundaries must count linked words just like ordinary text.
+            var content=p.Elements().Where(x=>x.Name==w+"r" || x.Name==w+"hyperlink").ToArray();
+            var runs=content.SelectMany(x=>x.Name==w+"r"?new[]{x}.AsEnumerable():x.Elements(w+"r")).ToArray();
+            foreach(var child in content)child.Remove();
+            XElement? sourceLink=null,targetLink=null;
+            void AppendRun(XElement run,XElement? link)
+            {
+                if(link==null){p.Add(run);return;}
+                if(link!=sourceLink || targetLink==null || p.LastNode!=targetLink)
+                {
+                    sourceLink=link;
+                    targetLink=new XElement(w+"hyperlink",link.Attributes());p.Add(targetLink);
+                }
+                targetLink.Add(run);
+            }
+            int BeginMove(ReviewEntry move,string kind)
+            {
+                var id=serial++;
+                p.Add(new XElement(w+(kind+"RangeStart"),Stamp(move,id),new XAttribute(w+"name",moves[move.MoveId!])));
+                return id;
+            }
+            void EndMove(int id,string kind)=>p.Add(new XElement(w+(kind+"RangeEnd"),new XAttribute(w+"id",id)));
             void ParagraphMark(ReviewEntry x,string kind)
             {
                 var props=p.Element(w+"pPr");
@@ -212,14 +234,16 @@ internal static class WordReview
             }
             void Boundary()
             {
-                foreach(var x in starts[pos])p.Add(new XElement(w+"commentRangeStart",new XAttribute(w+"id",ids[x])));
+                foreach(var x in starts[pos])p.Add(new XElement(w+"commentRangeStart",new XAttribute(w+"id",x.Id)));
                 foreach(var x in ends[pos])
                 {
-                    p.Add(new XElement(w+"commentRangeEnd",new XAttribute(w+"id",ids[x])));
-                    p.Add(new XElement(w+"r",new XElement(w+"commentReference",new XAttribute(w+"id",ids[x]))));
+                    p.Add(new XElement(w+"commentRangeEnd",new XAttribute(w+"id",x.Id)));
+                    p.Add(new XElement(w+"r",new XElement(w+"commentReference",new XAttribute(w+"id",x.Id))));
                 }
                 foreach(var x in removed[pos])
                 {
+                    int offset=0;
+                    int sourceId=x.MoveId!=null?BeginMove(x,"moveFrom"):-1;
                     bool first=true;
                     foreach(var line in x.Text.Split('\n'))
                     {
@@ -231,26 +255,34 @@ internal static class WordReview
                         }
                         if(line.Length>0)
                         {
-                            var deleted=new XElement(w+"del",Stamp(x,serial++),new XElement(w+"r",Tokens(line,true)));
+                            var deleted=new XElement(w+(x.MoveId==null?"del":"moveFrom"),Stamp(x,serial++),RemovedRuns(x,offset,line));
                             p.Add(x.EarlierAuthor==null?deleted:new XElement(w+"ins",Stamp(x.EarlierInsertion(),serial++),deleted));
                         }
                         first=false;
+                        offset+=line.Length+1;
                     }
+                    if(sourceId>=0)EndMove(sourceId,"moveFrom");
                 }
             }
             foreach(var run in runs)
             {
                 string value=RunText(run);
-                if(value.Length==0){p.Add(run);continue;}
+                var link=run.Parent;
+                if(value.Length==0){AppendRun(run,link);continue;}
                 for(int i=0;i<value.Length;)
                 {
                     Boundary();
                     int j=i+1;
                     while(j<value.Length && !cuts.Contains(pos+j-i))j++;
                     var part=i==0 && j==value.Length?run:new XElement(w+"r",run.Element(w+"rPr"),Tokens(value[i..j]));
+                    while(formatIndex<formats.Length && formats[formatIndex].End<=pos)formatIndex++;
+                    if(formatIndex<formats.Length && formats[formatIndex].Start<=pos)
+                        MarkFormatting(part,formats[formatIndex],pos,serial++);
                     var x=Insertion();
-                    p.Add(x==null?part:new XElement(w+"ins",Stamp(x,serial++),part));
+                    if(x?.MoveId!=null && pos==x.Start)destinationId=BeginMove(x,"moveTo");
+                    AppendRun(x==null?part:new XElement(w+(x.MoveId==null?"ins":"moveTo"),Stamp(x,serial++),part),link);
                     pos+=j-i;i=j;
+                    if(x?.MoveId!=null && pos==x.End)EndMove(destinationId,"moveTo");
                 }
             }
             Boundary();
@@ -259,26 +291,5 @@ internal static class WordReview
         }
         main.Document!.Body=new W.Body(xml.ToString(SaveOptions.DisableFormatting));
     }
-    static void WriteComments(MainDocumentPart main,ReviewEntry[] notes)
-    {
-        var comments=new XElement(w+"comments",new XAttribute(XNamespace.Xmlns+"w",w),
-            new XAttribute(XNamespace.Xmlns+"w14",w14),new XAttribute(XNamespace.Xmlns+"mc",mc),new XAttribute(mc+"Ignorable","w14"));
-        var extra=new XElement(w15+"commentsEx",new XAttribute(XNamespace.Xmlns+"w15",w15));
-        int serial=1;
-        for(int i=0;i<notes.Length;i++)
-        {
-            var x=notes[i];var note=new XElement(w+"comment",Stamp(x,i));comments.Add(note);
-            string pid="";
-            foreach(var line in x.Text.ReplaceLineEndings("\n").Split('\n'))
-            {
-                pid=(serial++).ToString("X8",CultureInfo.InvariantCulture);
-                note.Add(new XElement(w+"p",new XAttribute(w14+"paraId",pid),new XElement(w+"r",Tokens(line))));
-            }
-            extra.Add(new XElement(w15+"commentEx",new XAttribute(w15+"paraId",pid),new XAttribute(w15+"done",x.Resolved?"1":"0")));
-        }
-        var part=main.AddNewPart<WordprocessingCommentsPart>();
-        part.Comments=new W.Comments(comments.ToString(SaveOptions.DisableFormatting));part.Comments.Save();
-        var extension=main.AddNewPart<WordprocessingCommentsExPart>();
-        extension.CommentsEx=new W15.CommentsEx(extra.ToString(SaveOptions.DisableFormatting));extension.CommentsEx.Save();
-    }
+
 }

@@ -4548,6 +4548,16 @@ INSERT_FIELD date
 
     async void Window_PreviewKeyDown(object sender,KeyEventArgs e)
     {
+        if(!e.Handled && ReviewPane.IsKeyboardFocusWithin && Keyboard.Modifiers==ModifierKeys.Control && e.Key is Key.Z or Key.Y)
+        {
+            e.Handled=true;
+            if(!Editor.IsReadOnly)
+            {
+                if(e.Key==Key.Z && Editor.CanUndo)Editor.Undo();
+                if(e.Key==Key.Y && Editor.CanRedo)Editor.Redo();
+            }
+            return;
+        }
         if(!e.Handled && e.Key==Key.V && Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift) &&
            (Editor.IsKeyboardFocusWithin || MainMenu.IsKeyboardFocusWithin))
         {

@@ -1,7 +1,7 @@
 name: Windows beta build
 on:
   push:
-    branches: [ main, beta29, beta30, beta31, beta32, beta33, beta34, beta341, beta342, beta35, beta36, beta37, beta38, beta39, beta40, beta401, beta402, beta403, beta41, beta42, beta43, beta431, beta432, beta44, beta441, beta442, beta443, beta444, beta445, beta45, beta451, beta46, beta461, beta462, beta47, beta48, beta49, beta50, beta501, beta502, beta51, beta52, beta53, beta531, beta54, beta54retry, beta55, beta56, beta561, beta562, beta57, beta571, beta58, beta59, beta591 ]
+    branches: [ main, beta29, beta30, beta31, beta32, beta33, beta34, beta341, beta342, beta35, beta36, beta37, beta38, beta39, beta40, beta401, beta402, beta403, beta41, beta42, beta43, beta431, beta432, beta44, beta441, beta442, beta443, beta444, beta445, beta45, beta451, beta46, beta461, beta462, beta47, beta48, beta49, beta50, beta501, beta502, beta51, beta52, beta53, beta531, beta54, beta54retry, beta55, beta56, beta561, beta562, beta57, beta571, beta58, beta59, beta591, beta60 ]
     paths-ignore:
       - "README.md"
       - "docs/**"
@@ -71,7 +71,7 @@ jobs:
               Where-Object { $_.Message -match 'CtrlZed.exe' } | Select-Object -First 2 -ExpandProperty Message
             throw "Custom styles and paragraph persistence failed with code $($t.ExitCode)"
           }
-      - name: Manuscript review, Word exchange and maintained Help links
+      - name: Advanced manuscript review, Word exchange and maintained Help links
         shell: pwsh
         run: |
           $t = Start-Process -FilePath "artifacts/CtrlZed/CtrlZed.exe" -ArgumentList "--help-links-test" -PassThru
@@ -295,7 +295,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          foreach ($name in @("CtrlZed58Tables.png", "CtrlZed57Tables.png", "CtrlZed46Layout.png", "CtrlZed46Page2.png", "CtrlZed47SignaturePreview.png", "CtrlZed48SentenceCompletion.png", "CtrlZed49FontFinder.png", "CtrlZed50OnlineFonts.png", "CtrlZed501TextColour.png", "CtrlZed51CharacterVoice.png", "CtrlZed52StoryWorkshop.png", "CtrlZed53WordplayWorkshop.png", "CtrlZed531WordplayBusy.png", "CtrlZed531StoryBusy.png", "CtrlZed531WorkshopError.png", "CtrlZed531WorkshopSuccess.png", "CtrlZed54AiSettings.png", "CtrlZed54WordplayProviders.png", "CtrlZed54StoryProviders.png", "CtrlZed55HelpMenu.png", "CtrlZed561Continuous.png", "CtrlZed561Paged.png", "CtrlZed562Continuous.png", "CtrlZed562Paged.png")) {
+          foreach ($name in @("CtrlZed60Threads.png", "CtrlZed58Tables.png", "CtrlZed57Tables.png", "CtrlZed46Layout.png", "CtrlZed46Page2.png", "CtrlZed47SignaturePreview.png", "CtrlZed48SentenceCompletion.png", "CtrlZed49FontFinder.png", "CtrlZed50OnlineFonts.png", "CtrlZed501TextColour.png", "CtrlZed51CharacterVoice.png", "CtrlZed52StoryWorkshop.png", "CtrlZed53WordplayWorkshop.png", "CtrlZed531WordplayBusy.png", "CtrlZed531StoryBusy.png", "CtrlZed531WorkshopError.png", "CtrlZed531WorkshopSuccess.png", "CtrlZed54AiSettings.png", "CtrlZed54WordplayProviders.png", "CtrlZed54StoryProviders.png", "CtrlZed55HelpMenu.png", "CtrlZed561Continuous.png", "CtrlZed561Paged.png", "CtrlZed562Continuous.png", "CtrlZed562Paged.png")) {
             $path = Join-Path $env:TEMP $name
             if (Test-Path $path) {
               $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))
@@ -335,6 +335,19 @@ jobs:
           Compress-Archive -Path artifacts/CtrlZed/* -DestinationPath "artifacts/$base.zip"
           (Get-FileHash "artifacts/$base.zip" -Algorithm SHA256).Hash | Out-File "artifacts/$base.sha256"
 
+      - name: Check the packaged Windows application
+        shell: pwsh
+        run: |
+          $base = "${{ steps.version.outputs.filename }}"
+          $check = Join-Path $env:TEMP "CtrlZedVerified"
+          Expand-Archive -LiteralPath "artifacts/$base.zip" -DestinationPath $check -Force
+          foreach ($item in @("CtrlZed.exe","CtrlZed.dll","OnlineFontCatalogue.json","system-fields.json")) {
+            if ((Get-FileHash (Join-Path $check $item)).Hash -ne (Get-FileHash "artifacts/CtrlZed/$item").Hash) {
+              throw "Packaged $item failed the integrity check"
+            }
+          }
+          Write-Host "Verified Windows ZIP SHA-256: $(Get-Content artifacts/$base.sha256)"
+
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.version.outputs.filename }}
@@ -356,4 +369,4 @@ jobs:
             throw "Release $tag already exists. Use a new version."
           }
           $display = $version -replace '-beta\.', ' beta '
-          gh release create $tag "artifacts/$base.zip" "artifacts/$base.sha256" --prerelease --target "${{ github.sha }}" --title "CtrlZed $display" --notes "Beta 59.1 corrects blank clipboard pictures, prefers PNG for transparency and stores picture dimensions in CtrlZed documents. Older documents retain available sizes within the margins. Includes the Beta 59 hyperlink and corner resize controls."
+          gh release create $tag "artifacts/$base.zip" "artifacts/$base.sha256" --prerelease --target "${{ github.sha }}" --title "CtrlZed $display" --notes "Beta 60 adds threaded comments, linked text moves, character formatting revisions, restoration of styled deletions and Undo and Redo for review decisions. Keep a CZD master. Review covers supported main-body changes, excluding picture and page layout revisions. Read the Review chapter in the user guide for Word exchange limits."

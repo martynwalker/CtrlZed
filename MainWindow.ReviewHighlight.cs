@@ -34,6 +34,7 @@ public partial class MainWindow
         ReviewHighlight.Clip=new RectangleGeometry(viewport);
         var (fill,edge)=entry.Kind switch
         {
+            ReviewKind.Format=>(Color.FromArgb(92,113,181,255),Color.FromRgb(36,86,159)),
             ReviewKind.Insert=>(Color.FromArgb(96,78,213,126),Color.FromRgb(12,117,62)),
             ReviewKind.Delete=>(Color.FromArgb(210,202,46,48),Color.FromRgb(151,23,27)),
             _=>(Color.FromArgb(116,255,208,34),Color.FromRgb(173,111,0))
