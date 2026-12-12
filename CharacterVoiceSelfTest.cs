@@ -16,7 +16,7 @@ public partial class MainWindow
     // real review windows and native Undo without making live model requests.
     internal static int RunCharacterVoiceSelfTest()
     {
-        var report=new StringBuilder("Beta 51 Character Voice deterministic regression\r\n");
+        var report=new StringBuilder("Beta 60.1 Character Voice deterministic regression\r\n");
         var failures=new List<Exception>();
         var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"CtrlZed");
         var originals=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -61,6 +61,7 @@ public partial class MainWindow
             Phase("stale destinations, read-only, fields and embedded objects",()=>window.VerifyCharacterVoiceTargetGuards(report));
             Phase("real author and character search, editable review, Copy and Apply",()=>window.VerifyCharacterVoiceWindow(report));
             Phase("explicit author and character discovery without passage disclosure",()=>window.VerifyCharacterVoiceDiscoveryWindow(report));
+            Phase("author voice selection, explicit rewrite and preview invalidation",()=>window.VerifyAuthorVoiceWindow(report));
             Phase("non-cooperative late provider results and changed configuration",()=>window.VerifyCharacterVoiceStaleWindow(report));
         }
         catch(Exception error){failures.Add(error);report.AppendLine("FAIL: setup: "+error);}
@@ -497,6 +498,16 @@ public partial class MainWindow
         var authors=VoiceControl<ListBox>(dialog,"VoiceAuthors");
         WaitSentence(()=>authors.Items.OfType<VoiceAuthor>().Any(item=>item.Id==discovered.Id),"Explicit author discovery did not populate its results.");
         authors.SelectedItem=authors.Items.OfType<VoiceAuthor>().Single(item=>item.Id==discovered.Id);
+        var choices=VoiceControl<ListBox>(dialog,"VoiceCharacters");
+        var personal=choices.Items.OfType<CharacterVoice>().Single(CharacterVoiceService.IsAuthorVoice);
+        RequireVoice(personal.Name=="Author’s own voice" && personal.AuthorId==discovered.Id,
+            "A discovered author did not have a neutral own-voice option.");
+        foreach(var alias in new[]{"Himself","Herself","author"})
+        {
+            VoiceControl<TextBox>(dialog,"VoiceQuery").Text=alias;
+            RequireVoice(choices.Items.OfType<CharacterVoice>().Any(x=>x.Id==personal.Id),
+                "The discovered author's voice was missing for "+alias+".");
+        }
         VoiceControl<TextBox>(dialog,"VoiceQuery").Text="Fixture";
         RequireVoice(prompts.Count==1,"Selecting an author or typing a character query made an implicit request.");
         VoiceControl<Button>(dialog,"VoiceFindCharacters").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -507,11 +518,95 @@ public partial class MainWindow
             "A discovered voice lost its author binding or its interpretive-profile label.");
         RequireVoice(prompts.Count==2 && prompts.All(prompt=>!prompt.Contains("DOCUMENT_SECRET_NOT_FOR_DISCOVERY",StringComparison.Ordinal) &&
             !prompt.Contains("HINT_SECRET_NOT_FOR_DISCOVERY",StringComparison.Ordinal)),"Author/character discovery disclosed source prose or a one-off hint.");
+        CharacterVoiceService.GeneratorOverride=(prompt,token)=>
+        {
+            token.ThrowIfCancellationRequested();prompts.Add(prompt);
+            return Task.FromResult(JsonSerializer.Serialize(new{authorId=discovered.Id,voices=Array.Empty<object>()}));
+        };
+        VoiceControl<TextBox>(dialog,"VoiceQuery").Text="";
+        VoiceControl<Button>(dialog,"VoiceFindCharacters").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        WaitSentence(()=>voices.SelectedItem is CharacterVoice x && x.Id==personal.Id,"An empty character response hid the author’s own voice.");
+        RequireVoice(prompts.Count==3 && !prompts.Last().Contains("DOCUMENT_SECRET_NOT_FOR_DISCOVERY") &&
+            !prompts.Last().Contains("HINT_SECRET_NOT_FOR_DISCOVERY") && VoiceControl<Button>(dialog,"VoiceGenerate").IsEnabled,
+            "Empty discovery lost the rewrite option or disclosed private text.");
+        RequireVoice(CharacterVoiceService.SearchVoices("story-regression","").Count==0,
+            "A document character list was mistaken for an author.");
         VoiceControl<TextBox>(dialog,"VoiceAuthorQuery").Text="Patrick O'";
         authors.SelectedItem=authors.Items.OfType<VoiceAuthor>().Single();
         RequireVoice(voices.Items.OfType<CharacterVoice>().All(item=>item.AuthorId!=discovered.Id),"Switching authors retained another author's voice choices.");
         dialog.Close();PumpInput();
         report.AppendLine("The real Find author/Find voices buttons were the only discovery request triggers, labelled generated notes for review, bound characters to their selected author and sent neither document prose nor a private meaning hint.");
+    }
+
+    void VerifyAuthorVoiceWindow(StringBuilder report)
+    {
+        const string source="The committee voted to postpone its decision until Thursday.";
+        const string hint="Keep the date and the sense of delay.";
+        const string note="Use a conversational pause.";
+        const string response="The committee did reach one decision. The rest could wait until Thursday.";
+        var prompts=new List<string>();
+        CharacterVoiceService.GeneratorOverride=(prompt,token)=>
+        {
+            token.ThrowIfCancellationRequested();prompts.Add(prompt);
+            return Task.FromResult(JsonSerializer.Serialize(new{text=response}));
+        };
+        var paragraph=new Paragraph(new Run(source));
+        var doc=new FlowDocument(paragraph);
+        doc.Blocks.Add(new Paragraph(new Run("OUTSIDE_THE_AUTHOR_SELECTION")));
+        SentenceSetDocument(doc,EditorViewMode.Continuous);
+        Editor.Selection.Select(paragraph.ContentStart,paragraph.ContentEnd);
+        var original=PagedDocumentText();
+        ShowCharacterVoice();
+        var dialog=characterVoiceWindow!;
+        try
+        {
+            var search=VoiceControl<TextBox>(dialog,"VoiceAuthorQuery");
+            var authors=VoiceControl<ListBox>(dialog,"VoiceAuthors");
+            var query=VoiceControl<TextBox>(dialog,"VoiceQuery");
+            var choices=VoiceControl<ListBox>(dialog,"VoiceCharacters");
+            var notes=VoiceControl<TextBox>(dialog,"VoiceProfile");
+            var generate=VoiceControl<Button>(dialog,"VoiceGenerate");
+            var apply=VoiceControl<Button>(dialog,"VoiceApply");
+            var result=VoiceControl<TextBox>(dialog,"VoiceResult");
+            VoiceControl<TextBox>(dialog,"VoiceHint").Text=hint;
+            search.Text="Willie Rushden";
+            var author=authors.Items.OfType<VoiceAuthor>().Single(a=>a.Name=="Willie Rushton");
+            RequireVoice(CharacterVoiceService.SearchAuthors("Willie Rushton").Single().Id==author.Id,
+                "The supplied spelling and corrected surname did not select the same writer.");
+            authors.SelectedItem=author;
+            var own=choices.Items.OfType<CharacterVoice>().Single(CharacterVoiceService.IsAuthorVoice);
+            RequireVoice(Equals(choices.SelectedItem,own) && own.AuthorId==author.Id && own.Name=="Himself","Willie Rushton lacked his own voice.");
+            query.Text="Himself";PumpInput();
+            RequireVoice(choices.SelectedItem is CharacterVoice chosen && chosen.Id==own.Id &&
+                !string.IsNullOrWhiteSpace(notes.Text) && notes.IsEnabled && !notes.IsReadOnly && generate.IsEnabled,
+                "Typing Himself failed to select the voice, supply editable notes or enable Rewrite.");
+            var lookup=VoiceControl<Button>(dialog,"VoiceFindCharacters");
+            if(lookup.IsEnabled)lookup.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            PumpInput();
+            RequireVoice(generate.IsEnabled && prompts.Count==0 && PagedDocumentText()==original,
+                "The author’s own voice needed a character lookup, sent data or changed the document.");
+            notes.AppendText(" "+note);
+            generate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            WaitSentence(()=>apply.IsEnabled,"The author preview did not become applicable.");
+            var prompt=prompts.Single();
+            RequireVoice(prompt.Contains("author’s own voice",StringComparison.OrdinalIgnoreCase) &&
+                prompt.Contains("\"authorVoice\"",StringComparison.Ordinal) && !prompt.Contains("\"character\":",StringComparison.Ordinal) &&
+                new[]{source,hint,note,author.Name,"Spoken"}.All(s=>prompt.Contains(s,StringComparison.Ordinal)) &&
+                !prompt.Contains("OUTSIDE_THE_AUTHOR_SELECTION",StringComparison.Ordinal) &&
+                result.Text==response && PagedDocumentText()==original,
+                "The author rewrite used character instructions, leaked surrounding text or lost an explicit input.");
+            CaptureCharacterVoiceWindow(dialog,"CtrlZed601AuthorVoice.png");
+            search.Text="Jane Austen";
+            var austen=authors.Items.OfType<VoiceAuthor>().Single();
+            authors.SelectedItem=austen;
+            var hers=choices.Items.OfType<CharacterVoice>().Single(CharacterVoiceService.IsAuthorVoice);
+            RequireVoice(hers.Name=="Herself" && hers.AuthorId==austen.Id && hers.Id!=own.Id &&
+                choices.Items.OfType<CharacterVoice>().Any(x=>x.Name=="Elizabeth Bennet") &&
+                !apply.IsEnabled && result.Text.Length==0 && prompts.Count==1 && !notes.Text.Contains(note,StringComparison.Ordinal),
+                "Switching authors reused the preview, voice identity or notes, or hid existing characters.");
+            report.AppendLine("Willie Rushden resolved locally to Willie Rushton. Himself enabled a single explicit author rewrite. Switching to Jane Austen retained her characters and invalidated the old result.");
+        }
+        finally{dialog.Close();PumpInput();}
     }
 
     static void ChooseVoiceFixture(Window dialog)
@@ -527,12 +622,12 @@ public partial class MainWindow
     static T VoiceControl<T>(Window window,string name) where T:FrameworkElement
         =>window.FindName(name) as T??throw new InvalidOperationException("Character Voice is missing control "+name+".");
 
-    static void CaptureCharacterVoiceWindow(Window dialog)
+    static void CaptureCharacterVoiceWindow(Window dialog,string filename="CtrlZed51CharacterVoice.png")
     {
         dialog.UpdateLayout();
         var image=new RenderTargetBitmap(Math.Max(1,(int)Math.Ceiling(dialog.ActualWidth)),Math.Max(1,(int)Math.Ceiling(dialog.ActualHeight)),96,96,PixelFormats.Pbgra32);
         image.Render(dialog);image.Freeze();var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));
-        using var output=File.Create(Path.Combine(Path.GetTempPath(),"CtrlZed51CharacterVoice.png"));encoder.Save(output);
+        using var output=File.Create(Path.Combine(Path.GetTempPath(),filename));encoder.Save(output);
     }
 
     static void RequireVoice(bool condition,string message)

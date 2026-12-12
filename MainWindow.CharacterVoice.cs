@@ -82,21 +82,21 @@ public partial class MainWindow
         var authors=Named("VoiceAuthors",new ListBox{DisplayMemberPath="Name",Height=72,Margin=new Thickness(0,5,0,0)});options.Children.Add(authors);
         var findAuthor=Named("VoiceFindAuthor",Action("Find author with AI"));options.Children.Add(findAuthor);
         options.Children.Add(Label("In the voice of"));
-        var voiceQuery=Named("VoiceQuery",new TextBox{MaxLength=160,Padding=new Thickness(4),ToolTip="Search the selected author's characters, including familiar names such as Jack."});options.Children.Add(voiceQuery);
+        var voiceQuery=Named("VoiceQuery",new TextBox{MaxLength=160,Padding=new Thickness(4),ToolTip="Choose the author's own voice or search for a character by name."});options.Children.Add(voiceQuery);
         var voices=Named("VoiceCharacters",new ListBox{DisplayMemberPath="Name",Height=82,Margin=new Thickness(0,5,0,0)});options.Children.Add(voices);
         var findVoices=Named("VoiceFindCharacters",Action("Find voices with AI"));options.Children.Add(findVoices);
         options.Children.Add(Label("Delivery"));
         var delivery=Named("VoiceDelivery",new ComboBox{ItemsSource=CharacterVoiceService.Deliveries,SelectedIndex=0});options.Children.Add(delivery);
         options.Children.Add(Label("What I mean / audience (optional)"));
         var hint=Named("VoiceHint",Passage(2000));hint.Height=65;options.Children.Add(hint);
-        options.Children.Add(new TextBlock{Text="Search boxes filter locally. AI lookups run only when requested and receive no passage text. New AI profiles are suggestions you can edit; they are not verified literary references.",
+        options.Children.Add(new TextBlock{Text="The author’s own voice appears first. Search locally or request AI suggestions. Lookups receive no passage text. Check the voice notes before rewriting.",
             TextWrapping=TextWrapping.Wrap,Foreground=System.Windows.Media.Brushes.DimGray,Margin=new Thickness(0,10,0,4)});
 
         var right=new Grid();Grid.SetColumn(right,2);body.Children.Add(right);
         foreach(var row in new[]{new RowDefinition{Height=GridLength.Auto},new RowDefinition{Height=new GridLength(85)},
             new RowDefinition{Height=GridLength.Auto},new RowDefinition{MinHeight=90},
             new RowDefinition{Height=GridLength.Auto},new RowDefinition{MinHeight=100}})right.RowDefinitions.Add(row);
-        var voiceLabel=Label("Voice notes — review or adjust the character's traits");right.Children.Add(voiceLabel);
+        var voiceLabel=Label("Voice notes — review or adjust the voice");voiceLabel.TextTrimming=TextTrimming.CharacterEllipsis;right.Children.Add(voiceLabel);
         var profile=Named("VoiceProfile",Passage(4000));Grid.SetRow(profile,1);right.Children.Add(profile);
         var sourceHeading=new DockPanel{LastChildFill=true};
         var useSelection=Named("VoiceUseSelection",Action("Use current selection / caret"));DockPanel.SetDock(useSelection,Dock.Right);sourceHeading.Children.Add(useSelection);
@@ -171,15 +171,36 @@ public partial class MainWindow
                 }
                 if(configuration.Length>0 && configuration!=current)Invalidate("AI or Writing Mode settings changed. Request a fresh rewrite.");
                 configuration=current;
-                information.Text=$"Writing mode: {WritingModeProfiles.Get(EffectiveWritingMode()).DisplayName}. Uses {provider}. Only Original, voice notes, delivery and your optional hint are sent when you choose Rewrite. No wider document text is read.";
+                information.Text=$"Writing mode: {WritingModeProfiles.Get(EffectiveWritingMode()).DisplayName}. Uses {provider}. Rewrite sends Original, your selected author and voice, notes, mode, delivery and optional hint. No surrounding text is sent.";
                 UpdateButtons();
             }
             catch(Exception ex){unavailable="Could not read AI settings: "+ex.Message;Invalidate(unavailable);}
         }
+        void ShowVoiceNotes()
+        {
+            var voice=Voice();
+            bool own=voice!=null && CharacterVoiceService.IsAuthorVoice(voice);
+            voiceLabel.Text=own?$"Voice notes — {Author()!.Name} (author’s own voice)":"Voice notes — review or adjust the voice";
+            profile.Text=voice?.Profile??"";
+            if(voice!=null)status.Text=unavailable??(own
+                ?$"{Author()!.Name} selected. Adjust the voice notes if you wish, then choose Rewrite."
+                :"Review the character’s voice notes, then choose Rewrite.");
+        }
         void RefreshVoices()
         {
-            voices.ItemsSource=Author()==null?Array.Empty<CharacterVoice>():CharacterVoiceService.SearchVoices(Author()!.Id,voiceQuery.Text,additionalVoices);
-            voices.SelectedIndex=-1;
+            var prior=assigning;
+            assigning=true;
+            try
+            {
+                var choices=Author() is {} author?CharacterVoiceService.SearchVoices(author.Id,voiceQuery.Text,additionalVoices):Array.Empty<CharacterVoice>();
+                voices.ItemsSource=choices;
+                var own=choices.FirstOrDefault(CharacterVoiceService.IsAuthorVoice);
+                voices.SelectedItem=own!=null && (CharacterVoiceService.OwnQuery(own,voiceQuery.Text) ||
+                    choices.Count==1 && string.IsNullOrWhiteSpace(voiceQuery.Text))?own:null;
+                ShowVoiceNotes();
+            }
+            finally{assigning=prior;}
+            UpdateButtons();
         }
         void RefreshAuthors()
         {
@@ -199,7 +220,7 @@ public partial class MainWindow
                 authorQuery.Text="";voiceQuery.Text="";RefreshAuthors();
                 authors.SelectedItem=authors.Items.Cast<VoiceAuthor>().First(item=>item.Id==author.Id);
                 RefreshVoices();voices.SelectedItem=voices.Items.Cast<CharacterVoice>().First(item=>item.Id==voice.Id);
-                profile.Text=voice.Profile;
+                ShowVoiceNotes();
             }
             finally{assigning=false;}
             RefreshConfiguration();status.Text=unavailable??"Story character selected. Review the voice notes before rewriting.";UpdateButtons();
@@ -210,8 +231,15 @@ public partial class MainWindow
             if(unavailable!=null){status.Text=unavailable;UpdateButtons();return;}
             var author=Author();var voice=Voice();var requestedQuery=kind=="author"?authorQuery.Text:voiceQuery.Text;
             if(kind!="author" && author==null){status.Text="Select an author first.";return;}
-            if(kind=="rewrite" && (voice==null || voice.AuthorId!=author!.Id)){status.Text="Select a character belonging to this author.";return;}
-            Invalidate(kind=="rewrite"?"Preparing the character rewrite…":"Looking up suggestions…");
+            if(kind=="rewrite" && (voice==null || voice.AuthorId!=author!.Id)){status.Text="Select a voice for this author.";return;}
+            if(kind=="voices" && CharacterVoiceService.OwnVoice(author!.Id) is {} own &&
+               CharacterVoiceService.OwnQuery(own,requestedQuery))
+            {
+                if(voice?.Id!=own.Id)RefreshVoices();
+                status.Text="The author’s own voice is available locally. Choose Rewrite to preview the passage.";
+                return;
+            }
+            Invalidate(kind=="rewrite"?"Preparing the rewrite…":"Looking up suggestions…");
             var requestedConfiguration=configuration;var requestGeneration=++generation;cancellation=new CancellationTokenSource();var token=cancellation.Token;
             busy=true;UpdateButtons();
             try
@@ -222,8 +250,8 @@ public partial class MainWindow
                     if(closed || token.IsCancellationRequested || requestGeneration!=generation)return;
                     RefreshConfiguration();if(configuration!=requestedConfiguration || requestGeneration!=generation)return;
                     foreach(var item in found)if(!additionalAuthors.Any(x=>x.Id==item.Id) && !CharacterVoiceService.BuiltInAuthors.Any(x=>x.Id==item.Id))additionalAuthors.Add(item);
-                    assigning=true;authors.ItemsSource=found;authors.SelectedIndex=-1;RefreshVoices();profile.Text="";assigning=false;
-                    status.Text=found.Count==0?"No confident author matches. Try a fuller name.":"AI author suggestions. Select the intended author, then find their voices.";
+                    assigning=true;authors.ItemsSource=found;authors.SelectedIndex=-1;voiceQuery.Text="";RefreshVoices();assigning=false;
+                    status.Text=found.Count==0?"No confident author matches. Try a fuller name.":"Select an author for their own voice or search for a character.";
                 }
                 else if(kind=="voices")
                 {
@@ -231,8 +259,15 @@ public partial class MainWindow
                     if(closed || token.IsCancellationRequested || requestGeneration!=generation)return;
                     RefreshConfiguration();if(configuration!=requestedConfiguration || requestGeneration!=generation || Author()?.Id!=author!.Id)return;
                     foreach(var item in found)if(!additionalVoices.Any(x=>x.Id==item.Id) && !CharacterVoiceService.BuiltInVoices.Any(x=>x.Id==item.Id))additionalVoices.Add(item);
-                    assigning=true;voices.ItemsSource=found;voices.SelectedIndex=-1;profile.Text="";assigning=false;
-                    status.Text=found.Count==0?"No confident character matches. Try a fuller name or a work title.":"AI voice suggestions. Select a character and review the editable voice notes before rewriting.";
+                    // Include the local author option even when there are no fictional characters.
+                    var personal=CharacterVoiceService.OwnVoice(author!.Id);
+                    var offerOwn=personal!=null && (found.Count==0 || string.IsNullOrWhiteSpace(requestedQuery));
+                    assigning=true;
+                    voices.ItemsSource=offerOwn?found.Prepend(personal!).ToArray():found;
+                    voices.SelectedItem=offerOwn && found.Count==0?personal:null;
+                    ShowVoiceNotes();assigning=false;
+                    status.Text=found.Count==0?(offerOwn?"No character matches. The author’s own voice is ready to use.":"No confident character matches. Try a fuller name or work title.")
+                        :"Select a voice and review the editable notes before rewriting.";
                 }
                 else
                 {
@@ -251,14 +286,14 @@ public partial class MainWindow
         authorQuery.TextChanged+=(_,__)=>{if(initialising || assigning)return;Invalidate("Author search changed. Select an author, or request AI suggestions.");RefreshAuthors();};
         authors.SelectionChanged+=(_,__)=>
         {
-            if(assigning)return;Invalidate("Choose a character for this author.");
-            assigning=true;voiceQuery.Text="";RefreshVoices();profile.Text="";assigning=false;UpdateButtons();
+            if(assigning)return;Invalidate(Author()==null?"Select an author.":"Choose the author’s own voice or a character.");
+            assigning=true;voiceQuery.Text="";RefreshVoices();assigning=false;UpdateButtons();
         };
-        voiceQuery.TextChanged+=(_,__)=>{if(initialising || assigning)return;Invalidate("Voice search changed. Select a character, or request AI suggestions.");RefreshVoices();};
+        voiceQuery.TextChanged+=(_,__)=>{if(initialising || assigning)return;Invalidate("Select a voice or request AI suggestions.");RefreshVoices();};
         voices.SelectionChanged+=(_,__)=>
         {
-            if(assigning)return;Invalidate("Review the character's voice notes, then choose Rewrite.");
-            assigning=true;profile.Text=Voice()?.Profile??"";assigning=false;UpdateButtons();
+            if(assigning)return;Invalidate("Choose a voice.");
+            assigning=true;ShowVoiceNotes();assigning=false;UpdateButtons();
         };
         foreach(var box in new[]{source,profile,hint})box.TextChanged+=(_,__)=>{if(!initialising && !assigning)Invalidate("Passage or voice notes changed. Choose Rewrite for a fresh preview.");};
         delivery.SelectionChanged+=(_,__)=>{if(!initialising)Invalidate("Delivery changed. Choose Rewrite for a fresh preview.");};
@@ -312,7 +347,7 @@ public partial class MainWindow
         };
         characterVoiceChooseProvidedVoice=ChooseProvidedVoice;
         RefreshAuthors();authors.SelectedItem=authors.Items.Cast<VoiceAuthor>().FirstOrDefault(x=>x.Name.Contains("O'Brian",StringComparison.OrdinalIgnoreCase))??authors.Items.Cast<VoiceAuthor>().FirstOrDefault();
-        initialising=false;RefreshConfiguration();status.Text=unavailable??captureError??"Choose an author and character, then rewrite selected or pasted text. Nothing is requested automatically.";
+        initialising=false;RefreshConfiguration();status.Text=unavailable??captureError??"Choose the author’s own voice or a character, then choose Rewrite. Nothing is requested automatically.";
         if(providedAuthor!=null && providedVoice!=null)ChooseProvidedVoice(providedAuthor,providedVoice,providedMode);
         UpdateButtons();w.Show();
     }
