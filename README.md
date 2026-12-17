@@ -10,13 +10,13 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 61 (0.61.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.0-beta.61) is the latest prerelease, awaiting user testing. [Download Beta 61 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.sha256).
+[Beta 61 (0.61.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.0-beta.61) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 17 December 2026. [Download Beta 61 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.sha256).
 
 Use **File → Page Setup** to check the current paper and margins or set a custom sheet size. **View → Page Preview** fits the page or its width and lets you jump to a page. **File → Print** shows a second preview using the selected printer settings. See [pages and printing](docs/EDITING.md#pages-navigation-and-printing).
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49025118851) passed on `aa005341151af492ec49b8671be7d563f4ab5465`. They covered the Page Setup dialogue, preview scale and navigation, simulated printer margins, picture resizing and reopening, body fields and continued tables. The release ZIP passed the archive and SHA-256 checks. Physical printing remains unverified.
 
-[Beta 60.1 (0.60.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.1-beta.60.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 12 December 2026. [Download Beta 60.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.sha256).
+[Beta 60.1 (0.60.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.60.1-beta.60.1) was the previous accepted baseline, passed on 12 December 2026. [Download Beta 60.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.60.1-beta.60.1/CtrlZed-0.60.1-beta.60.1-win-x64.sha256).
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49008963530) passed on `d3b8b02c83a73497b4a46e103c02099b76b351c5`. The release ZIP passed the archive and SHA-256 checks. Voice tests used simulated responses. They confirm the controls and request contents, leaving the literary interpretation to the reader.
 
