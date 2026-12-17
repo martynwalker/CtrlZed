@@ -1,6 +1,6 @@
 # Language Assistance
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 55, 1 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 62, 17 December 2026.
 
 CtrlZed provides local spelling and grammar checks, optional contextual spelling correction, and explicitly requested AI review. Writing Mode already influences grammar, style and creative assistance; it is not a feature reserved for a future release.
 
@@ -17,7 +17,7 @@ British English is the language supplied by the current settings screen. Selecti
 
 | Mark in the document | Meaning | Your choices |
 | --- | --- | --- |
-| Red spelling underline | The local spelling checker does not recognise the word | Right-click for a correction, ignore it in the document, or add it to your personal dictionary |
+| Red spelling underline | The local spelling checker does not recognise the word | Right-click for a correction, ignore it, or add it to the document or personal dictionary |
 | Thin blue underline | An optional grammar, style or consistency suggestion | Right-click for the reason and proposed wording, or open the review window |
 | Thin green underline | An optional rhyme opportunity from a requested poetry analysis | Review it in Poetry Rhyme Assistant; it is not an error |
 
@@ -30,6 +30,59 @@ Ordinary spelling checks run locally and do not need an AI account or an interne
 Use **Add … to Personal Dictionary** for a name or specialist word you want CtrlZed to recognise in future. Choose **Review → Personal Dictionary…** to see the saved list, add a word or remove a selected entry. Removing an entry allows the spelling checker to flag it again when appropriate.
 
 **Review → Next Spelling Error** selects the next marked word, wrapping to the beginning when necessary. With the Microsoft Word keyboard profile, **F7** runs this command. **Review → Show Spelling Marks** turns the red marks on or off. The current keyboard profile's commands are listed under **Help → Keyboard Shortcuts…**.
+
+## Document Dictionary
+
+Choose **Review → Document Dictionary…**. Type a character’s name, a place or a specialist term and choose **Add**. You can also right-click a spelling mark and add the word to this document. Use **Entries** and **Remove selected** to undo a dictionary choice.
+
+![Document dictionary with manuscript-specific terms](images/dictionary-62.png)
+
+For example, add *Trelowenna* while working on a novel. CtrlZed accepts the name in this manuscript and can flag a close spelling for review. A multi-word name stays together in the list. The spelling checker accepts its component words individually.
+
+Save the working copy as **.czd** to retain the dictionary, preferred forms and ignored groups. These choices also travel with password-protected CZD files and recovery copies. Exporting text to Word or RTF leaves these CtrlZed settings out. Use the **Personal Dictionary** for words that should be recognised across all your documents.
+
+## Check Consistency
+
+Open **Review → Check Consistency…**. The right-hand pane compares wording throughout the manuscript, including ordinary text in lists and tables. The scan runs locally. Opening it leaves the wording untouched.
+
+![The consistency pane comparing colour and color in a sample manuscript](images/consistency-62.png)
+
+Choose a category or browse all findings. Select a group to see the number of occurrences, the variants and the passages where they appear. Double-click an occurrence or choose **Go to text** to select it in the document. After typing or using Undo, choose **Check again** to refresh the results.
+
+### Choosing a spelling
+
+Suppose *colour* occurs twelve times and *color* occurs twice, once in a quotation you want to keep. Select the spelling group and choose *colour* from the list of forms. Select the quotation and choose **Ignore once**. **Replace all** now shows how many occurrences would actually change. Use it to change the remaining variant, or choose **Replace** for one selected occurrence. **Ctrl+Z** undoes the entire replacement operation.
+
+**Set preferred** records the chosen form for this document. It leaves existing text alone. **Ignore group** remembers that the variation is intentional. Review either choice under **Document Dictionary → Consistency choices** and use **Remove selected** to clear it. An **Ignore once** choice lasts for the current review and resets when you edit the manuscript yourself.
+
+### What the checks cover
+
+| Check | How to interpret it |
+| --- | --- |
+| Spelling and capitalisation | Compares known British and American spelling pairs and inconsistent use of capitals. A quoted title may legitimately use another spelling. |
+| Names | Suggests possible variants of similar names, including names in the document dictionary. Two different characters may have similar names. |
+| Hyphenation and abbreviations | Compares forms such as *long-term* and *long term*, or *UK* and *U.K.*. Check the grammatical context before replacing. |
+| Dates | Flags mixed date formats. Edit dates yourself, especially when the month and day could be read either way. |
+| Units | Compares the way measurements are written. Choosing the spacing in *25 mm* can change *5mm* to *5 mm*. The quantity is preserved. |
+| Repeated words and phrases | Shows a selection of repeated words and phrases of two to four words. Review these in context, particularly in dialogue. |
+
+The checks use spelling lists and patterns, so they can miss unusual terms or flag deliberate variations. Dates and repetition are prompts for manual editing. Fields, hyperlinks, pictures and calculated cells are excluded from replacement. Resolve any overlapping tracked changes before replacing the affected wording.
+
+## Sentiment Rephraser
+
+Select a passage and choose **Review → Sentiment Rephraser…**, immediately below **Character Voice…**. You can also open it from the text context menu. The window shows your active **Writing Mode** and its purpose. To work from pasted text, place the caret at the intended insertion point, open the window and paste into **Original**.
+
+![An editable diplomatic rephrasing of a payment condition in Business and investor writing mode, using a simulated reply](images/sentiment-62.png)
+
+Leave **Tone** on **Match Writing Mode** to adapt the phrasing to the current audience. For instance, *Business and investor writing* favours a direct request, while *Personal letter* allows a more conversational approach. You can also choose **Warmer**, **Firmer**, **Diplomatic**, **Calmer**, **More encouraging** or **More neutral**. Use **Audience or intention** for a constraint such as “Ask for the signed copy politely. Keep Friday’s deadline firm.”
+
+Choose **Rephrase** to request an editable preview. Read it alongside the original and check names, figures, conditions, dates and commitments. Edit the result, then choose **Replace selection**, **Insert at caret** or **Copy**. Applying uses the opening format of the selection. **Ctrl+Z** restores the original. **Cancel request** stops waiting for a response.
+
+If you edit the document while the window is open, select the passage again and choose **Use current selection / caret**. Changing the original, tone, note, Writing Mode or provider requires a fresh preview.
+
+### What the rephraser sends
+
+Enable **Allow AI language services** under **Language settings…** and configure the default direct provider in [AI Settings](AI-SETTINGS.md). Only **Rephrase** sends a request. It includes the Original box, active Writing Mode profile, tone and optional note. The tool reads no surrounding manuscript text for the request. The original can contain up to 16,000 characters and the optional note up to 2,000.
 
 ## Contextual spelling correction
 

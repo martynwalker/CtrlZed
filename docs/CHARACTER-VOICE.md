@@ -2,6 +2,8 @@
 
 Select prose and choose **Review → Character Voice…**, or use the text right-click menu. The original passage appears in a separate preview. You can also open the window with an empty caret and paste text into Original.
 
+To keep your own voice and adjust the tone for your audience, choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…**. It starts with the current Writing Mode.
+
 ## The author’s own voice
 
 In **Author**, type `Willie Rushton` and select his name. The search also recognises `Willie Rushden`. **Himself** appears first under **In the voice of** and is selected automatically when it is the only local choice. Leave **Delivery** on **Spoken** for a conversational reading or choose **Written** for prose. Adjust the voice notes if you wish, then choose **Rewrite** to preview the result. You can skip **Find voices with AI**.

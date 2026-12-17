@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 61.1, 17 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 62, 17 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -10,6 +10,8 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 | Capability | Current use |
 | --- | --- |
+| Document-wide review | [Check Consistency](LANGUAGE-ASSISTANCE.md#check-consistency) and the [Document Dictionary](LANGUAGE-ASSISTANCE.md#document-dictionary) compare forms and keep manuscript-specific choices |
+| Rephrasing in the current Writing Mode | [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser) offers an editable preview and optional tone choices |
 | Table editing | [Tables](EDITING.md#tables) covers inserting and deleting rows and columns, table width and position, row and column sizing, decimal alignment, margins, merging and splitting, borders, shading, repeating headings and column calculations |
 | Comments and tracked changes | [Review](REVIEW.md) covers threaded replies, text moves, character formatting, styled deletions, Undo and Redo, native storage and Word exchange |
 | Finding installed fonts by name or description, with optional AI ranking | [Find a Font](FONT-FINDER.md) provides installed-family discovery and real previews |

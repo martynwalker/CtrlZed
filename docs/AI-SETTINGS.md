@@ -6,6 +6,8 @@ Choose ChatGPT, Claude or Gemini to edit that provider's model ID and direct API
 
 Choose the application default on the same screen. A provider can be the default before its key is configured; tools then explain what is missing instead of silently using another provider. The default persists when CtrlZed restarts. Copilot remains a browser handoff in AI Manager, rather than a direct workshop provider.
 
+[Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser) uses the saved default and requires **Allow AI language services**. Check Consistency and Document Dictionary work offline.
+
 Wordplay and Story Workshops start with this default each time a new workshop window opens. Their provider dropdowns show the selected provider, model and whether a direct key is configured. Changing a workshop's dropdown affects that window only. It neither changes the application default nor writes provider information into the `.czd` document. An already open workshop keeps its local choice when the application default changes.
 
 Changing provider cancels an unfinished workshop request immediately. Changing its model or key also invalidates unfinished work, including replacing one configured key with another. Cancelled or late replies cannot overwrite the current ideas or plan. Existing results remain available, and starting a fresh request is explicit.

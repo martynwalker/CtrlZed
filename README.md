@@ -10,6 +10,14 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
+[Beta 62 (0.62.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.62.0-beta.62) is the latest prerelease, awaiting user testing. [Download Beta 62 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.62.0-beta.62/CtrlZed-0.62.0-beta.62-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.62.0-beta.62/CtrlZed-0.62.0-beta.62-win-x64.sha256).
+
+Select a passage and choose **Review → [Sentiment Rephraser](docs/LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
+
+Use **Review → [Check Consistency](docs/LANGUAGE-ASSISTANCE.md#check-consistency)…** to compare spelling, names, dates, units and repeated phrases locally. Save the manuscript as **.czd** to keep its [Document Dictionary](docs/LANGUAGE-ASSISTANCE.md#document-dictionary) and editorial choices with it.
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/50129156620) passed on `a1a476a2c9245155fe831fe1f1507bd92acc05d8`. The release ZIP passed the archive and SHA-256 checks. The rephrasing tests used simulated AI replies to check request contents, preview, cancellation, editing and Undo. Check the meaning, figures and commitments in the wording returned by your provider.
+
 [Beta 61.1 (0.61.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.1-beta.61.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 17 December 2026. [Download Beta 61.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.sha256).
 
 **File → Print** now shows the document beside the printer controls. Choose the paper and orientation, check the result and select **Print** once. For a single page, move to it in the preview and choose **Current preview page**. See [Preview and print](docs/EDITING.md#preview-and-print).

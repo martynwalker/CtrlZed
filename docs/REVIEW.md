@@ -1,8 +1,10 @@
 # Comments and tracked changes
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 60.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Updated for Beta 62.
 
 To try a review, type “The red boat sailed.” Turn on **Review → Track Changes**, select “red” and replace it with “blue”. Open **Review → Comments and Changes**. Reject both the deletion and the insertion to restore “red”. Press **Ctrl+Z** to undo the last decision or **Ctrl+Y** to redo it.
+
+To compare spellings, names and other variants, open **Review → [Check Consistency](LANGUAGE-ASSISTANCE.md#check-consistency)…**. It uses the same space as Comments and Changes. Switch back with **Review → Comments and Changes** to review tracked edits.
 
 ## Reviewing a manuscript
 

@@ -1,8 +1,16 @@
-# CtrlZed — Beta 61.1 release record and queue
+# CtrlZed — Beta 62 release record and queue
 
 Updated 17 December 2026.
 
 ## Baselines and acceptance
+
+[Beta 62 (0.62.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.62.0-beta.62) is the latest prerelease, awaiting user testing. [Download Beta 62 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.62.0-beta.62/CtrlZed-0.62.0-beta.62-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.62.0-beta.62/CtrlZed-0.62.0-beta.62-win-x64.sha256).
+
+Select a passage and choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
+
+Use **Review → [Check Consistency](LANGUAGE-ASSISTANCE.md#check-consistency)…** to compare spelling, names, dates, units and repeated phrases locally. Save the manuscript as **.czd** to keep its [Document Dictionary](LANGUAGE-ASSISTANCE.md#document-dictionary) and editorial choices with it.
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/50129156620) passed on `a1a476a2c9245155fe831fe1f1507bd92acc05d8`. The release ZIP passed the archive and SHA-256 checks. The rephrasing tests used simulated AI replies to check request contents, preview, cancellation, editing and Undo. Check the meaning, figures and commitments in the wording returned by your provider.
 
 [Beta 61.1 (0.61.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.1-beta.61.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 17 December 2026. [Download Beta 61.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.sha256).
 
@@ -45,6 +53,12 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/485132
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 62
+
+The consistency pane groups variants, counts occurrences and takes you to the selected passage. You can choose a preferred form, keep an exception or replace one or more occurrences with a single Undo. Dates and repetitions are for manual review. The document dictionary keeps names and terminology separate from your personal dictionary, including when reopening protected CZD files and recovery copies.
+
+Sentiment Rephraser uses your current Writing Mode and an optional tone and audience note. Only **Rephrase** sends a request. The provider receives the text in **Original**, the mode profile, the chosen tone and your note. Changing the inputs invalidates the preview. Applying a replacement uses the opening format of the selection.
 
 ## Implemented in Beta 61.1
 
