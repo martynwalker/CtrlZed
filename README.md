@@ -10,9 +10,15 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
+[Beta 61.1 (0.61.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.1-beta.61.1) is the latest prerelease, awaiting user testing. [Download Beta 61.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.sha256).
+
+**File → Print** now shows the document beside the printer controls. Choose the paper and orientation, check the result and select **Print** once. For a single page, move to it in the preview and choose **Current preview page**. See [Preview and print](docs/EDITING.md#preview-and-print).
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/50112811639) passed on `4508a0a4752f134789d103c390dd8c2622061fbb`. The tests used simulated printers for the dialogue and checked the selected page in an XPS file written by Windows. Windows also validated a landscape job with the Microsoft Print to PDF driver without sending it. The release ZIP passed the archive and SHA-256 checks. A physical printer and its preferences dialogue remain unverified.
+
 [Beta 61 (0.61.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.0-beta.61) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 17 December 2026. [Download Beta 61 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.sha256).
 
-Use **File → Page Setup** to check the current paper and margins or set a custom sheet size. **View → Page Preview** fits the page or its width and lets you jump to a page. **File → Print** shows a second preview using the selected printer settings. See [pages and printing](docs/EDITING.md#pages-navigation-and-printing).
+Use **File → Page Setup** to check the current paper and margins or set a custom sheet size. **View → Page Preview** fits the page or its width and lets you jump to a page. In Beta 61, **File → Print** showed the preview after the printer settings dialogue. See [pages and printing](docs/EDITING.md#pages-navigation-and-printing).
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49025118851) passed on `aa005341151af492ec49b8671be7d563f4ab5465`. They covered the Page Setup dialogue, preview scale and navigation, simulated printer margins, picture resizing and reopening, body fields and continued tables. The release ZIP passed the archive and SHA-256 checks. Physical printing remains unverified.
 
@@ -234,9 +240,7 @@ This is the first stage. Field-code display and non-printing inline comments can
 
 ### Beta 36 — print preview
 
-- **File → Print** opens printer settings, then CtrlZed's own page review before sending the job.
-- **Print** sends the same paginator and printer ticket shown in the preview; **Cancel** sends no job.
-- The user accepted this workflow as a pass on 11 November 2026. The standard Windows print dialogue itself still does not display the preview.
+Beta 36 introduced a CtrlZed preview after the Windows printer settings dialogue. That workflow passed on 11 November 2026. Beta 61.1 brings the settings and preview together in [one print window](docs/EDITING.md#preview-and-print).
 
 ### Beta 37 — page navigation
 

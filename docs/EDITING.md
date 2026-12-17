@@ -1,4 +1,4 @@
-# Editing and documents — Beta 61
+# Editing and documents — Beta 61.1
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -222,11 +222,19 @@ For a common header, choose a title/page-count template, set the document title 
 
 **View → Page Preview…** shows the document on its own paper. Use **Fit page** for the whole sheet or **Fit width** for easier reading. Fixed magnifications range from 50% to 200%. Enter a page number and press **Enter**, or use **Page Up**, **Page Down**, **Home** and **End**. **Esc** closes the preview.
 
-**File → Print…** opens the Windows printer settings first. After you confirm them, check the dimensions at the foot of CtrlZed’s Print Preview. It lays out a copy for the selected paper and keeps the text and pictures inside the printable area reported by the driver. A message explains any change of paper or increase in margins for this job. If the driver supplies no printable area, check the edges carefully. The document’s own Page Setup stays unchanged.
+**File → Print…** opens a single window with printer settings on the left and the document on the right. You can also use your usual print shortcut. The first view uses the document’s paper while Windows locates the printers. CtrlZed selects your Windows default where available. If there is no default, select a printer from the list.
 
-Choose **Print** to send the job, or **Cancel** to return to your document. If a header or footer is cut short, allow a wider margin above or below the text and check the preview again.
+![The CtrlZed Print window showing an example two-page journal in landscape next to the printer settings](images/print-preview-61-1.png)
 
-The standard Windows print dialogue itself does not display CtrlZed's page preview. For a PDF output file, use an installed PDF printer through the normal Windows print route. PDF is not a separate Save As format.
+Choose a printer, paper size and orientation. CtrlZed starts with the document’s size and orientation where the printer supports them. The preview updates when the available space changes. Check the dimensions at the foot of the preview, especially if you switch between A4 and US Letter. A message explains any changes to the printable margins. The document’s Page Setup stays unchanged.
+
+Set the number of **Copies**. The **Sides** and **Colour** choices depend on the printer. **Printer preferences…** opens further options supplied by its driver. The preview shows the document pages in their original colours. The printer applies greyscale, ink settings, scaling and multiple pages per sheet to the output.
+
+Under **Pages**, choose **All pages**, **Current preview page** or **Custom range**. For example, `2, 4–6` prints pages 2, 4, 5 and 6. Overlapping ranges print each selected page once per copy, in document order. The preview remains navigable across the whole document. Headers, footers and page fields keep the original page numbers. Check the summary above the buttons, then choose **Print** to send the job. **Cancel** or **Esc** closes the window without printing.
+
+If a printer is missing, choose **Add or manage printers**, install it in Windows and return to **Refresh list**. You can still see the document without a printer. Printing becomes available once CtrlZed has usable printer settings and a valid page selection. If the driver supplies no printable area, check the edges carefully.
+
+For a PDF, select **Microsoft Print to PDF** if it is installed, check the preview and choose **Print**. Windows asks where to save the file.
 
 ## Password protection
 

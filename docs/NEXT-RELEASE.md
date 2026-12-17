@@ -1,12 +1,18 @@
-# CtrlZed — Beta 61 release record and queue
+# CtrlZed — Beta 61.1 release record and queue
 
-Updated 12 December 2026.
+Updated 17 December 2026.
 
 ## Baselines and acceptance
 
+[Beta 61.1 (0.61.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.1-beta.61.1) is the latest prerelease, awaiting user testing. [Download Beta 61.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.1-beta.61.1/CtrlZed-0.61.1-beta.61.1-win-x64.sha256).
+
+**File → Print** now shows the document beside the printer controls. Choose the paper and orientation, check the result and select **Print** once. For a single page, move to it in the preview and choose **Current preview page**. See [Preview and print](EDITING.md#preview-and-print).
+
+The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/50112811639) passed on `4508a0a4752f134789d103c390dd8c2622061fbb`. The tests used simulated printers for the dialogue and checked the selected page in an XPS file written by Windows. Windows also validated a landscape job with the Microsoft Print to PDF driver without sending it. The release ZIP passed the archive and SHA-256 checks. A physical printer and its preferences dialogue remain unverified.
+
 [Beta 61 (0.61.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.61.0-beta.61) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 17 December 2026. [Download Beta 61 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.61.0-beta.61/CtrlZed-0.61.0-beta.61-win-x64.sha256).
 
-Use **File → Page Setup** to check the current paper and margins or set a custom sheet size. **View → Page Preview** fits the page or its width and lets you jump to a page. **File → Print** shows a second preview using the selected printer settings. See [pages and printing](EDITING.md#pages-navigation-and-printing).
+Use **File → Page Setup** to check the current paper and margins or set a custom sheet size. **View → Page Preview** fits the page or its width and lets you jump to a page. In Beta 61, **File → Print** showed the preview after the printer settings dialogue. See [pages and printing](EDITING.md#pages-navigation-and-printing).
 
 The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/49025118851) passed on `aa005341151af492ec49b8671be7d563f4ab5465`. They covered the Page Setup dialogue, preview scale and navigation, simulated printer margins, picture resizing and reopening, body fields and continued tables. The release ZIP passed the archive and SHA-256 checks. Physical printing remains unverified.
 
@@ -39,6 +45,12 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/485132
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Implemented in Beta 61.1
+
+The printer and document preview share a single CtrlZed window. The document appears while Windows locates the printers. The print button stays disabled until a printer returns valid settings and the page selection is valid. Paper and orientation changes update the printed layout without changing Page Setup. The driver can apply additional colour or sheet transformations after preview.
+
+The tests cover printer changes, unavailability, cancellation, paper and orientation, copy counts, page selection, original numbering, and output through the Windows XPS writer. Physical printer testing remains open.
 
 ## Implemented in Beta 61
 
