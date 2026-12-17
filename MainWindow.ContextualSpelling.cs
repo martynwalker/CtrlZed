@@ -78,7 +78,7 @@ public partial class MainWindow
         lastContextualSentence=fingerprint;
 
         var sentenceEnd=sentence.Start+sentence.Length;
-        var position=Editor.GetNextSpellingErrorPosition(paragraph.ContentStart,LogicalDirection.Forward);
+        var position=NextDocumentError62(paragraph.ContentStart);
         while(position!=null && position.CompareTo(caret)<0)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -134,7 +134,7 @@ public partial class MainWindow
 
             var next=errorRange.End.GetNextInsertionPosition(LogicalDirection.Forward);
             if(next==null || next.CompareTo(caret)>=0)break;
-            position=Editor.GetNextSpellingErrorPosition(next,LogicalDirection.Forward);
+            position=NextDocumentError62(next);
         }
     }
 

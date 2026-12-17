@@ -10,7 +10,7 @@ public partial class MainWindow
     internal event Action? WordplayWorkshopChanged;
     internal event Action? WordplayWorkshopDocumentChanged;
 
-    bool HasDocumentWorkshopData=>storyWorkshop.HasContent || wordplayWorkshop.HasContent;
+    bool HasDocumentWorkshopData=>storyWorkshop.HasContent || wordplayWorkshop.HasContent || HasDocumentLanguage62;
 
     internal WordplayWorkshopState SnapshotWordplayWorkshop()=>wordplayWorkshop.DeepClone();
 

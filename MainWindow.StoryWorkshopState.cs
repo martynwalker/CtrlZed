@@ -56,7 +56,7 @@ public partial class MainWindow
         {
             var dialog=new SaveFileDialog
             {
-                Title="Save Document and Workshops",Filter=NativeDocumentFilter,
+                Title="Save CtrlZed Document",Filter=NativeDocumentFilter,
                 DefaultExt=".czd",AddExtension=true,
                 FileName=currentFile==null?SuggestedFirstSaveFileName():Path.GetFileNameWithoutExtension(currentFile)+".czd"
             };
@@ -67,8 +67,8 @@ public partial class MainWindow
         if(!string.Equals(Path.GetExtension(selected),".czd",StringComparison.OrdinalIgnoreCase))
         {
             if(storyWorkshopNativePathOverride==null)MessageBox.Show(this,
-                "Use a .czd filename to save the document with its workshop notes. Use Save As to export the body separately.",
-                "Save Document and Workshops",MessageBoxButton.OK,MessageBoxImage.Information);
+                "Use a .czd filename to save the document with its dictionary, consistency choices and workshop notes. Use Save As to export the body separately.",
+                "Save CtrlZed Document",MessageBoxButton.OK,MessageBoxImage.Information);
             return false;
         }
         currentFile=selected;
@@ -87,7 +87,7 @@ public partial class MainWindow
             return false;
         }
         var accepted=storyWorkshopExportConfirmationOverride?.Invoke(path)??(MessageBox.Show(this,
-            "This format exports the document body only. Story and wordplay workshop notes, results, favourites and conversations are stored in .czd files and will not be included.\n\nExport the body and keep the current document open?",
+            "This format exports the document body only. The document dictionary, consistency choices and workshop data stay in the working .czd document.\n\nExport the body and keep the current document open?",
             "Export Document Body",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes);
         if(!accepted)return false;
         var previousFile=currentFile;var wasDirty=dirty;var restoreFields=fieldValuesVisible;
@@ -120,7 +120,7 @@ public partial class MainWindow
             }
             else SaveRtf(path);
             AddRecentFile(path);
-            Status.Text="Exported document body to "+path+". Workshop notes remain in the current document; save it as .czd.";
+            Status.Text="Exported document body to "+path+". Save as .czd to keep document-specific settings and workshop data.";
             return true;
         }
         catch(Exception ex)

@@ -1,0 +1,118 @@
+using System.Diagnostics;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+
+namespace CtrlZed;
+
+public partial class MainWindow
+{
+    void VerifyLanguage62(StringBuilder report)
+    {
+        var failures=new List<Exception>();
+        void Test(string name,Action check)
+        {
+            try{check();report.AppendLine("PASS: "+name);}
+            catch(Exception ex){failures.Add(ex);report.AppendLine("FAIL: "+name+" — "+ex);}
+        }
+        Test("Local variants, dates, units, names, repetition and exceptions",ConsistencyEngine62SelfTest.Verify);
+        Test("Rich destinations, stale text, review tracking and one-step Undo",VerifyOccurrences62);
+        Test("Document dictionary, local spelling, native and encrypted save and recovery",VerifyDictionary62);
+        Test("Consistency pane, navigation, preferences, replacements, exceptions and Undo",VerifyConsistencyPane62);
+        Test("Sentiment Rephraser, Writing Mode, selected text privacy, preview and Undo",VerifySentiment62);
+        if(failures.Count>0)throw new AggregateException(failures);
+    }
+
+    void VerifyConsistencyPane62()
+    {
+        static void Check(bool ok,string why)=>RequireReliability(ok,"Consistency pane — "+why);
+        static void Click(Button button)
+        {
+            Check(button.IsEnabled,button.Name+" is disabled.");
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+        var original=Editor.Document;
+        var dictionary=CaptureDocumentLanguage62();
+        var state=(dirty,suppressDirty);
+        try
+        {
+            var doc=new FlowDocument{FontFamily=new FontFamily("Calibri"),FontSize=17};
+            void Line(string text,int size=17)=>doc.Blocks.Add(new Paragraph(new Run(text))
+            {
+                FontSize=size,FontWeight=size>17?FontWeights.SemiBold:FontWeights.Normal,
+                Foreground=size>17?Brushes.Teal:Brushes.DarkSlateGray,Margin=new Thickness(0,0,0,12)
+            });
+            Line("Notes from the estuary",30);
+            Line("The old harbour",22);
+            Line("Beatrice watched the colour of the water change as the tide turned. A line of small boats lay against the harbour wall.");
+            Line("The notice at the gate gave the date as 14 June 1924. The pier was 24 m long, with a ladder every 6m.");
+            Line("An entry in the log",22);
+            Line("By the time we entered the harbor, the color had faded from the sky. Beatrice dated the entry 15/06/1924.");
+            Line("The color returned just before dawn. We sent a message to the harbour office.");
+            Editor.Document=doc;ApplyPage();ResetReview();ReplaceDocumentLanguage62(null);
+            suppressDirty=false;dirty=false;PumpInput();
+            string Text()=>new TextRange(doc.ContentStart,doc.ContentEnd).Text;
+            var before=Text();
+            var review=MainMenu.Items.OfType<MenuItem>().Single(i=>Equals(i.Tag,"CtrlZedReviewMenu"));
+            var menu=review.Items.OfType<MenuItem>().Single(i=>Equals(i.Tag,"CtrlZedConsistency62"));
+            menu.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var controller=consistency62??throw new InvalidOperationException("Check Consistency did not open.");
+            var view=controller.View;
+            void Wait()
+            {
+                var timer=Stopwatch.StartNew();
+                do{PumpInput();}while(controller.Busy && timer.ElapsedMilliseconds<8000);
+                Check(!controller.Busy,"the local scan did not finish.");
+                UpdateLayout();
+            }
+            Wait();
+            Check(view.Groups.Items.Count>=4 && !dirty && Text()==before,"missing findings or scan modified text. "+view.Notice.Text);
+            void Pick(string category,string term)
+            {
+                var group=view.Groups.Items.Cast<ConsistencyGroup62>().Single(g=>g.Category==category && g.Hits.Any(h=>h.Text==term));
+                view.Groups.SelectedItem=group;view.Groups.ScrollIntoView(group);PumpInput();
+            }
+            Pick("Spelling","colour");
+            Check(view.Occurrences.Items.Count==3 && view.Variants.Items.Count==2,"occurrences or variants missing.");
+            int choice=Enumerable.Range(0,view.Variants.Items.Count).Single(i=>{
+                var item=view.Variants.Items[i];
+                return item.GetType().GetProperty("Value")?.GetValue(item) as string=="colour";
+            });
+            view.Variants.SelectedIndex=choice;
+            view.Occurrences.SelectedIndex=1;
+            Click(view.GoTo);PumpInput();
+            Check(Editor.Selection.Text=="color" && !dirty,"navigation missed the selected word.");
+            CaptureReliabilityWindow(this,"CtrlZed62Consistency.png");
+            Click(view.Prefer);Wait();
+            Check(Lexicon62.Preferred.Values.Contains("colour") && Text()==before && dirty,"preference changed text or failed to persist.");
+            Pick("Spelling","colour");
+            Click(view.ReplaceAll);Wait();
+            Check(!Text().Contains("color") && Text().Contains("harbor"),"bulk replacement crossed groups or missed an occurrence.");
+            Editor.Undo();PumpInput();
+            Check(Text()==before && !view.ReplaceAll.IsEnabled,"Undo failed or stale destinations remained enabled.");
+            Click(view.ScanButton);Wait();Pick("Spelling","colour");
+            view.Occurrences.SelectedIndex=1;
+            Click(view.Skip);Check(view.Occurrences.Items.Count==2,"Ignore once failed.");
+            Click(view.ReplaceAll);Wait();
+            Check(Text().Split("color").Length==2,"an ignored occurrence was changed.");
+            Pick("Dates","14 June 1924");
+            Check(view.Changes.Visibility==Visibility.Collapsed,"date replacement was offered.");
+            Click(view.Ignore);Wait();
+            Check(!view.Groups.Items.Cast<ConsistencyGroup62>().Any(g=>g.Category=="Dates") && Lexicon62.Ignored.Count==1,
+                "ignored date group reappeared.");
+            ShowReview();
+            Check(consistency62==null && marks!=null,"the review pane did not switch cleanly.");
+            CloseReview();
+        }
+        finally
+        {
+            CloseConsistency62();
+            if(marks!=null)CloseReview();
+            Editor.Document=original;ApplyPage();ResetReview();
+            ReplaceDocumentLanguage62(dictionary);
+            (dirty,suppressDirty)=state;UpdateTitle();
+        }
+    }
+}

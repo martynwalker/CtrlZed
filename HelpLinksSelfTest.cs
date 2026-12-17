@@ -13,9 +13,9 @@ namespace CtrlZed;
 
 public partial class MainWindow
 {
-    internal static int RunDocumentSelfTest(bool pageLayout)
+    internal static int RunDocumentSelfTest(bool pageLayout,bool language62)
     {
-        var report=new StringBuilder(pageLayout?"Beta 61 page layout and printing\r\n":"Beta 55 maintained help links regression\r\n");
+        var report=new StringBuilder(language62?"Beta 62 consistency, dictionary and sentiment\r\n":pageLayout?"Beta 61 page layout and printing\r\n":"Beta 55 maintained help links regression\r\n");
         var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"CtrlZed");
         var files=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
         var directories=Directory.Exists(root)?Directory.GetDirectories(root,"*",SearchOption.AllDirectories).Prepend(root).ToHashSet(StringComparer.OrdinalIgnoreCase):new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -33,7 +33,8 @@ public partial class MainWindow
             window.recoveryTimer.Stop();window.uiRefreshTimer.Stop();window.grammarReviewTimer?.Stop();
             window.languageSettings.SpellingEnabled=false;window.languageSettings.ContextualSpellingSuggestions=false;
             window.languageSettings.GrammarAndStyleSuggestions=false;SpellCheck.SetIsEnabled(window.Editor,false);
-            if(pageLayout)window.VerifyPageLayout61(report);
+            if(language62)window.VerifyLanguage62(report);
+            else if(pageLayout)window.VerifyPageLayout61(report);
             else
             {
                 window.VerifyMaintainedHelpLinks(report);
@@ -63,7 +64,7 @@ public partial class MainWindow
                 }
             }
             catch(Exception error){failure??=error;report.AppendLine("FAIL: cleanup: "+error);}
-            File.WriteAllText(Path.Combine(Path.GetTempPath(),pageLayout?"CtrlZed61Layout.txt":"CtrlZed55HelpLinks.txt"),report.ToString());
+            File.WriteAllText(Path.Combine(Path.GetTempPath(),language62?"CtrlZed62Language.txt":pageLayout?"CtrlZed61Layout.txt":"CtrlZed55HelpLinks.txt"),report.ToString());
             if(failure!=null)File.WriteAllText(Path.Combine(Path.GetTempPath(),"CtrlZedSelfTestFailure.txt"),failure.ToString());
         }
         return failure==null?0:136;

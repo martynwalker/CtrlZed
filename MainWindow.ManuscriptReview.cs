@@ -32,6 +32,9 @@ public partial class MainWindow
         var add=new MenuItem{Header="New Comment…"};
         add.Click+=Comment_Click;
         menu.Items.Add(trackingItem);menu.Items.Add(reviewItem);menu.Items.Add(add);InstallReviewMoves(menu);menu.Items.Add(new Separator());
+        var consistency=new MenuItem{Header="Check Consistenc_y…",Tag="CtrlZedConsistency62"};
+        consistency.Click+=(_,_)=>ShowConsistency62();
+        menu.Items.Add(consistency);
         DisplayReview();
     }
     void ResetReview()
@@ -95,6 +98,7 @@ public partial class MainWindow
     }
     void ShowReview()
     {
+        CloseConsistency62();
         if(marks!=null){LocateMark();return;}
         var root=new DockPanel{Margin=new Thickness(16)};
         void Docked(UIElement item,Dock dock){DockPanel.SetDock(item,dock);root.Children.Add(item);}

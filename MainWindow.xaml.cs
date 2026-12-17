@@ -90,6 +90,7 @@ public partial class MainWindow : Window
         public StyleDocumentState? Styles { get; set; }
         public StoryWorkshopState? StoryWorkshop { get; set; }
         public WordplayWorkshopState? WordplayWorkshop { get; set; }
+        public DocumentLexicon62? DocumentLanguage { get; set; }
     }
 
     sealed class DocumentCommentData
@@ -204,6 +205,8 @@ public partial class MainWindow : Window
                 {
                     ReplaceStoryWorkshopDocument(null);
                     ReplaceWordplayWorkshopDocument(null);
+                    CloseConsistency62();
+                    ReplaceDocumentLanguage62(null);
                 }
                 SetDocumentPassword(password);
                 if(recovered.Settings!=null)ApplyRecoveredSettings(recovered.Settings,documentPassword!=null);
@@ -217,6 +220,8 @@ public partial class MainWindow : Window
                 Editor.Document=recoveredDocument;
                 ReplaceStoryWorkshopDocument(null);
                 ReplaceWordplayWorkshopDocument(null);
+                CloseConsistency62();
+                ReplaceDocumentLanguage62(null);
                 if(File.Exists(recoverySettingsFile))
                 {
                     try
@@ -284,6 +289,8 @@ public partial class MainWindow : Window
         ApplyPage();
         ReplaceStoryWorkshopDocument(null);
         ReplaceWordplayWorkshopDocument(null);
+        CloseConsistency62();
+        ReplaceDocumentLanguage62(null);
         currentFile = null;
         SetDocumentPassword(null);
         headerText = footerText = "";
@@ -450,7 +457,8 @@ public partial class MainWindow : Window
             TableWidths=TableSizing.Capture(Editor.Document),
             TableDetailsData=TableDetails.Capture(Editor.Document),
             StoryWorkshop=storyWorkshop.HasContent?SnapshotStoryWorkshop():null,
-            WordplayWorkshop=wordplayWorkshop.HasContent?SnapshotWordplayWorkshop():null
+            WordplayWorkshop=wordplayWorkshop.HasContent?SnapshotWordplayWorkshop():null,
+            DocumentLanguage=CaptureDocumentLanguage62()
         };
 
     void ApplyRecoveredSettings(CzdSettings v,bool isProtected=false)
@@ -499,6 +507,8 @@ public partial class MainWindow : Window
         ScheduleBeta35PaginationMap();
         ReplaceStoryWorkshopDocument(workshop);
         ReplaceWordplayWorkshopDocument(wordplay);
+        CloseConsistency62();
+        ReplaceDocumentLanguage62(v.DocumentLanguage);
 
     }
 
@@ -575,6 +585,7 @@ public partial class MainWindow : Window
     {
         settings.StoryWorkshop?.Validate();
         settings.WordplayWorkshop?.Validate();
+        settings.DocumentLanguage?.Validate();
         using var archive=new ZipArchive(output,ZipArchiveMode.Create,leaveOpen:true);
         using(var rtf=archive.CreateEntry("document.rtf").Open())writeRtf(rtf);
         using var metadata=archive.CreateEntry("settings.json").Open();
@@ -597,6 +608,7 @@ public partial class MainWindow : Window
         metadata?.Review?.Check(new ManuscriptMap(document).Text);
         metadata?.StoryWorkshop?.Validate();
         metadata?.WordplayWorkshop?.Validate();
+        metadata?.DocumentLanguage?.Validate();
         return new CzdPackage(document,metadata);
     }
 
@@ -1695,12 +1707,16 @@ public partial class MainWindow : Window
                 {
                     ReplaceStoryWorkshopDocument(null);
                     ReplaceWordplayWorkshopDocument(null);
+                    CloseConsistency62();
+                    ReplaceDocumentLanguage62(null);
                 }
             }
             else
             {
                 ReplaceStoryWorkshopDocument(null);
                 ReplaceWordplayWorkshopDocument(null);
+                CloseConsistency62();
+                ReplaceDocumentLanguage62(null);
                 SetDocumentPassword(null);
                 if(imported!=null)
                 {

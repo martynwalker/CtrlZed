@@ -9,9 +9,10 @@ public partial class App : Application
         base.OnStartup(e);
 
         var pageLayout=e.Args.Any(a=>a.Equals("--page-layout-test",StringComparison.OrdinalIgnoreCase));
-        if(pageLayout || e.Args.Any(a=>a.Equals("--help-links-test",StringComparison.OrdinalIgnoreCase)))
+        var language62=e.Args.Any(a=>a.Equals("--language62-test",StringComparison.OrdinalIgnoreCase));
+        if(language62 || pageLayout || e.Args.Any(a=>a.Equals("--help-links-test",StringComparison.OrdinalIgnoreCase)))
         {
-            Shutdown(CtrlZed.MainWindow.RunDocumentSelfTest(pageLayout));
+            Shutdown(CtrlZed.MainWindow.RunDocumentSelfTest(pageLayout,language62));
             return;
         }
 

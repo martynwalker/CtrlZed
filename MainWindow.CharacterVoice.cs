@@ -20,6 +20,7 @@ public partial class MainWindow
             if(review==null || review.Items.OfType<MenuItem>().Any(x=>(x.Tag as string)=="CtrlZedCharacterVoice"))return;
             var item=new MenuItem{Header="Character _Voice…",Tag="CtrlZedCharacterVoice"};
             item.Click+=(_,__)=>ShowCharacterVoice();review.Items.Add(item);
+            review.Items.Add(SentimentRephraserMenuItem());
         }
         Loaded+=(_,__)=>Dispatcher.BeginInvoke(new Action(AddItem),DispatcherPriority.ApplicationIdle);
         ContentRendered+=(_,__)=>Dispatcher.BeginInvoke(new Action(AddItem),DispatcherPriority.ApplicationIdle);
@@ -31,6 +32,7 @@ public partial class MainWindow
         if(menu.Items.OfType<MenuItem>().Any(x=>(x.Tag as string)=="CtrlZedCharacterVoice"))return;
         var item=new MenuItem{Header="Character Voice…",Tag="CtrlZedCharacterVoice"};
         item.Click+=(_,__)=>ShowCharacterVoice();menu.Items.Add(item);
+        menu.Items.Add(SentimentRephraserMenuItem());
     }
 
     /// <summary>Preview a character-led rewrite; no requests or document changes occur on opening.</summary>

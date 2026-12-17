@@ -21,6 +21,7 @@ public partial class MainWindow
         if(languageUiInstalled)return;
         languageUiInstalled=true;
 
+        InstallDocumentSpelling62();
         ApplyLanguageIntelligenceSettings();
         InstallLanguageMenus();
         InstallWritingModeStatus();
@@ -48,6 +49,7 @@ public partial class MainWindow
             Status.Text="Personal dictionary could not be loaded: "+ex.Message;
         }
 
+        ResetDocumentSpelling62(false);
         UpdateLanguageMenuState();
     }
 
@@ -106,6 +108,9 @@ public partial class MainWindow
         review.Items.Add(nextError);
         review.Items.Add(spellingEnabledMenu);
         review.Items.Add(dictionary);
+        var documentDictionary=new MenuItem{Header="_Document Dictionary…",Tag="CtrlZedDocumentDictionary"};
+        documentDictionary.Click+=(_,_)=>ShowDocumentDictionary62();
+        review.Items.Add(documentDictionary);
         review.Items.Add(new Separator());
         review.Items.Add(language);
         review.Items.Add(writingModeMenu);
@@ -147,7 +152,7 @@ public partial class MainWindow
         if(e.ChangedButton!=MouseButton.Right || !Editor.IsMouseOver || !languageSettings.SpellingEnabled)return;
         var point=e.GetPosition(Editor);
         var pointer=Editor.GetPositionFromPoint(point,true);
-        if(pointer==null)return;
+        if(pointer==null || IgnoreDocumentWord62(pointer))return;
 
         var spellingError=Editor.GetSpellingError(pointer);
         var errorRange=Editor.GetSpellingErrorRange(pointer);
@@ -179,11 +184,23 @@ public partial class MainWindow
         menu.Items.Add(new Separator());
         var ignoreAll=new MenuItem
         {
-            Header="Ignore All in Document",
-            Command=EditingCommands.IgnoreSpellingError,
-            CommandTarget=Editor
+            Header="Ignore All in Document"
+        };
+        var document=Editor.Document;
+        ignoreAll.Click+=(_,_)=>{
+            if(document!=Editor.Document)return;
+            sessionIgnore62.Add(misspelt);
+            acceptedWords62.Add(misspelt);
+            spellingError.IgnoreAll();
         };
         menu.Items.Add(ignoreAll);
+        var local=new MenuItem{Header=$"Add ‘{misspelt}’ to Document Dictionary",IsEnabled=!Editor.IsReadOnly &&
+            DocumentLexicon62.ValidEntry(misspelt) && Lexicon62.Words.Count<10000};
+        local.Click+=(_,_)=>{
+            if(document==Editor.Document && AddDocumentWord62(misspelt))
+                Status.Text=$"Added ‘{misspelt}’ to this document. Save as .czd to keep it.";
+        };
+        menu.Items.Add(local);
         var add=new MenuItem{Header=$"Add ‘{misspelt}’ to Personal Dictionary"};
         add.Click+=(_,__)=>
         {
@@ -213,8 +230,8 @@ public partial class MainWindow
             return;
         }
 
-        var position=Editor.GetNextSpellingErrorPosition(Editor.CaretPosition,LogicalDirection.Forward);
-        position??=Editor.GetNextSpellingErrorPosition(Editor.Document.ContentStart,LogicalDirection.Forward);
+        var position=NextDocumentError62(Editor.CaretPosition);
+        position??=NextDocumentError62(Editor.Document.ContentStart);
         if(position==null)
         {
             Status.Text="No spelling errors found.";
