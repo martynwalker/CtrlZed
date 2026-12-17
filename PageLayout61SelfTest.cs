@@ -22,6 +22,10 @@ public partial class MainWindow
         Test("Picture fitting, document round trip and floating bounds",VerifyPagePictures61);
         Test("Field values, print copy, new pagination and original codes",VerifyPageFields61);
         Test("Table widths, merged headings, oversized rows and continuation page fields",VerifyTablePagination61);
+        Test("Print selection with original pagination",PrintPages611.Verify);
+        Test("Live preview, printer selection and explicit print only",VerifyLivePrint611);
+        try{CheckPrinterSetup611(report);}
+        catch(Exception error){report.AppendLine("FAIL: Printer setup — "+error);failures.Add(error);}
         if(failures.Count>0)throw new AggregateException(failures);
     }
 
@@ -92,8 +96,7 @@ public partial class MainWindow
             RequireReliability(paginator.PageCount==2 && paginator.GetPage(0).Size==landscape &&
                 pageWidth==794 && pageHeight==1123 && pageMargins==new Thickness(72),
                 "Printer paper changed the document or did not match preview.");
-            var dialog=new PagePreviewWindow(paginator,()=>throw new InvalidOperationException("Print must be explicit."),
-                layout.Describe(new Size(pageWidth,pageHeight),pageMargins,true,true)){Owner=this,Width=920,Height=690};
+            var dialog=new PagePreviewWindow(paginator){Owner=this,Width=920,Height=690};
             try
             {
                 dialog.Show();PumpInput();dialog.UpdateLayout();dialog.VerifyNavigation61();PumpInput();

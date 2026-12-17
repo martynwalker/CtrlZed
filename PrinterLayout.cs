@@ -1,33 +1,11 @@
 using System.Printing;
 using System.Windows;
-using System.Windows.Controls;
 
 namespace CtrlZed;
 
 // All measurements are WPF units (96 per inch) in the orientation of the sheet.
 internal readonly record struct PrinterLayout(Size Paper,Thickness? Insets,bool KnownPaper)
 {
-    public static PrinterLayout Read(PrintDialog dialog,Size document)
-    {
-        var ticket=dialog.PrintTicket;
-        var media=ticket?.PageMediaSize;
-        Size? requested=Orient(media?.Width,media?.Height,ticket?.PageOrientation);
-        try
-        {
-            var caps=dialog.PrintQueue?.GetPrintCapabilities(ticket);
-            var paper=Orient(caps?.OrientedPageMediaWidth,caps?.OrientedPageMediaHeight,ticket?.PageOrientation)??requested;
-            if(paper.HasValue && caps?.PageImageableArea is {} area)
-                return new(paper.Value,PrintableInsets(paper.Value,area.OriginWidth,area.OriginHeight,area.ExtentWidth,area.ExtentHeight),true);
-            requested=paper;
-        }
-        catch(Exception error) when(error is PrintSystemException or InvalidOperationException or ArgumentException
-            or System.Xml.XmlException or System.IO.IOException or NotSupportedException or UnauthorizedAccessException)
-        {
-            // Some drivers provide a paper ticket without printable bounds.
-        }
-        return new(requested??document,null,requested.HasValue);
-    }
-
     internal static Size? Orient(double? width,double? height,PageOrientation? orientation)
     {
         if(width is not double w || height is not double h || !double.IsFinite(w) || !double.IsFinite(h) || w<=0 || h<=0)

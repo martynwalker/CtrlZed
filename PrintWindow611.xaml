@@ -1,0 +1,110 @@
+<Window x:Class="CtrlZed.PrintWindow611" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CtrlZed"
+        Title="CtrlZed — Print" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="White" Foreground="#1F3138" FontSize="13" UseLayoutRounding="True">
+    <Window.Resources>
+        <local:PrintLabel611 x:Key="PrintLabel"/>
+        <DataTemplate x:Key="Option">
+            <TextBlock Text="{Binding Converter={StaticResource PrintLabel}}" TextTrimming="CharacterEllipsis"/>
+        </DataTemplate>
+        <Style TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="MaxDropDownHeight" Value="300"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+        <Style x:Key="Field" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10,0,4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Foreground" Value="#006566"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="1,5"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="304"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border BorderBrush="#CFD8DA" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Bottom" Padding="18,12,18,16" BorderBrush="#DDE3E5" BorderThickness="0,1,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="Summary" Margin="0,0,0,9" TextWrapping="Wrap" Foreground="#354E57"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Button x:Name="PrintButton" Content="_Print" Height="36" IsEnabled="False"
+                                    FontWeight="SemiBold" Background="#076769" Foreground="White" BorderBrush="#005858"/>
+                            <Button x:Name="CancelButton" Grid.Column="2" Content="_Cancel" Height="36"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="18,10,18,12">
+                        <TextBlock Text="Print" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="Printer" Style="{StaticResource Field}"/>
+                        <ComboBox x:Name="Printers" AutomationProperties.Name="Printer" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}"/>
+                        <DockPanel LastChildFill="False">
+                            <Button x:Name="RefreshButton" Content="Refresh list" Style="{StaticResource Link}"/>
+                            <Button x:Name="ManageButton" Content="Add or manage printers ↗" DockPanel.Dock="Right" Style="{StaticResource Link}"/>
+                        </DockPanel>
+                        <StackPanel x:Name="Settings" IsEnabled="False">
+                            <TextBlock Text="Paper size" Style="{StaticResource Field}"/>
+                            <ComboBox x:Name="Paper" AutomationProperties.Name="Paper size"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="74"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Orientation" Style="{StaticResource Field}"/>
+                                    <ComboBox x:Name="Orientation" AutomationProperties.Name="Orientation" ItemTemplate="{StaticResource Option}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Copies" Style="{StaticResource Field}"/>
+                                    <TextBox x:Name="Copies" Text="1" MaxLength="6" AutomationProperties.Name="Copies"/>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel x:Name="SidesPanel">
+                                <TextBlock Text="Sides" Style="{StaticResource Field}"/>
+                                <ComboBox x:Name="Sides" AutomationProperties.Name="Sides" ItemTemplate="{StaticResource Option}"/>
+                            </StackPanel>
+                            <StackPanel x:Name="ColourPanel">
+                                <TextBlock Text="Colour" Style="{StaticResource Field}"/>
+                                <ComboBox x:Name="Colour" AutomationProperties.Name="Colour" ItemTemplate="{StaticResource Option}"/>
+                            </StackPanel>
+                            <Button x:Name="PreferencesButton" Margin="0,4,0,3" Content="Printer preferences…" Style="{StaticResource Link}"/>
+                        </StackPanel>
+                        <Border Height="1" Background="#DDE3E5" Margin="0,4,0,0"/>
+                        <TextBlock Text="Pages" Style="{StaticResource Field}"/>
+                        <ComboBox x:Name="PageChoice" SelectedIndex="0" AutomationProperties.Name="Pages to print">
+                            <ComboBoxItem Content="All pages"/>
+                            <ComboBoxItem Content="Current preview page"/>
+                            <ComboBoxItem Content="Custom range"/>
+                        </ComboBox>
+                        <StackPanel x:Name="RangePanel" Visibility="Collapsed">
+                            <TextBox x:Name="Range" Margin="0,7,0,0" MaxLength="1000" AutomationProperties.Name="Custom page range"/>
+                            <TextBlock Text="For example, 1–3, 5, 8" Foreground="#526970" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <DockPanel Grid.Column="1" Background="#E6E9EB">
+            <Border x:Name="Banner" DockPanel.Dock="Bottom" Background="#FFF5DF" Padding="14,9">
+                <TextBlock x:Name="Notice" Foreground="#644210" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            </Border>
+            <ContentControl x:Name="Host" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        </DockPanel>
+    </Grid>
+</Window>

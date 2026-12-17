@@ -9,8 +9,39 @@ namespace CtrlZed;
 
 public sealed class PagePreviewWindow : Window
 {
+    readonly PreviewPane preview;
+    public PagePreviewWindow(DocumentPaginator paginator)
+    {
+        Title="CtrlZed Page Preview";
+        Width=Math.Min(1000,SystemParameters.WorkArea.Width);
+        Height=Math.Min(860,SystemParameters.WorkArea.Height);
+        MinHeight=340;
+        MinWidth=Math.Min(690,Width);
+        WindowStartupLocation=WindowStartupLocation.CenterOwner;
+        preview=new PreviewPane(paginator);
+        Content=preview;
+        preview.AddCloseButton(()=>Close());
+        PreviewKeyDown+=(_,e)=>
+        {
+            if(preview.ChoosingZoom)return;
+            if(e.Key==Key.Escape){e.Handled=true;Close();}
+            else preview.Navigate(e);
+        };
+    }
+    internal void VerifyNavigation61()=>preview.VerifyNavigation61();
+}
+
+// The document preview and the printer-specific preview share one page viewer.
+internal sealed class PreviewPane : DockPanel
+{
+    readonly DockPanel bar=new(){Background=Brushes.WhiteSmoke,LastChildFill=false};
+    readonly TextBlock total=new(){VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(9,0,9,0)};
+    internal event Action? PageChanged;
+    internal DocumentPaginator Source=>paginator;
+    internal int PageNumber=>pageIndex+1;
+    internal bool ChoosingZoom=>zoom.IsDropDownOpen;
     const double Surround=18;
-    readonly DocumentPaginator paginator;
+    DocumentPaginator paginator;
     readonly ScrollViewer scroll;
     readonly Border paper=new(){Background=Brushes.White};
     readonly TextBlock sizeLabel=new(){VerticalAlignment=VerticalAlignment.Center,Foreground=Brushes.DarkSlateGray};
@@ -18,7 +49,7 @@ public sealed class PagePreviewWindow : Window
     readonly Button next=CommandButton("Next  ▶","Next page (Page Down)");
     readonly TextBox number=new(){MinWidth=42,MaxWidth=80,TextAlignment=TextAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center};
     readonly ComboBox zoom=new(){Width=100,VerticalContentAlignment=VerticalAlignment.Center};
-    readonly int count;
+    int count;
     Size sheet;
     int pageIndex;
     static readonly int[] Percentages={50,72,85,100,125,150,200};
@@ -28,24 +59,12 @@ public sealed class PagePreviewWindow : Window
         Content=label,ToolTip=hint,MinWidth=70,Padding=new Thickness(10,3,10,3),Margin=new Thickness(3,0,3,0)
     };
 
-    public PagePreviewWindow(DocumentPaginator paginator,Action? printAction=null,string? notice=null)
+    internal PreviewPane(DocumentPaginator paginator)
     {
         this.paginator=paginator;
-        Title=printAction==null?"CtrlZed Page Preview":"CtrlZed Print Preview";
-        Width=Math.Min(1000,SystemParameters.WorkArea.Width);
-        Height=Math.Min(860,SystemParameters.WorkArea.Height);
-        MinHeight=340;
-        MinWidth=Math.Min(690,Width);
-        WindowStartupLocation=WindowStartupLocation.CenterOwner;
         Background=new SolidColorBrush(Color.FromRgb(230,233,235));
-        if(!paginator.IsPageCountValid)paginator.ComputePageCount();
-        count=Math.Max(1,paginator.PageCount);
-
-        var root=new DockPanel();
-        Content=root;
-        var bar=new DockPanel{Background=Brushes.WhiteSmoke,LastChildFill=false};
         DockPanel.SetDock(bar,Dock.Top);
-        root.Children.Add(bar);
+        Children.Add(bar);
         var nav=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(9,9,0,9),Height=29};
         bar.Children.Add(nav);
         void Label(string text)=>nav.Children.Add(new TextBlock
@@ -55,7 +74,7 @@ public sealed class PagePreviewWindow : Window
         AutomationProperties.SetName(number,"Page number");
         number.ToolTip="Enter a page number and press Enter";
         nav.Children.Add(number);
-        Label("of "+count);
+        nav.Children.Add(total);
         nav.Children.Add(next);
         Label("Zoom");
         AutomationProperties.SetName(zoom,"Preview magnification");
@@ -65,31 +84,11 @@ public sealed class PagePreviewWindow : Window
         zoom.SelectedIndex=0;
         nav.Children.Add(zoom);
 
-        var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,9,9,9),Height=29};
-        DockPanel.SetDock(actions,Dock.Right);
-        bar.Children.Add(actions);
-        if(printAction!=null)
-        {
-            var print=CommandButton("_Print","Print this document on the selected printer");
-            print.Click+=(_,_) =>
-            {
-                try{printAction();Close();}
-                catch(Exception ex){MessageBox.Show(this,ex.Message,"Printing failed",MessageBoxButton.OK,MessageBoxImage.Error);}
-            };
-            actions.Children.Add(print);
-        }
-        var close=CommandButton(printAction==null?"Close":"Cancel","Close without printing (Esc)");
-        close.Click+=(_,_)=>Close();
-        actions.Children.Add(close);
         var status=new StackPanel{Background=Brushes.WhiteSmoke};
         DockPanel.SetDock(status,Dock.Bottom);
-        root.Children.Add(status);
+        Children.Add(status);
         sizeLabel.Margin=new Thickness(14,7,14,7);
         status.Children.Add(sizeLabel);
-        if(!string.IsNullOrWhiteSpace(notice))
-            status.Children.Add(new TextBlock{Text=notice,TextWrapping=TextWrapping.Wrap,
-                Foreground=Brushes.SaddleBrown,Margin=new Thickness(14,0,14,8)});
-
         var frame=new Border
         {
             BorderBrush=new SolidColorBrush(Color.FromRgb(172,179,184)),BorderThickness=new Thickness(1),
@@ -101,7 +100,7 @@ public sealed class PagePreviewWindow : Window
             VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
             Content=frame,CanContentScroll=false
         };
-        root.Children.Add(scroll);
+        Children.Add(scroll);
         scroll.SizeChanged+=(_,_)=>ResizePage();
         previous.Click+=(_,_)=>ShowPage(pageIndex-1);
         next.Click+=(_,_)=>ShowPage(pageIndex+1);
@@ -115,20 +114,37 @@ public sealed class PagePreviewWindow : Window
             else{number.Text=(pageIndex+1).ToString();number.SelectAll();}
         };
         zoom.SelectionChanged+=(_,_)=>ResizePage();
-        PreviewKeyDown+=(_,e)=>
+        Present(paginator);
+    }
+
+    internal void AddCloseButton(Action close)
+    {
+        var button=CommandButton("Close","Close preview (Esc)");
+        button.Margin=new Thickness(9);
+        DockPanel.SetDock(button,Dock.Right);
+        bar.Children.Add(button);
+        button.Click+=(_,_)=>close();
+    }
+
+    internal void Present(DocumentPaginator source)
+    {
+        if(!source.IsPageCountValid)source.ComputePageCount();
+        paginator=source;
+        count=Math.Max(1,paginator.PageCount);
+        total.Text="of "+count;
+        ShowPage(pageIndex);
+    }
+
+    internal void Navigate(KeyEventArgs e)
+    {
+        if(ChoosingZoom || Keyboard.Modifiers!=ModifierKeys.None)return;
+        int? target=e.Key switch
         {
-            if(zoom.IsDropDownOpen)return;
-            if(e.Key==Key.Escape){e.Handled=true;Close();return;}
-            if(Keyboard.Modifiers!=ModifierKeys.None)return;
-            int? target=e.Key switch
-            {
-                Key.PageUp=>pageIndex-1,Key.PageDown=>pageIndex+1,
-                Key.Home when !number.IsKeyboardFocused=>0,Key.End when !number.IsKeyboardFocused=>count-1,
-                _=>(int?)null
-            };
-            if(target.HasValue){e.Handled=true;ShowPage(target.Value);}
+            Key.PageUp=>pageIndex-1,Key.PageDown=>pageIndex+1,
+            Key.Home when !number.IsKeyboardFocused=>0,Key.End when !number.IsKeyboardFocused=>count-1,
+            _=>(int?)null
         };
-        ShowPage(0);
+        if(target.HasValue){e.Handled=true;ShowPage(target.Value);}
     }
 
     void ShowPage(int index)
@@ -144,6 +160,7 @@ public sealed class PagePreviewWindow : Window
         paper.Background=PageDrawing.PaperBrush(page);
         ResizePage();
         scroll.ScrollToTop();
+        PageChanged?.Invoke();
     }
 
     void ResizePage()

@@ -1,7 +1,7 @@
 name: Windows beta build
 on:
   push:
-    branches: [ main, beta29, beta30, beta31, beta32, beta33, beta34, beta341, beta342, beta35, beta36, beta37, beta38, beta39, beta40, beta401, beta402, beta403, beta41, beta42, beta43, beta431, beta432, beta44, beta441, beta442, beta443, beta444, beta445, beta45, beta451, beta46, beta461, beta462, beta47, beta48, beta49, beta50, beta501, beta502, beta51, beta52, beta53, beta531, beta54, beta54retry, beta55, beta56, beta561, beta562, beta57, beta571, beta58, beta59, beta591, beta60, beta601, beta61 ]
+    branches: [ main, beta29, beta30, beta31, beta32, beta33, beta34, beta341, beta342, beta35, beta36, beta37, beta38, beta39, beta40, beta401, beta402, beta403, beta41, beta42, beta43, beta431, beta432, beta44, beta441, beta442, beta443, beta444, beta445, beta45, beta451, beta46, beta461, beta462, beta47, beta48, beta49, beta50, beta501, beta502, beta51, beta52, beta53, beta531, beta54, beta54retry, beta55, beta56, beta561, beta562, beta57, beta571, beta58, beta59, beta591, beta60, beta601, beta61, beta611 ]
     paths-ignore:
       - "README.md"
       - "docs/**"
@@ -54,7 +54,7 @@ jobs:
             throw "CtrlZed did not create a responsive main window within 10 seconds."
           }
           Stop-Process -Id $p.Id -Force
-      - name: Page setup, print preview, pictures, fields and table pagination
+      - name: Live print dialogue, page setup, preview, pictures, fields and table pagination
         shell: pwsh
         run: |
           $t = Start-Process -FilePath "artifacts/CtrlZed/CtrlZed.exe" -ArgumentList "--page-layout-test" -PassThru
@@ -310,7 +310,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          foreach ($name in @("CtrlZed61Setup.png", "CtrlZed61Preview.png", "CtrlZed601AuthorVoice.png", "CtrlZed60Threads.png", "CtrlZed58Tables.png", "CtrlZed57Tables.png", "CtrlZed46Layout.png", "CtrlZed46Page2.png", "CtrlZed47SignaturePreview.png", "CtrlZed48SentenceCompletion.png", "CtrlZed49FontFinder.png", "CtrlZed50OnlineFonts.png", "CtrlZed501TextColour.png", "CtrlZed51CharacterVoice.png", "CtrlZed52StoryWorkshop.png", "CtrlZed53WordplayWorkshop.png", "CtrlZed531WordplayBusy.png", "CtrlZed531StoryBusy.png", "CtrlZed531WorkshopError.png", "CtrlZed531WorkshopSuccess.png", "CtrlZed54AiSettings.png", "CtrlZed54WordplayProviders.png", "CtrlZed54StoryProviders.png", "CtrlZed55HelpMenu.png", "CtrlZed561Continuous.png", "CtrlZed561Paged.png", "CtrlZed562Continuous.png", "CtrlZed562Paged.png")) {
+          foreach ($name in @("CtrlZed611Live.png", "CtrlZed61Setup.png", "CtrlZed61Preview.png", "CtrlZed601AuthorVoice.png", "CtrlZed60Threads.png", "CtrlZed58Tables.png", "CtrlZed57Tables.png", "CtrlZed46Layout.png", "CtrlZed46Page2.png", "CtrlZed47SignaturePreview.png", "CtrlZed48SentenceCompletion.png", "CtrlZed49FontFinder.png", "CtrlZed50OnlineFonts.png", "CtrlZed501TextColour.png", "CtrlZed51CharacterVoice.png", "CtrlZed52StoryWorkshop.png", "CtrlZed53WordplayWorkshop.png", "CtrlZed531WordplayBusy.png", "CtrlZed531StoryBusy.png", "CtrlZed531WorkshopError.png", "CtrlZed531WorkshopSuccess.png", "CtrlZed54AiSettings.png", "CtrlZed54WordplayProviders.png", "CtrlZed54StoryProviders.png", "CtrlZed55HelpMenu.png", "CtrlZed561Continuous.png", "CtrlZed561Paged.png", "CtrlZed562Continuous.png", "CtrlZed562Paged.png")) {
             $path = Join-Path $env:TEMP $name
             if (Test-Path $path) {
               $encoded = [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))
@@ -384,4 +384,4 @@ jobs:
             throw "Release $tag already exists. Use a new version."
           }
           $display = $version -replace '-beta\.', ' beta '
-          gh release create $tag "artifacts/$base.zip" "artifacts/$base.sha256" --prerelease --target "${{ github.sha }}" --title "CtrlZed $display" --notes "Beta 61 improves page setup and print preview. Check the paper size and margins, fit the page or its width, and jump to a page. Pictures and tables adjust to the available space. Page fields use the final pagination, including repeated table headings. Includes the approved Beta 60.1 author voices."
+          gh release create $tag "artifacts/$base.zip" "artifacts/$base.sha256" --prerelease --target "${{ github.sha }}" --title "CtrlZed $display" --notes "Beta 61.1 brings the live preview and printer settings together in File → Print. Choose paper, orientation, copies and pages before sending the job. Open Preferences for device-specific options. View → Page Preview remains available without a printer."

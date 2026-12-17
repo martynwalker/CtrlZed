@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Globalization;
 using System.IO.Compression;
-using System.Printing;
 using System.Security;
 using System.Text.Json;
 using System.Windows;
@@ -611,13 +610,9 @@ public partial class MainWindow : Window
     {
         try
         {
-            var pd=new PrintDialog();
-            if(pd.ShowDialog()!=true)return;
-            var paper=new Size(pageWidth,pageHeight);
-            var layout=PrinterLayout.Read(pd,paper);
-            var paginator=CreatePreviewPaginator(layout.Paper,layout.Insets);
-            var preview=new PagePreviewWindow(paginator,()=>pd.PrintDocument(paginator,"CtrlZed document"),
-                layout.Describe(paper,pageMargins,!string.IsNullOrWhiteSpace(headerText),!string.IsNullOrWhiteSpace(footerText))){Owner=this};
+            var preview=new PrintWindow611(layout=>CreatePreviewPaginator(layout.Paper,layout.Insets),
+                new Size(pageWidth,pageHeight),pageMargins,!string.IsNullOrWhiteSpace(headerText),
+                !string.IsNullOrWhiteSpace(footerText),new PrintDevices611()){Owner=this};
             preview.ShowDialog();
         }
         catch(Exception ex)
