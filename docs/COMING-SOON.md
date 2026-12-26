@@ -27,6 +27,10 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme assistance are also already implemented. See [Language Assistance](LANGUAGE-ASSISTANCE.md) and [Word Choice & Poetry](WORD-CHOICE-POETRY.md).
 
+## View > Fit View to Margins
+
+When enabled, automatically reduce the zoom so the full width of text between the left and right margins stays visible without horizontal scrolling. As the window widens, restore the previous zoom as space allows. Font sizes, margins, line breaks and printed output stay unchanged.
+
 ## Page editing and publishing fidelity
 
 Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables and tables with several row groups, headings containing lists or sub-tables, and closer agreement between the editing view and final pagination when headings repeat.
