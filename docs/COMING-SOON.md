@@ -31,6 +31,12 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 When enabled, automatically reduce the zoom so the full width of text between the left and right margins stays visible without horizontal scrolling. As the window widens, restore the previous zoom as space allows. Font sizes, margins, line breaks and printed output stay unchanged.
 
+## Actions menu on a clean installation
+
+The Actions menu was missing on first launch on a new PC. Check whether CtrlZed creates it only when a macro supplies a menu entry. Make Actions a built-in top-level menu that is visible even with no macros configured.
+
+Verify that the menu appears on first launch with a fresh profile and remains after a restart. Adding and removing the last macro should change only its entry. Check that existing profiles retain their assigned actions without duplicates.
+
 ## Page editing and publishing fidelity
 
 Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables and tables with several row groups, headings containing lists or sub-tables, and closer agreement between the editing view and final pagination when headings repeat.
