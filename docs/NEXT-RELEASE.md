@@ -1,6 +1,6 @@
-# CtrlZed — Beta 62 release record and queue
+# CtrlZed — Beta 63 release record and queue
 
-Updated 18 December 2026.
+Updated 29 December 2026.
 
 ## Baselines and acceptance
 
@@ -53,6 +53,12 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/485132
 [Beta 56.1 (0.56.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.1-beta.56.1) was the preceding development build. The [Windows tests, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47502358988) passed on source `158f80752db925780e4351ed6ca1cae1a339a660`.
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
+
+## Beta 63 candidate checks
+
+1. Start with a fresh profile. Open Actions → Manage Macros, restart, then add and remove the last assigned action. Confirm the menu remains. Check an existing profile for duplicate entries.
+2. Select 125%, enable Fit and narrow the window. Open and close Navigation and Review panes. Check both editing modes and landscape paper. Widen the window and confirm 125% returns.
+3. Restart and check Fit remains selected. Compare line breaks and print preview with Fit disabled.
 
 ## Implemented in Beta 62
 

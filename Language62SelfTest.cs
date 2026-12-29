@@ -20,6 +20,20 @@ public partial class MainWindow
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");
+            var previous=FitMargins63.IsChecked;
+            var width=Editor.Document.PageWidth;
+            var preferred=zoomPercent;
+            try
+            {
+                FitMargins63.IsChecked=true;
+                ApplyZoom();
+                FitMargins63.IsChecked=false;
+                ApplyZoom();
+                if(!width.Equals(Editor.Document.PageWidth) || zoomPercent!=preferred ||
+                   PageBorder.LayoutTransform.Value.M11!=preferred/100.0)
+                    throw new Exception("Zoom or document width changed");
+            }
+            finally { FitMargins63.IsChecked=previous; ApplyZoom(); }
             ActionsRoot63.Items.Add(new MenuItem{Tag=new MacroMenuTag("Command",1)});
             RemoveDynamicMacroItems(MainMenu.Items);
             if(!MainMenu.Items.Contains(ActionsRoot63) || ActionsRoot63.Items.Count!=1)

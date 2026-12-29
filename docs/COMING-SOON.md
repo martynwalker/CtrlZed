@@ -27,15 +27,9 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme assistance are also already implemented. See [Language Assistance](LANGUAGE-ASSISTANCE.md) and [Word Choice & Poetry](WORD-CHOICE-POETRY.md).
 
-## View > Fit View to Margins
+## In Beta 63 testing
 
-When enabled, automatically reduce the zoom so the full width of text between the left and right margins stays visible without horizontal scrolling. As the window widens, restore the previous zoom as space allows. Font sizes, margins, line breaks and printed output stay unchanged.
-
-## Actions menu on a clean installation
-
-The Actions menu was missing on first launch on a new PC. Check whether CtrlZed creates it only when a macro supplies a menu entry. Make Actions a built-in top-level menu that is visible even with no macros configured.
-
-Verify that the menu appears on first launch with a fresh profile and remains after a restart. Adding and removing the last macro should change only its entry. Check that existing profiles retain their assigned actions without duplicates.
+[Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) await Windows acceptance.
 
 ## Page editing and publishing fidelity
 

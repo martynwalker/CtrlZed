@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 62**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 63**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -36,6 +36,8 @@ The [Editing guide](EDITING.md) explains these tasks in detail.
 | Set up or insert a reusable signature | File → Settings → General; Insert → Signature |
 | Change paper size, orientation, margins and headers/footers | File → Page Setup; Insert → Header and Footer |
 | [Move a passage with tracking on](REVIEW.md#moving-a-passage) | Review → Move Selection, then Review → Place Here |
+| [Fit the page to a narrow window](EDITING.md#fit-view-to-margins) | View → Fit View to Margins |
+| Manage macros on a new installation | Actions → Manage Macros |
 | Switch editing views, change zoom, navigate and preview | View menu |
 | [Check page size, zoom and jump to a page](EDITING.md#preview-and-print) | View → Page Preview |
 | [Preview while choosing a printer, paper, orientation, copies and pages](EDITING.md#preview-and-print) | File → Print |

@@ -1,4 +1,4 @@
-# Editing and documents — Beta 61.1
+# Editing and documents — Beta 63
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -203,6 +203,12 @@ The page map updates after edits. Page counts and thumbnails can briefly show th
 Open **View → Navigation Pane**. In **Headings**, select a heading to move to that part of the document. Use heading styles or a custom style with an outline level to build the outline. **Refresh** rebuilds the heading list.
 
 In **Pages**, click a thumbnail to navigate to that page. Thumbnails update after text and picture changes. In Paged Editing, **Edit → Go to Page…** or the clickable current-page indicator lets you enter a page number. The Microsoft Word profile also uses **Ctrl+G**. If the page map is still updating, allow it to finish before using the number dialogue.
+
+## Fit View to Margins
+
+Choose **View → Fit View to Margins** to keep both margins visible as you narrow the window or open a side pane. The status bar shows the effective percentage and “Fit”. A zoom command sets the largest size to use. Widen the window to regain that size automatically, or untick Fit to use it immediately. CtrlZed remembers the setting.
+
+**Actions → Manage Macros** opens the Macro Library even on a new PC. Macros assigned to Actions appear in the same menu. Removing the last assignment leaves Manage Macros available.
 
 The **View → Zoom** choices range from 50% to 150%. Zoom changes the screen view, not the document's font sizes or printed dimensions.
 
