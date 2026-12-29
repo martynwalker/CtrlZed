@@ -113,6 +113,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ManuscriptScroll.ScrollChanged+=(_,e)=>{
+            if(e.OriginalSource==ManuscriptScroll && e.ViewportWidthChange!=0 && FitMargins63.IsChecked)ApplyZoom();
+        };
         TextColourToolbarImage.Source=TextColourIcon.Create();
         TextColourMenuImage.Source=TextColourIcon.Create();
         Icon=Branding.CreateIconImageSource();
@@ -1301,6 +1304,7 @@ public partial class MainWindow : Window
     sealed class AppSettings
     {
         public List<string> RecentFiles { get; set; } = new();
+        public bool FitMargins { get; set; }
         public double ZoomPercent { get; set; } = 100;
         public bool ExtendedMacrosEnabled { get; set; }
         public bool CompiledMacrosEnabled { get; set; }
@@ -1324,7 +1328,7 @@ public partial class MainWindow : Window
             if(settings==null)return;
             recentFiles.Clear();
             recentFiles.AddRange(settings.RecentFiles.Where(File.Exists).Take(10));
-            zoomPercent=Math.Clamp(settings.ZoomPercent,50,150);
+            FitMargins63.IsChecked=settings.FitMargins; zoomPercent=Math.Clamp(settings.ZoomPercent,50,150);
             extendedMacrosEnabled=settings.ExtendedMacrosEnabled;
             compiledMacrosEnabled=settings.CompiledMacrosEnabled;
             lastMacroLanguage=settings.LastMacroLanguage is ".czm" or ".vb" or ".cs"?settings.LastMacroLanguage:".vb";
@@ -1351,7 +1355,7 @@ public partial class MainWindow : Window
             File.WriteAllText(settingsFile,JsonSerializer.Serialize(new AppSettings
             {
                 RecentFiles=recentFiles.Take(10).ToList(),
-                ZoomPercent=zoomPercent,
+                ZoomPercent=zoomPercent, FitMargins=FitMargins63.IsChecked,
                 ExtendedMacrosEnabled=extendedMacrosEnabled,
                 CompiledMacrosEnabled=compiledMacrosEnabled,
                 LastMacroLanguage=lastMacroLanguage,
@@ -1420,7 +1424,7 @@ public partial class MainWindow : Window
     UserProfileService.PortablePreferences CapturePortablePreferences()
         =>new()
         {
-            ZoomPercent=zoomPercent,
+            ZoomPercent=zoomPercent, FitMargins=FitMargins63.IsChecked,
             ExtendedMacrosEnabled=extendedMacrosEnabled,
             CompiledMacrosEnabled=compiledMacrosEnabled,
             LastMacroLanguage=lastMacroLanguage,
@@ -1433,7 +1437,7 @@ public partial class MainWindow : Window
     void ApplyPortablePreferences(UserProfileService.PortablePreferences? p)
     {
         if(p==null)return;
-        zoomPercent=Math.Clamp(p.ZoomPercent,50,150);
+        FitMargins63.IsChecked=p.FitMargins; zoomPercent=Math.Clamp(p.ZoomPercent,50,150);
         extendedMacrosEnabled=p.ExtendedMacrosEnabled;
         compiledMacrosEnabled=p.CompiledMacrosEnabled;
         lastMacroLanguage=p.LastMacroLanguage is ".czm" or ".vb" or ".cs"?p.LastMacroLanguage:".vb";
@@ -1804,12 +1808,26 @@ public partial class MainWindow : Window
         }
     }
 
+    void FitMargins63_Click(object sender,RoutedEventArgs e)
+    {
+        ApplyZoom();
+        SaveAppSettings();
+    }
+
+    static double FitScale63(double preferred,double viewport,double width)
+        => viewport>2 && width>0 ? Math.Min(preferred,(viewport-2)/width) : preferred;
+
     void ApplyZoom()
     {
-        if(PageBorder==null)return;
-        PageBorder.LayoutTransform=new ScaleTransform(zoomPercent/100.0,zoomPercent/100.0);
+        if(PageBorder==null || ManuscriptScroll==null || FitMargins63==null)return;
+        bool fit=FitMargins63.IsChecked;
+        double scale=zoomPercent/100.0;
+        double gutter=fit?0:30;
+        if(fit)scale=FitScale63(scale,ManuscriptScroll.ViewportWidth,PageBorder.Width);
+        PageBorder.Margin=new Thickness(gutter,30,gutter,30);
+        PageBorder.LayoutTransform=new ScaleTransform(scale,scale);
         QueueCommentMarkers();
-        if(ZoomStatus!=null)ZoomStatus.Text=$"{zoomPercent:0}%";
+        if(ZoomStatus!=null)ZoomStatus.Text=$"{scale*100:0}%"+(fit?" · Fit":"");
     }
 
     void UpdateDocumentStats()
@@ -2795,6 +2813,7 @@ public partial class MainWindow : Window
     void ApplyPage()
     {
         PageBorder.Width=pageWidth;
+        ApplyZoom();
         PageBorder.MinHeight=pageHeight;
         PageBorder.Padding=pageMargins;
 

@@ -10,6 +10,7 @@ public static class UserProfileService
 
     public sealed class PortablePreferences
     {
+        public bool FitMargins { get; set; }
         public double ZoomPercent { get; set; }=100;
         public bool ExtendedMacrosEnabled { get; set; }
         public bool CompiledMacrosEnabled { get; set; }

@@ -17,6 +17,18 @@ public partial class MainWindow
             try{check();report.AppendLine("PASS: "+name);}
             catch(Exception ex){failures.Add(ex);report.AppendLine("FAIL: "+name+" — "+ex);}
         }
+        Test("View fitting and built-in Actions",()=>{
+            if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
+               FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");
+            ActionsRoot63.Items.Add(new MenuItem{Tag=new MacroMenuTag("Command",1)});
+            RemoveDynamicMacroItems(MainMenu.Items);
+            if(!MainMenu.Items.Contains(ActionsRoot63) || ActionsRoot63.Items.Count!=1)
+                throw new Exception("Actions lost its permanent command");
+            RefreshMacroMenus();
+            RefreshMacroMenus();
+            if(MainMenu.Items.OfType<MenuItem>().Count(i=>NormalisedMenuHeader(i.Header)=="Actions")!=1)
+                throw new Exception("Duplicate Actions menu");
+        });
         Test("Local variants, dates, units, names, repetition and exceptions",ConsistencyEngine62SelfTest.Verify);
         Test("Rich destinations, stale text, review tracking and one-step Undo",VerifyOccurrences62);
         Test("Document dictionary, local spelling, native and encrypted save and recovery",VerifyDictionary62);
