@@ -1,4 +1,4 @@
-# CtrlZed — Beta 63 release record and queue
+# CtrlZed — Beta 64 release record and queue
 
 Updated 29 December 2026.
 
@@ -368,3 +368,7 @@ Beta 55 Windows build, all functional regressions, packaging and publication pas
 ## Remaining queue
 
 The current [Coming Soon page](COMING-SOON.md) and remaining [language-intelligence backlog](https://github.com/martynwalker/CtrlZed/issues/17) remain separate. This release does not claim to deliver complete page-editing fidelity for fields/comments and advanced layout, broader online font-catalogues and variable-font support, experimental generated fonts, further SVG artwork support, Bitwarden integration or complete Word publishing fidelity.
+
+## Beta 64 candidate
+
+Check SVG export and reimport with a bold coloured title. Preview a long table with numbered items and a small table in its heading. Confirm the editor retains one heading.

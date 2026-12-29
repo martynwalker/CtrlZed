@@ -31,9 +31,13 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
 
+## Beta 64 candidate
+
+[SVG lettering and complex print headings](EDITING.md#beta-64) are ready for testing.
+
 ## Page editing and publishing fidelity
 
-Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables and tables with several row groups, headings containing lists or sub-tables, and closer agreement between the editing view and final pagination when headings repeat.
+Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables and tables with several row groups, and closer agreement between the editing view and final pagination when headings repeat.
 
 The reported floating-picture display behaviour in Page Editing remains a separate, explicitly deferred low-priority [issue #30](https://github.com/martynwalker/CtrlZed/issues/30). It should not be described as resolved by unrelated writing-tool work.
 
@@ -45,7 +49,7 @@ Natural-language font requests no longer belong to an entirely unimplemented Fon
 
 ## Further SVG artwork support
 
-Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for text, gradients, filters/effects and embedded images. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
+Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for multi-line or styled-span text, gradients, filters/effects and embedded images. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
 
 ## Password-manager integration
 

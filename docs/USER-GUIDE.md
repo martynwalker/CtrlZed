@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 63**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 64**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -115,3 +115,5 @@ Ordinary returned wording is inserted as text, not as a general Markdown documen
 ## Keeping the help current
 
 The GitHub pages are the maintained manual. Corrections to a page can be published without replacing the application; a new or changed menu command still needs an application release. Links to a particular release's source provide a historical snapshot, while these Help menu links use the current manual. The [Coming Soon page](COMING-SOON.md) records outstanding work; the [release record](NEXT-RELEASE.md) preserves delivery and acceptance history.
+
+[Export lettering, import SVG labels and repeat complex headings](EDITING.md#beta-64)

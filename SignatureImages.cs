@@ -139,6 +139,45 @@ public static class SignatureImages
         var alignment=(string?)root.Attribute("preserveAspectRatio")??"xMidYMid meet";
         var fit=ViewBoxTransform(viewBox.Value,width,height,alignment);
         canonical.SetAttributeValue("preserveAspectRatio",alignment.Trim());
+        int letters=0;
+        foreach(var label in elements.Where(e=>e.Name.LocalName=="text"))
+        {
+            if(label.HasElements || label.Attribute("x")==null || label.Attribute("y")==null ||
+               label.Attribute("font-size")==null || (letters+=label.Value.Length)>2048 ||
+               label.Value.IndexOfAny(new[]{'\n','\r','\t'})>=0)
+                throw new InvalidDataException("Use single-line SVG labels with x, y and font-size, or convert lettering to paths.");
+            var family=((string?)label.Attribute("font-family")??"Arial").Trim(' ','\'','"');
+            var font=Fonts.SystemFontFamilies.FirstOrDefault(f=>string.Equals(f.Source,family,StringComparison.OrdinalIgnoreCase))
+                ??throw new InvalidDataException("Install the SVG font or convert the lettering to paths.");
+            var weight=(string?)label.Attribute("font-weight") switch
+            {
+                null or "normal" or "400"=>FontWeights.Normal,
+                "bold" or "700"=>FontWeights.Bold,
+                _=>throw new InvalidDataException("Unsupported SVG font weight.")
+            };
+            var style=(string?)label.Attribute("font-style") switch
+            {
+                null or "normal"=>FontStyles.Normal,
+                "italic"=>FontStyles.Italic,
+                _=>throw new InvalidDataException("Unsupported SVG font style.")
+            };
+            var size=AttributeLength(label,"font-size",0);
+            if(size<=0 || size>4096)throw new InvalidDataException("Invalid SVG text size.");
+            var line=new FormattedText(label.Value,Invariant,FlowDirection.LeftToRight,
+                new Typeface(font,style,weight,FontStretches.Normal),size,Brushes.Black,1);
+            var shift=(string?)label.Attribute("text-anchor") switch
+            {
+                null or "start"=>0d,"middle"=>line.Width/2,"end"=>line.Width,
+                _=>throw new InvalidDataException("Unsupported SVG text anchor.")
+            };
+            var outline=line.BuildGeometry(new Point(AttributeLength(label,"x",0)-shift,AttributeLength(label,"y",0)-line.Baseline));
+            if(label.Attribute("d")!=null)throw new InvalidDataException("Unexpected SVG text path.");
+            foreach(var name in new[]{"x","y","font-size","font-family","font-weight","font-style","text-anchor"})
+                label.Attribute(name)?.Remove();
+            label.Name=label.Name.Namespace+"path";
+            label.RemoveNodes();
+            label.SetAttributeValue("d",Outline64(outline));
+        }
         var count=0;
         var content=ReadElement(root,Style.Default,canonical,true,ref count);
         if(count==0)throw new InvalidDataException("The SVG signature contains no visible paths or shapes.");
@@ -155,6 +194,14 @@ public static class SignatureImages
             throw new InvalidDataException("The SVG signature is too complex. Simplify its paths before importing it.");
         var bitmap=RenderBitmap(vector,width,height);
         return new SignatureAsset(bitmap,vector,svg,width,height);
+    }
+
+    internal static string Outline64(Geometry shape)
+    {
+        var data=PathGeometry.CreateFromGeometry(shape).ToString(Invariant);
+        if(data.StartsWith("F1") || data.StartsWith("F0"))data=data[2..].Trim();
+        if(string.IsNullOrWhiteSpace(data))throw new InvalidDataException("The lettering has no visible outline.");
+        return data;
     }
 
     static DrawingGroup ReadElement(XElement element,Style inherited,XElement canonical,bool root,ref int visibleCount)

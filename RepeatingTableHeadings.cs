@@ -21,7 +21,7 @@ internal static class RepeatingTableHeadings
         return copy;
     }
 
-    static TableRow CopyRow(TableRow source)
+    internal static TableRow CopyRow(TableRow source)
     {
         var row=Formatted(source,new TableRow());
         foreach(var c in source.Cells)
@@ -29,7 +29,53 @@ internal static class RepeatingTableHeadings
             var copy=Formatted(c,new TableCell{ColumnSpan=c.ColumnSpan,RowSpan=c.RowSpan,
                 BorderBrush=c.BorderBrush,BorderThickness=c.BorderThickness,Padding=c.Padding,
                 TextAlignment=c.TextAlignment,FlowDirection=c.FlowDirection});
-            foreach(var p in c.Blocks.Cast<Paragraph>())
+            CopyBlocks64(c.Blocks,copy.Blocks);
+            row.Cells.Add(copy);
+        }
+        return row;
+    }
+
+    static bool Supported64(Block block)=>block switch
+    {
+        Paragraph=>true,
+        List list=>list.ListItems.All(item=>item.Blocks.All(Supported64)),
+        Table nested=>nested.RowGroups.All(group=>group.Rows.All(row=>
+            row.Cells.All(cell=>cell.Blocks.All(Supported64)))),
+        _=>false
+    };
+
+    static void CopyBlocks64(BlockCollection source,BlockCollection target)
+    {
+        foreach(var block in source)
+        {
+            if(block is List list)
+            {
+                var clone=Formatted(list,new List{MarkerStyle=list.MarkerStyle,MarkerOffset=list.MarkerOffset,
+                    StartIndex=list.StartIndex,Margin=list.Margin,Padding=list.Padding,FlowDirection=list.FlowDirection,
+                    BorderBrush=list.BorderBrush,BorderThickness=list.BorderThickness,TextAlignment=list.TextAlignment});
+                target.Add(clone);
+                foreach(var item in list.ListItems)
+                {
+                    var child=Formatted(item,new ListItem{Margin=item.Margin,Padding=item.Padding,
+                        BorderThickness=item.BorderThickness,BorderBrush=item.BorderBrush});
+                    clone.ListItems.Add(child);
+                    CopyBlocks64(item.Blocks,child.Blocks);
+                }
+                continue;
+            }
+            if(block is Table nested)
+            {
+                var clone=Shell64(nested);
+                target.Add(clone);
+                foreach(var group in nested.RowGroups)
+                {
+                    var child=Formatted(group,new TableRowGroup());
+                    clone.RowGroups.Add(child);
+                    foreach(var row in group.Rows)child.Rows.Add(CopyRow(row));
+                }
+                continue;
+            }
+            if(block is Paragraph p)
             {
                 var q=Formatted(p,new Paragraph{Margin=p.Margin,Padding=p.Padding,
                     BorderThickness=p.BorderThickness,BorderBrush=p.BorderBrush,
@@ -37,7 +83,7 @@ internal static class RepeatingTableHeadings
                     LineHeight=p.LineHeight,LineStackingStrategy=p.LineStackingStrategy,
                     IsHyphenationEnabled=p.IsHyphenationEnabled,KeepTogether=p.KeepTogether,
                     KeepWithNext=p.KeepWithNext,MinOrphanLines=p.MinOrphanLines,MinWidowLines=p.MinWidowLines});
-                copy.Blocks.Add(q);
+                target.Add(q);
                 // Preserve rich runs and inline pictures. Page-dependent
                 // fields need fresh markers in each repeated paragraph.
                 using var stream=new MemoryStream();
@@ -46,9 +92,7 @@ internal static class RepeatingTableHeadings
                 new TextRange(q.ContentStart,q.ContentEnd).Load(stream,DataFormats.XamlPackage);
                 MainWindow.CopyHeadingFields61(p,q);
             }
-            row.Cells.Add(copy);
         }
-        return row;
     }
 
     // A row and every subsequent row linked by a vertical merge must
@@ -80,11 +124,11 @@ internal static class RepeatingTableHeadings
         int n=TableDetails.HeadingCount(table);
         var rows=table.RowGroups[0].Rows;
         if(n<=0 || n>=rows.Count)return 0;
-        // Some imported headings contain other tables, lists or merges
+        // Some imported headings contain unsupported blocks or merges
         // extending into the body. Leave these intact rather than copying
         // body text into a heading or preventing the document from printing.
         for(int i=0;i<n;i++)
-            if(rows[i].Cells.Any(c=>i+c.RowSpan>n || c.Blocks.Any(b=>b is not Paragraph)))return 0;
+            if(rows[i].Cells.Any(c=>i+c.RowSpan>n || c.Blocks.Any(b=>!Supported64(b))))return 0;
         return n;
     }
 
@@ -188,14 +232,20 @@ internal static class RepeatingTableHeadings
             Margin=new Thickness(0),Padding=new Thickness(0)});
     }
 
-    static Table Continue(FlowDocument doc,Table table,int n,int split)
+    static Table Shell64(Table table)
     {
-        var rows=table.RowGroups[0].Rows;
         var next=Formatted(table,new Table{Margin=table.Margin,Padding=table.Padding,
             CellSpacing=table.CellSpacing,BorderThickness=table.BorderThickness,BorderBrush=table.BorderBrush,
             TextAlignment=table.TextAlignment,FlowDirection=table.FlowDirection,LineHeight=table.LineHeight,
             LineStackingStrategy=table.LineStackingStrategy,IsHyphenationEnabled=table.IsHyphenationEnabled});
         foreach(var col in table.Columns)next.Columns.Add(new TableColumn{Width=col.Width,Background=col.Background});
+        return next;
+    }
+
+    static Table Continue(FlowDocument doc,Table table,int n,int split)
+    {
+        var rows=table.RowGroups[0].Rows;
+        var next=Shell64(table);
         var group=Formatted(table.RowGroups[0],new TableRowGroup());
         next.RowGroups.Add(group);
         for(int i=0;i<n;i++)group.Rows.Add(CopyRow(rows[i]));

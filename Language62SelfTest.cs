@@ -43,6 +43,26 @@ public partial class MainWindow
             if(MainMenu.Items.OfType<MenuItem>().Count(i=>NormalisedMenuHeader(i.Header)=="Actions")!=1)
                 throw new Exception("Duplicate Actions menu");
         });
+        Test("Repeat list and nested table in print heading",()=>{
+            var outer=new TableRow();
+            var cell=new TableCell();
+            outer.Cells.Add(cell);
+            var list=new List{MarkerStyle=TextMarkerStyle.Decimal,StartIndex=3};
+            list.ListItems.Add(new ListItem(new Paragraph(new Run("First"))));
+            cell.Blocks.Add(list);
+            var nested=new Table();
+            var group=new TableRowGroup();
+            nested.RowGroups.Add(group);
+            var row=new TableRow();
+            group.Rows.Add(row);
+            row.Cells.Add(new TableCell(new Paragraph(new Run("Inner"))));
+            cell.Blocks.Add(nested);
+            var clone=RepeatingTableHeadings.CopyRow(outer).Cells[0];
+            if(clone.Blocks.FirstBlock is not List numbered || numbered.StartIndex!=3 ||
+               clone.Blocks.LastBlock is not Table child || child==nested ||
+               !new TextRange(child.ContentStart,child.ContentEnd).Text.Contains("Inner"))
+                throw new Exception("Lost heading content");
+        });
         Test("Local variants, dates, units, names, repetition and exceptions",ConsistencyEngine62SelfTest.Verify);
         Test("Rich destinations, stale text, review tracking and one-step Undo",VerifyOccurrences62);
         Test("Document dictionary, local spelling, native and encrypted save and recovery",VerifyDictionary62);

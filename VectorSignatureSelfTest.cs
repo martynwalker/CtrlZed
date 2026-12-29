@@ -187,6 +187,10 @@ public partial class MainWindow
         }
 
         const string evenOdd="<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path fill='#000000' fill-rule='evenodd' d='M0 0H40V40H0Z M10 10H30V30H10Z'/></svg>";
+        var label=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'><text x='100' y='35' font-size='24' font-family='Arial' text-anchor='middle' font-weight='bold'>Beta 64</text></svg>");
+        if(label.Svg==null || !label.Svg.Contains("path") || label.Svg.Contains("<text"))
+            throw new Exception("SVG label was not outlined");
+        SignatureImages.FromSvg(label.Svg);
         var hole=SignatureImages.FromSvg(evenOdd);
         var solid=SignatureImages.FromSvg(evenOdd.Replace(" fill-rule='evenodd'",""));
         RequireVector(SignaturePixel(RenderSignatureDrawing(hole.Vector!,80,80),40,40).A<10 &&
