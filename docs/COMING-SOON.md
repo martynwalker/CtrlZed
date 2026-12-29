@@ -27,9 +27,9 @@ These capabilities have moved beyond their earlier Coming Soon descriptions:
 
 Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme assistance are also already implemented. See [Language Assistance](LANGUAGE-ASSISTANCE.md) and [Word Choice & Poetry](WORD-CHOICE-POETRY.md).
 
-## In Beta 63 testing
+## Accepted in Beta 63
 
-[Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) await Windows acceptance.
+[Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
 
 ## Page editing and publishing fidelity
 

@@ -4,7 +4,7 @@ Updated 29 December 2026.
 
 ## Baselines and acceptance
 
-[Beta 62 (0.62.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.62.0-beta.62) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 18 December 2026. [Download Beta 62 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.62.0-beta.62/CtrlZed-0.62.0-beta.62-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.62.0-beta.62/CtrlZed-0.62.0-beta.62-win-x64.sha256).
+[Beta 63 (0.63.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.63.0-beta.63) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 29 December 2026. [Download Beta 63 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.63.0-beta.63/CtrlZed-0.63.0-beta.63-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.63.0-beta.63/CtrlZed-0.63.0-beta.63-win-x64.sha256).
 
 Select a passage and choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
 
@@ -54,7 +54,7 @@ The [Windows checks](https://github.com/martynwalker/CtrlZed/actions/runs/485132
 
 [Beta 56 (0.56.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.56.0-beta.56) was the preceding development build. The [Windows checks, packaging and publication](https://github.com/martynwalker/CtrlZed/actions/runs/47382492211) passed on source `bc40fe13319e5963360c8c913768c6eef6b0e94f`.
 
-## Beta 63 candidate checks
+## Beta 63 acceptance checks
 
 1. Start with a fresh profile. Open Actions → Manage Macros, restart, then add and remove the last assigned action. Confirm the menu remains. Check an existing profile for duplicate entries.
 2. Select 125%, enable Fit and narrow the window. Open and close Navigation and Review panes. Check both editing modes and landscape paper. Widen the window and confirm 125% returns.
