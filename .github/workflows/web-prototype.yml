@@ -18,6 +18,7 @@ jobs:
         working-directory: web
         run: python test.py
       - name: Run mobile WebKit check
+        if: ${{ !cancelled() }}
         working-directory: web
         run: |
           python -m playwright install --with-deps webkit
