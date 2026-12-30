@@ -4,11 +4,11 @@
 <title>CtrlZed Web · Editing room</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f4f5;color:#1b3241;font:15px/1.5 system-ui,sans-serif}header{background:#132f40;color:white}header div,main{width:min(1220px,94%);margin:auto}header div,nav,.row,footer,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header div{padding:16px 0}header strong{font: bold 26px Georgia}header span{color:#9ce7cf;margin-right:auto}h1{font:36px Georgia;margin:0 0 5px}h2{font:600 17px system-ui;margin:0 auto 0 0}nav{margin:30px 0 18px;justify-content:space-between}p{margin:0 0 12px}nav p{margin:0;color:#4b6270}button,select{font:inherit;border:1px solid #cfd9de;background:white;color:inherit;border-radius:6px;padding:7px 11px;cursor:pointer}button:hover,select:hover{background:#e4f4ef}button:disabled{opacity:.5;cursor:default}button.primary{background:#086755;color:white;border-color:transparent}button.primary:hover{background:#064b40}:focus-visible{outline:3px solid #4596c3;outline-offset:1px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}ctrlzed-editor{display:block;background:white;border:1px solid #d3dde0;border-radius:12px;min-width:0;overflow:hidden;box-shadow:0 5px 18px #16374c08}.row,footer{padding:15px 18px}.tools{border-block:1px solid #dfe6e9;padding:8px 12px;gap:3px;background:#f8fafb}.tools button,.tools select{padding:5px 8px;background:transparent;border:1px solid transparent}.tools button:hover,.tools select{border-color:#cedbde;background:white}.tools button[aria-pressed=true]{background:#d3ece6}.tools select{margin-right:6px}article{min-height:290px;max-height:55vh;overflow:auto;overflow-wrap:anywhere;padding:26px;font:12pt/1.6 Georgia;outline:none}article:focus{box-shadow:inset 3px 0 #148672}article a{color:#006b8b}footer{border-top:1px solid #dde6e8}small,output,footer,.files{font-size:13px}output{color:#096551}footer small{margin-right:auto}.files>div{display:flex;gap:6px;align-items:center;padding:5px 16px;overflow-wrap:anywhere}.files button{padding:4px}.files button:first-child{margin-right:auto;text-align:left}.notice{background:#fff3d7;color:#6a4516;padding:12px 18px}.notice:empty{display:none}.notice p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:auto}aside{margin:20px 0;padding:20px 22px;border-left:4px solid #148672;background:#e3eeec}aside p{margin:5px 0}details{margin:14px 0 30px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px}label{cursor:pointer}input{accent-color:#086755}header small{color:#d3e3eb} @media(max-width:780px){.pair{grid-template-columns:1fr}h1{font-size:29px}article{min-height:180px;padding:18px}.tools button{min-height:38px}header small{width:100%}nav{margin-top:18px}}
-article font[size="1"]{font-size:9pt}article font[size="2"]{font-size:10pt}article font[size="3"]{font-size:12pt}article font[size="4"]{font-size:14pt}article font[size="5"]{font-size:16pt}article font[size="6"]{font-size:18pt}article font[size="7"]{font-size:24pt}</style>
-<header><div><strong>CtrlZed</strong><span>Web · Prototype 01</span><small>Offline test · Data lasts until this page closes or reloads</small></div></header>
-<main><nav><div><h1>Editing room</h1><p>Two independent views of the same idea</p></div><label><input id="offline" type="checkbox"> Simulate save failure</label></nav>
-<div class="pair"><ctrlzed-editor data-name="Editor A"></ctrlzed-editor><ctrlzed-editor data-name="Editor B"></ctrlzed-editor></div>
-<aside><strong>Try a conflicting edit</strong><p>Change the title in A and save. Type a different title in B and save. Compare the saved version with your draft. Reload B to accept A, or reconcile the text before saving again.</p><p>Use disposable files only. Attachments stay in memory. Export downloads the text, formatting and file references as JSON, without the attachment contents.</p></aside>
+article font[size="1"]{font-size:9pt}article font[size="2"]{font-size:10pt}article font[size="3"]{font-size:12pt}article font[size="4"]{font-size:14pt}article font[size="5"]{font-size:16pt}article font[size="6"]{font-size:18pt}article font[size="7"]{font-size:24pt}.options{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.options button{margin-left:auto}button,select{touch-action:manipulation}article{white-space:pre-wrap}ctrlzed-editor [hidden]{display:none!important}@media(max-width:780px){.tools button,.tools select,footer button{min-height:44px}.options button{margin-left:0}article{padding:16px;font-size:16px}.tools{padding:6px;position:sticky;top:0}.files button{min-width:0;overflow-wrap:anywhere}.options select{font-size:16px}}</style>
+<header><div><strong>CtrlZed</strong><span>Web · Prototype 02</span><small>Local workspace · Saved in this browser only</small></div></header>
+<main><nav><div><h1>Editing room</h1><p>TDF Ideas sample · No connection to production</p></div><label><input id="offline" type="checkbox"> Simulate save failure</label></nav>
+<div class="options"><label>Document <select id="field"><option value="notes">Notes and links</option><option value="comment">Comment</option></select></label><label><input type="checkbox" id="viewer"> Read-only B</label><button id="clear">Reset this sample</button></div><div class="pair"><ctrlzed-editor data-name="Editor A"></ctrlzed-editor><ctrlzed-editor data-name="Editor B"></ctrlzed-editor></div>
+<aside><strong>Try a conflicting edit</strong><p>Change the title in A and save. Type a different title in B and save. Compare the saved version with your draft. Reload B to accept A, or reconcile the text before saving again.</p><p>Use disposable files only. Saved notes and files persist locally. Keep the same browser profile and file location. Export downloads the text, formatting and file references as JSON, without the attachment contents.</p></aside>
 <details><summary>Inspect saved document · <span id="version"></span></summary><pre></pre></details>
 </main>
 <script>
@@ -19,22 +19,53 @@ const valid=s=>{try{const u=new URL(s);return ['http:','https:'].includes(u.prot
 function download(blob,name){
  const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-const host={
- revision:1,
- value:{schema:'ctrlzed.richtext',version:1,paragraphs:[
+const field=document.querySelector('#field'),viewer=document.querySelector('#viewer');
+const options=new URLSearchParams(location.search);
+const key=options.get('field')==='comment'?'comment':'notes';
+field.value=key;viewer.checked=options.has('viewer');
+function switchView(){location.search='?field='+field.value+(viewer.checked?'&viewer=1':'')}
+field.onchange=viewer.onchange=switchView;
+const initial=key==='notes'?{schema:'ctrlzed.richtext',version:1,paragraphs:[
  {runs:[{text:'Platform shelter',bold:true,sizePt:16}]},
  {runs:[{text:'Check the roof clearance ',italic:true},{text:'against the drawing',href:'https://example.org/drawings/shelter'},{text:' before adding the fascia.'}]},
- {runs:[{text:'Allow room for the station name and a lamp above the entrance.'}]}],attachments:[]},
- files:new Map(),
- load(){return {revision:this.revision,value:JSON.parse(JSON.stringify(this.value))}},
- save(rev,value,files){
-  if(document.querySelector('#offline').checked)return 'offline';
-  if(rev!==this.revision)return 'conflict';
-  this.files=new Map(value.attachments.map(a=>[a.id,files.get(a.id)]));
-  this.value=value;this.revision++;this.inspect();return 'ok'
- },
- inspect(){document.querySelector('#version').textContent='Revision '+this.revision;document.querySelector('pre').textContent=JSON.stringify(this.value,null,2)}
+ {runs:[{text:'Allow room for the station name and a lamp above the entrance.'}]}],attachments:[]}:{schema:'ctrlzed.richtext',version:1,paragraphs:[{runs:[{text:'Please check the fascia against the plan.'}]}],attachments:[]};
+function database(){
+ return new Promise((ok,fail)=>{
+  const req=indexedDB.open('CtrlZedWebPrototype02',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('documents');
+  req.onerror=()=>fail(req.error);req.onsuccess=()=>ok(req.result)
+ })
+}
+async function transaction(write,operation){
+ const db=await database();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('documents',write?'readwrite':'readonly'),store=tx.objectStore('documents');
+  let result;tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error||Error('Storage unavailable'));
+  const req=store.get(key);
+  req.onsuccess=()=>{try{result=operation(req.result||{revision:1,value:initial,files:new Map()},store)}catch(e){tx.abort();reject(e)}}
+ })}finally{db.close()}
+}
+const host={
+ inspect(record){this.revision=record.revision;this.value=record.value;document.querySelector('#version').textContent='Revision '+record.revision;document.querySelector('pre').textContent=JSON.stringify(record.value,null,2)},
+ async load(){const record=await transaction(false,r=>r);this.inspect(record);return record},
+ async save(rev,value,files){
+  if(document.querySelector('#offline').checked)throw Error('Simulated save failure');
+  const result=await transaction(true,(r,store)=>{
+    if(r.revision!==rev)return {conflict:true,...r};
+    const record={revision:rev+1,value,files:new Map(value.attachments.map(a=>[a.id,files.get(a.id)]))};
+    store.put(record,key);return record
+  });
+  this.inspect(result);return result
+ }
 };
+document.querySelector('#clear').onclick=async()=>{
+ if(!confirm('Remove saved edits and files for this sample and restore the original?'))return;
+ try{await transaction(true,(r,store)=>store.put({revision:r.revision+1,value:initial,files:new Map()},key));location.reload()}catch(e){alert(e.message)}
+};
+for(const editor of document.querySelectorAll('ctrlzed-editor')){
+ const locked=viewer.checked&&editor.dataset.name==='Editor B';
+ editor.adapter={readOnly:locked,load:()=>host.load(),save:(...args)=>locked?Promise.reject(Error('Read-only')):host.save(...args)}
+}
 function render(box,value){
  box.replaceChildren();
  for(const para of value.paragraphs){
@@ -72,7 +103,8 @@ function read(box,attachments){
 }
 class CtrlZedEditor extends HTMLElement{
  connectedCallback(){
- const name=this.dataset.name;
+ if(this.mounted)return;this.mounted=true;
+ const adapter=this.adapter,locked=!!adapter.readOnly,name=this.dataset.name||'Editor';
  this.innerHTML='<div class="row"><h2></h2><output aria-live="polite"></output></div><div class="tools" role="group" aria-label="Formatting"></div><article contenteditable="true" role="textbox" aria-multiline="true"></article><div class="files"></div><div class="notice" role="status"></div><footer><small></small><label><input type="checkbox"> Auto</label></footer>';
  const q=s=>this.querySelector(s),box=q('article'),tools=q('.tools'),status=q('output'),note=q('.notice'),foot=q('footer'),auto=q('input');
  q('h2').textContent=name;box.setAttribute('aria-label',name);
@@ -95,31 +127,47 @@ class CtrlZedEditor extends HTMLElement{
   const r=document.createRange();r.selectNodeContents(box);r.collapse(false);
   getSelection().removeAllRanges();getSelection().addRange(r);change()
  }
- function change(){dirty=true;status.textContent='Unsaved · r'+rev;counts();schedule()}
+ let serial=0,busy=false,queued=false,ready=false;
+ function change(){serial++;dirty=true;status.textContent='Unsaved · r'+rev;counts();schedule()}
  function drawFiles(){
   const area=q('.files');area.replaceChildren();
   for(const f of attachments){
    const row=el('div');area.append(row);
    button(row,f.name+' · '+Math.ceil(f.sizeBytes/1024)+' KB',()=>download(files.get(f.id),f.name));
-   button(row,'Remove',()=>{attachments=attachments.filter(a=>a.id!==f.id);files.delete(f.id);drawFiles();change()})
+   if(!locked)button(row,'Remove',()=>{attachments=attachments.filter(a=>a.id!==f.id);files.delete(f.id);drawFiles();change()})
   }
  }
- function load(){
-  clearTimeout(timer);const snapshot=host.load();rev=snapshot.revision;attachments=snapshot.value.attachments;files=new Map(host.files);
-  render(box,snapshot.value);history=[];cursor=0;record();range=null;dirty=blocked=false;note.replaceChildren();drawFiles();counts();status.textContent='Saved · r'+rev
+ async function load(){
+  if(busy)return;
+  busy=true;clearTimeout(timer);thisPanel.inert=true;status.textContent='Loading…';
+  try{
+   const snapshot=await adapter.load();
+   if(snapshot.value.schema!=='ctrlzed.richtext'||snapshot.value.version!==1)throw Error('Unsupported document format');
+   rev=snapshot.revision;attachments=snapshot.value.attachments.slice();files=new Map(snapshot.files);
+   render(box,snapshot.value);history=[];cursor=0;record();range=null;dirty=blocked=false;note.replaceChildren();drawFiles();counts();
+   ready=true;status.textContent=(locked?'Read-only':'Saved')+' · r'+rev;
+  }catch(error){status.textContent='Load failed';note.textContent=error.message+' · Check browser storage and retry.'}
+  finally{thisPanel.inert=false;busy=false;box.contentEditable=String(ready&&!locked);thisPanel.dataset.ready=String(ready)}
  }
  function reload(){if(!dirty||confirm('Discard this draft and load the latest saved revision?'))load()}
- function save(){
-  clearTimeout(timer);if(!dirty)return;
-  const result=host.save(rev,read(box,attachments),files);note.replaceChildren();
-  if(result==='ok'){dirty=blocked=false;rev=host.revision;status.textContent='Saved · r'+rev;return}
-  blocked=true;
-  if(result==='offline'){status.textContent='Unsaved';note.append(el('p','Save failed. Your draft is intact. Turn off the failure simulation and retry.'));button(note,'Retry',save);return}
-  const latest=host.load();status.textContent='Conflict · draft retained';
-  note.append(el('strong','Saved revision '+latest.revision),el('p',latest.value.paragraphs.map(p=>p.runs.map(r=>r.text).join('')).join('\n')+'\nFiles: '+(latest.value.attachments.map(a=>a.name).join(', ')||'none')));
-  button(note,'Reload saved',reload);
-  button(note,'Use reconciled draft',()=>{if(confirm('Replace revision '+latest.revision+' with this draft, including its file list?')){rev=latest.revision;save()}})
+ async function save(){
+  if(locked||!ready||!dirty)return;
+  if(busy){queued=true;return}
+  clearTimeout(timer);busy=true;const stamp=serial;status.textContent='Saving…';note.replaceChildren();
+  try{
+   const latest=await adapter.save(rev,read(box,attachments),new Map(files));
+   if(!latest.conflict){
+    rev=latest.revision;dirty=stamp!==serial;blocked=false;
+    status.textContent=(dirty?'Unsaved':'Saved')+' · r'+rev;return
+   }
+   blocked=true;status.textContent='Conflict · draft retained';
+   note.append(el('strong','Saved revision '+latest.revision),el('p',latest.value.paragraphs.map(p=>p.runs.map(r=>r.text).join('')).join('\n')+'\nFiles: '+(latest.value.attachments.map(a=>a.name).join(', ')||'none')));
+   button(note,'Reload saved',reload);
+   button(note,'Use reconciled draft',()=>{if(confirm('Replace revision '+latest.revision+' with this draft, including its file list?')){rev=latest.revision;save()}})
+  }catch(error){blocked=true;status.textContent='Unsaved';note.append(el('p',error.message+'. Your draft is intact. Check storage or disable failure simulation.'));button(note,'Retry',save)}
+  finally{busy=false;const retry=queued;queued=false;if(!blocked&&retry&&dirty)save();else schedule()}
  }
+ const thisPanel=this;
  auto.onchange=schedule;
  box.oninput=()=>{record();change()};
  box.onbeforeinput=e=>{if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();step(e.inputType==='historyUndo'?-1:1)}};
@@ -168,7 +216,7 @@ class CtrlZedEditor extends HTMLElement{
   if(!url)return cmd('unlink');if(!valid(url))return alert('Enter an HTTP or HTTPS address without login details.');cmd('createLink',valid(url))
  }
  button(tools,'Link',link);button(tools,'Undo',()=>step(-1));button(tools,'Redo',()=>step(1));
- box.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();step(e.shiftKey||e.key.toLowerCase()==='y'?1:-1);return}if((e.ctrlKey||e.metaKey)&&['k','s'].includes(e.key.toLowerCase())){e.preventDefault();e.key.toLowerCase()==='k'?link():save()}};
+ box.onkeydown=e=>{if(locked)return;if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();step(e.shiftKey||e.key.toLowerCase()==='y'?1:-1);return}if((e.ctrlKey||e.metaKey)&&['k','s'].includes(e.key.toLowerCase())){e.preventDefault();e.key.toLowerCase()==='k'?link():save()}};
  const picker=el('input');picker.type='file';picker.multiple=true;picker.accept='.pdf,.docx,.jpg,.jpeg,.png';picker.hidden=true;tools.append(picker);
  button(tools,'Attach',()=>picker.click());
  picker.onchange=()=>{for(const f of picker.files){
@@ -176,10 +224,10 @@ class CtrlZedEditor extends HTMLElement{
   const id=crypto.randomUUID();files.set(id,f);attachments.push({id,name:f.name,sizeBytes:f.size,mediaType:f.type});drawFiles();change()
  }picker.value=''};
  button(foot,'Reload',reload);button(foot,'Export',()=>download(new Blob([JSON.stringify(read(box,attachments),null,2)],{type:'application/json'}),name+'.json'));
- button(foot,'Save',save).className='primary';
+ if(!locked)button(foot,'Save',save).className='primary';else{tools.hidden=true;auto.parentElement.hidden=true}
  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
- load();
+ this.reload=reload;load();
  }
 }
-customElements.define('ctrlzed-editor',CtrlZedEditor);host.inspect();
+customElements.define('ctrlzed-editor',CtrlZedEditor);
 </script></html>

@@ -17,7 +17,16 @@ jobs:
       - name: Test standalone editor in Chrome
         working-directory: web
         run: python test.py
+      - name: Run mobile WebKit check
+        working-directory: web
+        run: |
+          python -m playwright install --with-deps webkit
+          python mobile.py
       - uses: actions/upload-artifact@v7
         with:
-          name: CtrlZed-Web-Prototype-01
-          path: web/CtrlZed-Web.html
+          name: CtrlZed-Web-Prototype-02
+          path: |
+            web/CtrlZed-Web.html
+            web/ctrlzed-editor.js
+            web/ctrlzed-editor.css
+            web/README.md

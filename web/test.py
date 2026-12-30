@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect
 from pathlib import Path
 from shutil import which
 with sync_playwright() as pw:
@@ -7,13 +8,17 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e:print('ERROR',e))
  page.on('dialog',lambda d:d.accept())
  page.goto(Path('CtrlZed-Web.html').resolve().as_uri())
+ def ready():expect(page.locator('ctrlzed-editor[data-ready=true]')).to_have_count(2)
+ ready()
  a,c=page.locator('ctrlzed-editor').all()
  x,y=a.locator("article"),c.locator("article")
  def append(e,v):
   e.click();page.keyboard.press("Control+End");page.keyboard.type(v)
- def click(e,v):e.get_by_text(v,exact=True).first.click()
+ def click(e,v):
+  e.get_by_text(v,exact=True).first.click()
+  if v in ('Save','Reload saved','Retry'):expect(e.locator('output')).not_to_contain_text('…')
  append(x,' A');append(y,' B');click(a,'Undo');assert not x.inner_text().endswith(' A') and y.inner_text().endswith(' B')
- page.reload()
+ page.reload();ready()
  append(x,' A')
  a.locator('input[type=file]').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'test'})
  click(a,'Save');append(y,' B');click(c,'Save')
@@ -40,4 +45,13 @@ with sync_playwright() as pw:
  assert dl.value.suggested_filename.endswith('.json')
  print('attachments, independent undo, conflicts, retry, formatting, paste, autosave and JSON passed')
  page.set_viewport_size({'width':375,'height':810});assert page.evaluate('document.body.scrollWidth')<=375
+ page.reload();ready()
+ assert ' OK' in x.inner_text() and 'test.pdf' in a.inner_text()
+ with page.expect_download() as attached:a.locator('.files button').first.click()
+ assert attached.value.path().read_bytes()==b'test'
+ page.locator('#viewer').check();page.wait_for_url('**/*viewer=1');ready()
+ assert y.get_attribute('contenteditable')=='false' and c.locator('.tools').is_hidden()
+ page.locator('#field').select_option('comment');page.wait_for_url('**/*field=comment*');ready()
+ assert 'fascia' in x.inner_text() and 'test.pdf' not in a.inner_text()
+ print('IndexedDB reopen, byte verification, read-only view and record boundaries passed')
  b.close()
