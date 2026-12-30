@@ -75,6 +75,7 @@ internal sealed record ReviewEntry(ReviewKind Kind,int Start,int End,string Text
 {
     public string Id {get;init;}=Guid.NewGuid().ToString("N");
     public bool Resolved {get;init;}
+    public string NoteStyle {get;init;}="";
     public ReviewReply[] Replies {get;init;}=Array.Empty<ReviewReply>();
     public ReviewSpan[] Before {get;init;}=Array.Empty<ReviewSpan>();
     public ReviewSpan[] After {get;init;}=Array.Empty<ReviewSpan>();

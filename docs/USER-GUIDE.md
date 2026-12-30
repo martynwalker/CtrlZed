@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 66**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 67**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -131,3 +131,5 @@ SVG signature import accepts local linear and radial gradients for fills and str
 [Find comments and mentions](REVIEW.md#local-mentions) or [check repeating table headings](EDITING.md#beta-64).
 
 SVG signature import accepts base64 PNG and JPEG data in image elements, centred or stretched. Up to 16 images may share eight million pixels within the existing SVG size limit. Each dimension is limited to 4,096 pixels. Linked files and remote images remain unsupported.
+
+[Format comments and replies or print a filtered review report](REVIEW.md#formatted-comments-and-reports)

@@ -69,7 +69,7 @@ CtrlZed declines some files with broken reply links, incomplete move pairs or st
 
 ## Scope and limitations
 
-Tracking covers the main manuscript. Paragraph and page layout, table structure, pictures, rich formatting inside comments, mentions, revisions in headers or footers and moves spanning paragraph marks are outside this release. A link's appearance and its destination are separate. Restoring deleted formatting does not restore a deleted hyperlink address.
+Tracking covers the main manuscript. Paragraph and page layout, table structure, pictures, advanced comment styles, Word account mentions, revisions in headers or footers and moves spanning paragraph marks are outside this release. A link's appearance and its destination are separate. Restoring deleted formatting does not restore a deleted hyperlink address.
 
 Edits affecting several passages at once can appear as one larger replacement. Check paragraph breaks carefully, especially in lists and tables. You can display field values during review. Rejecting a change switches back to field codes for accurate placement.
 
@@ -78,3 +78,9 @@ Edits affecting several passages at once can appear as one larger replacement. C
 In a comment or reply, choose a reviewer or type a name and press **Insert @mention**. You can also type @John or @[Mary Smith]. These are ordinary text and send no notifications. They do not create Word account links.
 
 Choose **Review → Find Comments and Mentions**. Search by message or author, narrow the results by mentioned name and thread status, then double-click a message to go to that comment or reply.
+
+## Formatted comments and reports
+
+Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. CtrlZed saves these three styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Colours, pictures, links and inherited Word styles are outside this support.
+
+Choose **Review → Find Comments and Mentions**, narrow the results and choose **Save printable report**. Open the HTML file in a browser and press Ctrl+P to print or save a PDF. The report contains only matching messages, grouped by thread number, with author, status and available UTC dates. It omits the manuscript. The report is a separate unencrypted file even if the source is password-protected.

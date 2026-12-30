@@ -34,6 +34,16 @@ public partial class MainWindow
             if(table.RowGroups.Count!=1 || !table.RowGroups[0].Rows.SequenceEqual(expected) || TableDetails.HeadingCount(table)!=1)
                 throw new Exception("Print rows reordered");
         });
+        Test("Comment runs, local mentions and safe report rendering",()=>{
+            var para=new Paragraph();
+            CommentStyle67.Populate(para.Inlines,"@Jo <&","123047");
+            var saved=CommentStyle67.Read(new FlowDocument(para));
+            if(saved.Text!="@Jo <&" || saved.Mask!="123047")throw new Exception("Formatting lost");
+            var note=new ReviewEntry(ReviewKind.Comment,0,2,saved.Text,"<Pat>",DateTime.MinValue){NoteStyle=saved.Mask};
+            var html=Report67(new[]{new Note66(note,null,note.Author,note.Text,Tags66(note.Text))});
+            if(!html.Contains("&lt;Pat&gt;")||!html.Contains("<strong>@</strong>")||!html.Contains("&amp;")||html.Contains("<Pat>"))
+                throw new Exception("Report formatting or escaping");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

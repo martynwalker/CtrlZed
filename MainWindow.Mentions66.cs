@@ -25,6 +25,36 @@ public partial class MainWindow
         }
     }
 
+    static string Report67(IEnumerable<Note66> messages)
+    {
+        var html=new System.Text.StringBuilder("""
+            <!doctype html><html lang="en-GB"><meta charset="utf-8"><title>CtrlZed review</title>
+            <style>@page{size:A4;margin:18mm}body{font:11pt/1.5 Segoe UI,sans-serif;color:#20354a;max-width:46em;margin:auto}
+            article{border-top:1px solid #a8bac6;break-inside:avoid;padding:1em 0}h2{font-size:11pt;margin:0}
+            p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.5em 0}small{color:#475c71}</style>
+            <body><h1>Comments and replies</h1>
+            """);
+        var ids=new Dictionary<string,int>();
+        foreach(var n in messages)
+        {
+            if(!ids.ContainsKey(n.Root.Id))ids[n.Root.Id]=ids.Count+1;
+            var date=n.Reply?.Utc??n.Root.Utc;
+            html.Append("<article><small>Thread ").Append(ids[n.Root.Id]).Append(n.Root.Resolved?" · Resolved":" · Open")
+                .Append(n.Reply==null?" · Comment":" · Reply").Append(date==DateTime.MinValue?"":date.ToUniversalTime().ToString(" · dd MMM yyyy HH:mm 'UTC'",System.Globalization.CultureInfo.InvariantCulture))
+                .Append("</small><h2>").Append(System.Net.WebUtility.HtmlEncode(n.Author)).Append("</h2><p>");
+            foreach(var (text,bits) in CommentStyle67.Parts(n.Text,n.Reply?.NoteStyle??n.Root.NoteStyle))
+            {
+                var safe=System.Net.WebUtility.HtmlEncode(text);
+                if((bits&1)!=0)safe="<strong>"+safe+"</strong>";
+                if((bits&2)!=0)safe="<em>"+safe+"</em>";
+                if((bits&4)!=0)safe="<u>"+safe+"</u>";
+                html.Append(safe);
+            }
+            html.Append("</p></article>");
+        }
+        return html.Append("</body></html>").ToString();
+    }
+
     void FindNotes66()
     {
         var rows=Notes66().ToArray();
@@ -45,7 +75,10 @@ public partial class MainWindow
         var go=new Button{Content="Go to message",IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right,Padding=new Thickness(12,5,12,5)};
         void Put(UIElement item,Dock edge){DockPanel.SetDock(item,edge);panel.Children.Add(item);}
         Put(new TextBlock{Text="Search comments and replies by author or text"},Dock.Top);
-        Put(search,Dock.Top);Put(bar,Dock.Top);Put(go,Dock.Bottom);Put(detail,Dock.Bottom);panel.Children.Add(list);
+        Put(search,Dock.Top);Put(bar,Dock.Top);var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
+        var report=new Button{Content="Save printable report…",Margin=new Thickness(0,0,10,0),Padding=go.Padding};
+        actions.Children.Add(report);actions.Children.Add(go);
+        Put(actions,Dock.Bottom);Put(detail,Dock.Bottom);panel.Children.Add(list);
         void Filter()
         {
             var q=search.Text.Trim();
@@ -53,10 +86,16 @@ public partial class MainWindow
                 (person.SelectedIndex==0 || (person.SelectedIndex==1?n.Tags.Length>0:n.Tags.Contains(((string)person.SelectedItem)[1..],StringComparer.OrdinalIgnoreCase))) &&
                 (n.Text.Contains(q,StringComparison.OrdinalIgnoreCase)||n.Author.Contains(q,StringComparison.OrdinalIgnoreCase))).ToArray();
             list.ItemsSource=matches;list.SelectedIndex=matches.Length>0?0:-1;
-            go.IsEnabled=matches.Length>0;count.Text=matches.Length+" of "+rows.Length;
+            report.IsEnabled=go.IsEnabled=matches.Length>0;count.Text=matches.Length+" of "+rows.Length;
         }
         list.SelectionChanged+=(_,_)=>detail.Text=(list.SelectedItem as Note66)?.Text??"";
         list.MouseDoubleClick+=(_,_)=>{if(list.SelectedItem!=null)w.DialogResult=true;};
+        report.Click+=(_,_)=>{
+            var file=new Microsoft.Win32.SaveFileDialog{Filter="HTML report|*.html",FileName="Review.html"};
+            if(file.ShowDialog(w)!=true)return;
+            try{System.IO.File.WriteAllText(file.FileName,Report67(list.Items.Cast<Note66>()));}
+            catch(Exception ex){MessageBox.Show(w,ex.Message,"Save review report");}
+        };
         go.Click+=(_,_)=>w.DialogResult=true;
         search.TextChanged+=(_,_)=>Filter();person.SelectionChanged+=(_,_)=>Filter();state.SelectionChanged+=(_,_)=>Filter();
         Filter();w.Loaded+=(_,_)=>search.Focus();

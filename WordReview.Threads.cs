@@ -11,7 +11,24 @@ internal static partial class WordReview
     // Body anchors use w:id. A thread uses the last paragraph's w14:paraId
     // and w15:paraIdParent instead. A reply need not have its own body anchor.
     sealed record WordNote(int Index,string Id,string ParagraphId,string? Parent,string Text,
-        string Author,DateTime Utc,bool Resolved);
+        string Author,DateTime Utc,bool Resolved,string Mask);
+
+    static string NoteMask67(XElement[] paragraphs)
+    {
+        var mask=new System.Text.StringBuilder();
+        foreach(var p in paragraphs)
+        {
+            if(p!=paragraphs[0])mask.Append('0');
+            foreach(var r in p.Descendants(w+"r"))
+            {
+                var props=r.Element(w+"rPr");
+                bool Has(string tag)=>props?.Element(w+tag) is {} flag &&
+                    (string?)flag.Attribute(w+"val")!="none" && On((string?)flag.Attribute(w+"val"));
+                mask.Append((char)('0'+(Has("b")?1:0)+(Has("i")?2:0)+(Has("u")?4:0)),RunText(r).Length);
+            }
+        }
+        return CommentStyle67.Pack(mask.ToString());
+    }
 
     static void ReadComments(MainDocumentPart main,ManuscriptReview state,
         Dictionary<string,int> starts,Dictionary<string,int> ends,Dictionary<string,int> refs)
@@ -41,7 +58,7 @@ internal static partial class WordReview
                     throw Unsupported("ambiguous Word comment paragraphs");
                 var parent=(string?)ext?.Attribute(w15+"paraIdParent");
                 if(parent=="")throw Unsupported("a Word reply with an empty parent");
-                notes.Add(new(notes.Count,id,pid,parent,value,Author(note),Date(note),On((string?)ext?.Attribute(w15+"done")??"0")));
+                notes.Add(new(notes.Count,id,pid,parent,value,Author(note),Date(note),On((string?)ext?.Attribute(w15+"done")??"0"),NoteMask67(ps)));
             }
         if(starts.Keys.Concat(ends.Keys).Concat(refs.Keys).Any(id=>!bodyIds.Contains(id)) ||
            extensions.Keys.Any(id=>!paragraphs.Contains(id)))
@@ -70,12 +87,12 @@ internal static partial class WordReview
             {
                 var n=item.Note;
                 if(++visited>notes.Count)throw Unsupported("ambiguous parentage in a Word thread");
-                var reply=new ReviewReply(n.Text,n.Author,n.Utc){ParentId=item.Parent,Resolved=n.Resolved};
+                var reply=new ReviewReply(n.Text,n.Author,n.Utc){ParentId=item.Parent,Resolved=n.Resolved,NoteStyle=n.Mask};
                 replies.Add(reply);
                 Enqueue(n.ParagraphId,reply.Id);
             }
             state.Entries.Add(new ReviewEntry(ReviewKind.Comment,start,end,root.Text,root.Author,root.Utc)
-                {Resolved=root.Resolved,Replies=replies.ToArray()});
+                {NoteStyle=root.Mask,Resolved=root.Resolved,Replies=replies.ToArray()});
         }
         if(visited!=notes.Count)throw Unsupported("a missing or circular Word reply parent");
     }
@@ -96,10 +113,21 @@ internal static partial class WordReview
             anchors.Add((id,x.Start,x.End));
             var note=new XElement(w+"comment",Stamp(x,id));comments.Add(note);
             string pid="";
+            int offset67=0;
             foreach(var line in x.Text.ReplaceLineEndings("\n").Split('\n'))
             {
                 pid=(serial++).ToString("X8",CultureInfo.InvariantCulture);
-                note.Add(new XElement(w+"p",new XAttribute(w14+"paraId",pid),new XElement(w+"r",Tokens(line))));
+                var para67=new XElement(w+"p",new XAttribute(w14+"paraId",pid));
+                var mask=x.NoteStyle?.Length==x.Text.Length?x.NoteStyle.Substring(offset67,line.Length):"";
+                foreach(var (part,bits) in CommentStyle67.Parts(line,mask))
+                {
+                    var style=new XElement(w+"rPr");
+                    if((bits&1)!=0)style.Add(new XElement(w+"b"));
+                    if((bits&2)!=0)style.Add(new XElement(w+"i"));
+                    if((bits&4)!=0)style.Add(new XElement(w+"u",new XAttribute(w+"val","single")));
+                    para67.Add(new XElement(w+"r",bits==0?null:style,Tokens(part)));
+                }
+                note.Add(para67);offset67+=line.Length+1;
             }
             extra.Add(new XElement(w15+"commentEx",new XAttribute(w15+"paraId",pid),
                 parent==null?null:new XAttribute(w15+"paraIdParent",parent),new XAttribute(w15+"done",x.Resolved?"1":"0")));
@@ -111,7 +139,7 @@ internal static partial class WordReview
             var parents=new Dictionary<string,string>();
             foreach(var r in x.Replies)
             {
-                var message=x with {Text=r.Text,Author=r.Author,Utc=r.Utc,Resolved=r.Resolved};
+                var message=x with {NoteStyle=r.NoteStyle,Text=r.Text,Author=r.Author,Utc=r.Utc,Resolved=r.Resolved};
                 parents.Add(r.Id,Append(message,r.ParentId==null?root:parents[r.ParentId]));
             }
         }

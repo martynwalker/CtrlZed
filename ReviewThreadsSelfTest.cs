@@ -37,7 +37,7 @@ internal static class ReviewThreadsSelfTest
                 Check(x.Start==0 && x.End==4 && x.Resolved && x.Author=="Alex" && x.Text=="Name?","root anchor");
                 Check(x.Replies.Length==2 && x.Replies[0].Author=="Jo" && x.Replies[0].Text=="Boat\nTern" &&
                     x.Replies[0].ParentId==null && x.Replies[1].ParentId==x.Replies[0].Id &&
-                    x.Replies[1].Author=="Pat" && x.Replies[1].Text=="Agreed" &&
+                    x.Replies[1].Author=="Pat" && x.Replies[1].NoteStyle=="777777" && x.Replies[1].Text=="Agreed" &&
                     x.Replies[1].Utc==new DateTime(2026,12,1,8,20,0,DateTimeKind.Utc),"authors, time, text or reply parent");
             }
             var root=state.Entries.Single();
@@ -88,7 +88,7 @@ internal static class ReviewThreadsSelfTest
             """);
         main.AddNewPart<WordprocessingCommentsPart>().Comments=new W.Comments("""
             <w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">
-            <w:comment w:id="71" w:author="Pat" w:date="2026-12-01T08:20:00Z"><w:p w14:paraId="0000000C"><w:r><w:t>Agreed</w:t></w:r></w:p></w:comment>
+            <w:comment w:id="71" w:author="Pat" w:date="2026-12-01T08:20:00Z"><w:p w14:paraId="0000000C"><w:r><w:rPr><w:b/><w:i/><w:u w:val="single"/></w:rPr><w:t>Agreed</w:t></w:r></w:p></w:comment>
             <w:comment w:id="52" w:author="Alex"><w:p w14:paraId="0000000A"><w:r><w:t>Name?</w:t></w:r></w:p></w:comment>
             <w:comment w:id="8" w:author="Jo"><w:p w14:paraId="00000001"><w:r><w:t>Boat</w:t></w:r></w:p>
             <w:p w14:paraId="0000000B"><w:r><w:t>Tern</w:t></w:r></w:p></w:comment>
@@ -126,10 +126,11 @@ public partial class MainWindow
                     (w.Title.StartsWith("Reply to ",StringComparison.Ordinal) || w.Title=="Edit reply"));
                 if(dialog==null)return;
                 timer.Stop();
-                if(dialog.Content is DockPanel panel && panel.Children.OfType<TextBox>().FirstOrDefault() is {} box &&
+                if(dialog.Content is DockPanel panel && panel.Children.OfType<RichTextBox>().FirstOrDefault() is {} box &&
                    panel.Children.OfType<StackPanel>().SelectMany(p=>p.Children.OfType<Button>()).FirstOrDefault() is {} save)
                 {
-                    box.Text=value;
+                    box.Document.Blocks.Clear();
+                    box.Document.Blocks.Add(new Paragraph(new Run(value){FontWeight=FontWeights.Bold}));
                     save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     saved=dialog.DialogResult==true;
                 }
@@ -153,7 +154,7 @@ public partial class MainWindow
             Enter(replyNote!,"Confirmed.");
             var root=ReviewData.Entries.Single();
             RequireReliability(marks!.Items.Count==1 && threadMessages!.Items.Count==3 && root.Replies.Length==2 &&
-                root.Replies[0].Text=="The Tern" && root.Replies[0].Author=="Jo" &&
+                root.Replies[0].NoteStyle=="11111111" && root.Replies[0].Text=="The Tern" && root.Replies[0].Author=="Jo" &&
                 root.Replies[1].ParentId==root.Replies[0].Id && root.Replies[1].Author=="Pat",
                 "Reply, edit or nested reply lost its place.");
             Click(resolveNote!);

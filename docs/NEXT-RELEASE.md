@@ -1,4 +1,4 @@
-# CtrlZed — Beta 66 release record and queue
+# CtrlZed — Beta 67 release record and queue
 
 Updated 30 December 2026.
 
@@ -380,3 +380,7 @@ Check the alphabet preview against the exported sheet in Xara, export a two-line
 ## Beta 66 accepted
 
 Test searching replies by mention after reopening a DOCX. Check print preview across row groups and reopen mixed vector and raster artwork.
+
+## Beta 67 candidate
+
+Check mixed emphasis on a reply after CZD and DOCX exchange. Filter by mention and print the resulting HTML report.

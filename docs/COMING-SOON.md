@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 66, 30 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 67, 30 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -30,6 +30,10 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 ## Accepted in Beta 63
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
+
+## Beta 67 candidate
+
+[Formatted comments, replies and printable reports](REVIEW.md#formatted-comments-and-reports) are in testing.
 
 ## Accepted in Beta 66
 
@@ -65,7 +69,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Remaining work includes rich comment content, Word identity-linked mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
+Remaining work includes comment images, hyperlinks and more character styles, Word identity-linked mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
 
 ## Keeping this page current
 
