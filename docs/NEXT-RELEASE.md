@@ -1,4 +1,4 @@
-# CtrlZed — Beta 68 release record and queue
+# CtrlZed — Beta 69 release record and queue
 
 Updated 30 December 2026.
 
@@ -388,3 +388,7 @@ Check mixed emphasis on a reply after CZD and DOCX exchange. Filter by mention a
 ## Beta 68 and 68.1 accepted
 
 Check a custom alphabet sheet with repeated initials, a transformed SVG gradient and a formatted reply after DOCX exchange.
+
+## Beta 69 candidate
+
+Check links in comments and replies after DOCX exchange. Filter and copy addresses, then inspect the report and import a percentage gradient.

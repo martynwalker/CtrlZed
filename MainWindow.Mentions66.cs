@@ -42,7 +42,10 @@ public partial class MainWindow
             html.Append("<article><small>Thread ").Append(ids[n.Root.Id]).Append(n.Root.Resolved?" · Resolved":" · Open")
                 .Append(n.Reply==null?" · Comment":" · Reply").Append(date==DateTime.MinValue?"":date.ToUniversalTime().ToString(" · dd MMM yyyy HH:mm 'UTC'",System.Globalization.CultureInfo.InvariantCulture))
                 .Append("</small><h2>").Append(System.Net.WebUtility.HtmlEncode(n.Author)).Append("</h2><p>");
-            foreach(var (text,bits) in CommentStyle67.Parts(n.Text,n.Reply?.NoteStyle??n.Root.NoteStyle))
+            foreach(var (segment,format,url) in ReviewLinks69.Split(n.Text,n.Reply?.NoteStyle??n.Root.NoteStyle))
+            {
+            if(url!=null)html.Append("<a rel=\"noreferrer\" href=\"").Append(System.Net.WebUtility.HtmlEncode(url.AbsoluteUri)).Append("\">");
+            foreach(var (text,bits) in CommentStyle67.Parts(segment,format))
             {
                 var safe=System.Net.WebUtility.HtmlEncode(text);
                 if((bits&1)!=0)safe="<strong>"+safe+"</strong>";
@@ -52,6 +55,8 @@ public partial class MainWindow
                 if((bits&16)!=0)safe="<sup>"+safe+"</sup>";
                 if((bits&32)!=0)safe="<sub>"+safe+"</sub>";
                 html.Append(safe);
+            }
+            if(url!=null)html.Append("</a>");
             }
             html.Append("</p></article>");
         }
@@ -72,7 +77,9 @@ public partial class MainWindow
         var state=new ComboBox{ItemsSource=new[]{"All threads","Open only","Resolved only"},SelectedIndex=0,Margin=new Thickness(8,0,8,0)};
         var bar=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,8,0,8)};
         var count=new TextBlock{VerticalAlignment=VerticalAlignment.Center};
-        bar.Children.Add(person);bar.Children.Add(state);bar.Children.Add(count);
+        var linked=new CheckBox{Content="With links",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
+        var linkedRows=rows.Where(n=>ReviewLinks69.Split(n.Text,null).Any(s=>s.Url!=null)).ToHashSet();
+        bar.Children.Add(linked);bar.Children.Add(person);bar.Children.Add(state);bar.Children.Add(count);
         var list=new ListBox();
         var detail=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Height=94,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Padding=new Thickness(6)};
         var go=new Button{Content="Go to message",IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right,Padding=new Thickness(12,5,12,5)};
@@ -80,15 +87,25 @@ public partial class MainWindow
         Put(new TextBlock{Text="Search comments and replies by author or text"},Dock.Top);
         Put(search,Dock.Top);Put(bar,Dock.Top);var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
         var report=new Button{Content="Save printable report…",Margin=new Thickness(0,0,10,0),Padding=go.Padding};
+        var copy69=new Button{Content="Copy web addresses",Padding=go.Padding,Margin=new Thickness(0,0,8,0)};
+        copy69.Click+=(_,_)=>{
+            var urls=list.Items.Cast<Note66>().SelectMany(n=>ReviewLinks69.Split(n.Text,null))
+                .Where(x=>x.Url!=null).Select(x=>x.Url!.AbsoluteUri).Distinct(StringComparer.Ordinal).ToArray();
+            if(urls.Length==0)return;
+            try{Clipboard.SetText(string.Join(Environment.NewLine,urls));count.Text=urls.Length+" copied";}
+            catch(System.Runtime.InteropServices.ExternalException){MessageBox.Show(w,"Clipboard busy. Please try again.");}
+        };
+        actions.Children.Add(copy69);
         actions.Children.Add(report);actions.Children.Add(go);
         Put(actions,Dock.Bottom);Put(detail,Dock.Bottom);panel.Children.Add(list);
         void Filter()
         {
             var q=search.Text.Trim();
-            var matches=rows.Where(n=>(state.SelectedIndex==0 || n.Root.Resolved==(state.SelectedIndex==2)) &&
+            var matches=rows.Where(n=>(linked.IsChecked!=true || linkedRows.Contains(n)) && (state.SelectedIndex==0 || n.Root.Resolved==(state.SelectedIndex==2)) &&
                 (person.SelectedIndex==0 || (person.SelectedIndex==1?n.Tags.Length>0:n.Tags.Contains(((string)person.SelectedItem)[1..],StringComparer.OrdinalIgnoreCase))) &&
                 (n.Text.Contains(q,StringComparison.OrdinalIgnoreCase)||n.Author.Contains(q,StringComparison.OrdinalIgnoreCase))).ToArray();
             list.ItemsSource=matches;list.SelectedIndex=matches.Length>0?0:-1;
+            copy69.IsEnabled=matches.Any(linkedRows.Contains);
             report.IsEnabled=go.IsEnabled=matches.Length>0;count.Text=matches.Length+" of "+rows.Length;
         }
         list.SelectionChanged+=(_,_)=>detail.Text=(list.SelectedItem as Note66)?.Text??"";
@@ -100,6 +117,7 @@ public partial class MainWindow
             catch(Exception ex){MessageBox.Show(w,ex.Message,"Save review report");}
         };
         go.Click+=(_,_)=>w.DialogResult=true;
+        linked.Click+=(_,_)=>Filter();
         search.TextChanged+=(_,_)=>Filter();person.SelectionChanged+=(_,_)=>Filter();state.SelectionChanged+=(_,_)=>Filter();
         Filter();w.Loaded+=(_,_)=>search.Focus();
         if(w.ShowDialog()!=true || list.SelectedItem is not Note66 selected)return;

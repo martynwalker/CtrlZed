@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 68, 30 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 69, 30 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -30,6 +30,10 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 ## Accepted in Beta 63
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
+
+## Beta 69 candidate
+
+[Review links](REVIEW.md#web-links) and percentage-based SVG gradients are in testing.
 
 ## Accepted in Beta 68 and 68.1
 
@@ -65,7 +69,7 @@ Natural-language font requests no longer belong to an entirely unimplemented Fon
 
 ## Further SVG artwork support
 
-Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for flowing or nested text spans, percentage-based user-space gradients, filters/effects and other embedded formats. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
+Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for flowing or nested text spans, filters/effects and other embedded formats. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
 
 ## Password-manager integration
 
@@ -73,7 +77,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Remaining work includes comment images, hyperlinks and more character styles, Word identity-linked mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
+Remaining work includes comment images, custom link labels and more character styles, Word identity-linked mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
 
 ## Keeping this page current
 

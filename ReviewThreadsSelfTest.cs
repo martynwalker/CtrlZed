@@ -47,11 +47,12 @@ internal static class ReviewThreadsSelfTest
             Inspect(root);
             Invalid(()=>ReviewThreads.Check(root with {Replies=new[]{root.Replies[1]}}),"an orphan native reply");
             Invalid(()=>ReviewThreads.Check(root with {Replies=new[]{root.Replies[0],root.Replies[0]}}),"a duplicate reply");
-            state.Entries.Add(new(ReviewKind.Comment,4,4,"Other note","Jo",DateTime.MinValue));
+            state.Entries.Add(new(ReviewKind.Comment,4,4,"Other note https://example.org/notes?a=1&b=2","Jo",DateTime.MinValue));
             DocxInterop.Save(file,doc);
             using(var package=WordprocessingDocument.Open(file,false))
             {
                 var main=package.MainDocumentPart!;
+                Check(main.WordprocessingCommentsPart!.HyperlinkRelationships.Any(h=>h.Uri.AbsoluteUri=="https://example.org/notes?a=1&b=2"),"missing web address");
                 var validator=new OpenXmlValidator(DocumentFormat.OpenXml.FileFormatVersions.Office2013);
                 var errors=validator.Validate(package).Take(3).ToArray();
                 Check(errors.Length==0,string.Join(", ",errors.Select(e=>e.Description)));
@@ -67,7 +68,7 @@ internal static class ReviewThreadsSelfTest
                     (string?)extra[2].Attribute(w15+"paraIdParent")==Pid(1),"child linked to wrong paragraph");
             }
             var reloaded=ManuscriptReview.For(DocxInterop.Load(file));
-            Check(reloaded.Entries.Count==2 && reloaded.Entries.Single(e=>e.Start==4).Text=="Other note","second comment lost");
+            Check(reloaded.Entries.Count==2 && reloaded.Entries.Single(e=>e.Start==4).Text=="Other note https://example.org/notes?a=1&b=2","second comment lost");
             Inspect(reloaded.Entries.Single(e=>e.Start==0));
             Fixture(file,"00000099");
             Invalid(()=>DocxInterop.Load(file),"a missing Word parent");

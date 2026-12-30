@@ -231,7 +231,7 @@ public static class SignatureImages
             label.SetAttributeValue("d",Outline64(outline));
         }
         var count=0;
-        var paints=Gradients65(root,canonical);
+        var paints=Gradients65(root,canonical,viewBox.Value);
         var content=ReadElement(root,Style.Default,canonical,true,ref count,paints);
         if(count==0)throw new InvalidDataException("The SVG signature contains no visible paths or shapes.");
         var fitted=new DrawingGroup{Transform=new MatrixTransform(fit)};
@@ -486,7 +486,7 @@ public static class SignatureImages
         target.SetAttributeValue("visibility",style.Visible?"visible":"hidden");
     }
 
-    static Dictionary<string,GradientBrush> Gradients65(XElement root,XElement canonical)
+    static Dictionary<string,GradientBrush> Gradients65(XElement root,XElement canonical,Rect viewport)
     {
         var result=new Dictionary<string,GradientBrush>();
         XNamespace ns=SvgNamespace;
@@ -506,15 +506,17 @@ public static class SignatureImages
                 throw new InvalidDataException("Use a local linear or radial gradient with a unique identifier.");
             double Coord(string name,double fallback)
             {
-                if(g.Attribute(name) is not { } a)
+                var input=g.Attribute(name)?.Value.Trim();
+                if(input==null && name is "fx" or "fy")return fallback;
+                if(input!=null && !input.EndsWith('%'))return Scalar(input);
+                var ratio=input==null?fallback:Scalar(input[..^1])/100;
+                if(!absolute)return ratio;
+                return ratio*(name switch
                 {
-                    if(absolute && name is "x2" or "cx" or "cy" or "r")
-                        throw new InvalidDataException("Specify numeric gradient coordinates in user space.");
-                    return fallback;
-                }
-                if(absolute && a.Value.Contains('%'))throw new InvalidDataException("Use numeric user-space gradient coordinates.");
-                var v=a.Value.Trim();
-                return v.EndsWith('%')?Scalar(v[..^1])/100:Scalar(v);
+                    "x1" or "x2" or "cx" or "fx"=>viewport.Width,
+                    "r"=>Math.Sqrt((viewport.Width*viewport.Width+viewport.Height*viewport.Height)/2),
+                    _=>viewport.Height
+                });
             }
             GradientBrush paint;
             if(linear)paint=new LinearGradientBrush{StartPoint=new Point(Coord("x1",0),Coord("y1",0)),
@@ -544,6 +546,17 @@ public static class SignatureImages
             double last=0;
             foreach(var stop in g.Elements())
             {
+                if(stop.Attribute("style") is {} css69)
+                {
+                    foreach(var declaration in css69.Value.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+                    {
+                        var pair=declaration.Split(':',2,StringSplitOptions.TrimEntries);
+                        if(pair.Length!=2 || pair[0] is not ("stop-color" or "stop-opacity"))
+                            throw new InvalidDataException("Only inline stop-color and stop-opacity are supported.");
+                        stop.SetAttributeValue(pair[0],pair[1]);
+                    }
+                    css69.Remove();
+                }
                 if(stop.Name.LocalName!="stop" || stop.HasElements || paint.GradientStops.Count>=64 ||
                    stop.Attributes().Any(a=>a.Name.ToString() is not ("offset" or "stop-color" or "stop-opacity")))
                     throw new InvalidDataException("Use up to 64 plain gradient stops with explicit colour attributes.");

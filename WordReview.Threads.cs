@@ -51,6 +51,16 @@ internal static partial class WordReview
             {
                 var id=Id(note);
                 if(id.Length==0 || !bodyIds.Add(id))throw Unsupported("ambiguous Word comment identifiers");
+                foreach(var link69 in note.Descendants(w+"hyperlink").ToArray())
+                {
+                    var key69=(string?)link69.Attribute(Rel69+"id");
+                    if(key69==null)continue;
+                    var target69=main.WordprocessingCommentsPart!.HyperlinkRelationships.FirstOrDefault(h=>h.Id==key69 && h.IsExternal)?.Uri;
+                    if(target69==null || !ReviewLinks69.Valid(target69.OriginalString,out var checked69))continue;
+                    var label69=string.Concat(link69.Descendants(w+"r").Select(RunText));
+                    if(!ReviewLinks69.Valid(label69,out var shown69) || shown69!.AbsoluteUri!=checked69!.AbsoluteUri)
+                        link69.AddAfterSelf(new XElement(w+"r",Tokens(" ("+checked69!.AbsoluteUri+")")));
+                }
                 var ps=note.Descendants(w+"p").ToArray();
                 var value=string.Join("\n",ps.Select(ParagraphText)).Replace("\v","\n");
                 var pid=(string?)ps.LastOrDefault()?.Attribute(w14+"paraId")??"";
@@ -100,11 +110,14 @@ internal static partial class WordReview
 
     // Include a matching body reference for each message so older readers
     // without commentsExtended support can still find the individual notes.
+    static readonly XNamespace Rel69="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     static (int Id,int Start,int End)[] WriteComments(MainDocumentPart main,ReviewEntry[] notes)
     {
         if(notes.Length==0)return Array.Empty<(int,int,int)>();
         var anchors=new List<(int,int,int)>();
-        var comments=new XElement(w+"comments",new XAttribute(XNamespace.Xmlns+"w",w),
+        var part=main.AddNewPart<WordprocessingCommentsPart>();
+        var relationships69=new Dictionary<string,string>();
+        var comments=new XElement(w+"comments",new XAttribute(XNamespace.Xmlns+"r",Rel69),new XAttribute(XNamespace.Xmlns+"w",w),
             new XAttribute(XNamespace.Xmlns+"w14",w14),new XAttribute(XNamespace.Xmlns+"mc",mc),new XAttribute(mc+"Ignorable","w14"));
         var extra=new XElement(w15+"commentsEx",new XAttribute(XNamespace.Xmlns+"w15",w15));
         int serial=1;
@@ -120,7 +133,17 @@ internal static partial class WordReview
                 pid=(serial++).ToString("X8",CultureInfo.InvariantCulture);
                 var para67=new XElement(w+"p",new XAttribute(w14+"paraId",pid));
                 var mask=x.NoteStyle?.Length==x.Text.Length?x.NoteStyle.Substring(offset67,line.Length):"";
-                foreach(var (part,bits) in CommentStyle67.Parts(line,mask))
+                foreach(var (segment69,format69,address69) in ReviewLinks69.Split(line,mask))
+                {
+                var container69=para67;
+                if(address69!=null)
+                {
+                    if(!relationships69.TryGetValue(address69.AbsoluteUri,out var relId69))
+                        relationships69[address69.AbsoluteUri]=relId69=part.AddHyperlinkRelationship(address69,true).Id;
+                    container69=new XElement(w+"hyperlink",new XAttribute(Rel69+"id",relId69));
+                    para67.Add(container69);
+                }
+                foreach(var (token69,bits) in CommentStyle67.Parts(segment69,format69))
                 {
                     var style=new XElement(w+"rPr");
                     if((bits&1)!=0)style.Add(new XElement(w+"b"));
@@ -128,7 +151,8 @@ internal static partial class WordReview
                     if((bits&8)!=0)style.Add(new XElement(w+"strike"));
                     if((bits&4)!=0)style.Add(new XElement(w+"u",new XAttribute(w+"val","single")));
                     if((bits&48)!=0)style.Add(new XElement(w+"vertAlign",new XAttribute(w+"val",(bits&16)!=0?"superscript":"subscript")));
-                    para67.Add(new XElement(w+"r",bits==0?null:style,Tokens(part)));
+                    container69.Add(new XElement(w+"r",bits==0?null:style,Tokens(token69)));
+                }
                 }
                 note.Add(para67);offset67+=line.Length+1;
             }
@@ -146,7 +170,7 @@ internal static partial class WordReview
                 parents.Add(r.Id,Append(message,r.ParentId==null?root:parents[r.ParentId]));
             }
         }
-        var part=main.AddNewPart<WordprocessingCommentsPart>();
+
         part.Comments=new W.Comments(comments.ToString(SaveOptions.DisableFormatting));part.Comments.Save();
         var extension=main.AddNewPart<WordprocessingCommentsExPart>();
         extension.CommentsEx=new W15.CommentsEx(extra.ToString(SaveOptions.DisableFormatting));extension.CommentsEx.Save();

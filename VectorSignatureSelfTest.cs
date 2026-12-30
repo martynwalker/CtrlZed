@@ -225,6 +225,11 @@ public partial class MainWindow
         if(XElement.Parse(span68.Svg!).Descendants().Count(x=>x.Name.LocalName=="path")!=2)throw new Exception("Missing SVG line");
         var gradient68=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' gradientTransform='rotate(15)' spreadMethod='reflect' x2='30'><stop offset='0' stop-color='red'/><stop offset='1' stop-color='blue'/></linearGradient></defs><rect width='90' height='90' fill='url(#g)'/></svg>");
         if(!SignatureImages.FromSvg(gradient68.Svg!).Svg!.Contains("reflect"))throw new Exception("Gradient spread lost");
+        foreach(var type69 in new[]{"linearGradient","radialGradient"})
+        {
+            var svg69=SignatureImages.FromSvg($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'><defs><{type69} id='g' gradientUnits='userSpaceOnUse' {(type69=="linearGradient"?"x2='75%'":"r='40%'")}><stop style='stop-color:#123456;stop-opacity:0.5' offset='0'/><stop offset='100%' stop-color='red'/></{type69}></defs><rect width='200' height='80' fill='url(#g)'/></svg>");
+            if(!SignatureImages.FromSvg(svg69.Svg!).Svg!.Contains("#123456"))throw new Exception("Lost gradient stop");
+        }
         var label=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'><text x='100' y='35' font-size='24' font-family='Arial' text-anchor='middle' font-weight='bold'>Beta 64</text></svg>");
         if(label.Svg==null || !label.Svg.Contains("path") || label.Svg.Contains("<text"))
             throw new Exception("SVG label was not outlined");

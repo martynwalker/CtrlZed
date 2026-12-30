@@ -57,6 +57,17 @@ public partial class MainWindow
                     throw new Exception("Incorrect strikeout state");
             }
         });
+        Test("Review links and printable HTML",()=>{
+            var body69="See (https://example.org/A_(B)?q=1&n=2). file:///tmp/no https://a:b@example.org";
+            var pieces69=ReviewLinks69.Split(body69,null).ToArray();
+            if(string.Concat(pieces69.Select(x=>x.Value))!=body69 ||
+               pieces69.Single(x=>x.Url!=null).Value!="https://example.org/A_(B)?q=1&n=2")
+                throw new Exception("Link recognition");
+            var entry69=new ReviewEntry(ReviewKind.Comment,0,0,body69,"Test",DateTime.MinValue);
+            var html69=Report67(new[]{new Note66(entry69,null,entry69.Author,body69,Array.Empty<string>())});
+            if(!html69.Contains("href=\"https://example.org/A_(B)?q=1&amp;n=2\"") || html69.Contains("href=\"file:"))
+                throw new Exception("Report links");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

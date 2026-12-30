@@ -53,7 +53,7 @@ public partial class MainWindow
     {
         public TextBlock Styled {get{
             var block=new TextBlock{TextWrapping=TextWrapping.Wrap};
-            CommentStyle67.Populate(block.Inlines,Text,Mask);return block;
+            ReviewLinks69.Display(block.Inlines,Text,Mask);return block;
         }}
     }
 

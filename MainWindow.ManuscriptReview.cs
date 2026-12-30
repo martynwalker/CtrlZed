@@ -147,6 +147,30 @@ public partial class MainWindow
             Equals(box.Selection.GetPropertyValue(Inline.BaselineAlignmentProperty),mode)?BaselineAlignment.Baseline:mode);
         Apply68("x²",()=>Script68(BaselineAlignment.Superscript));
         Apply68("x₂",()=>Script68(BaselineAlignment.Subscript));
+        var web69=new Button{Content="Web link…",Padding=new Thickness(8,3,8,3),Focusable=false};
+        web69.Click+=(_,_)=>{
+            var prompt=new Window{Owner=w,Title="Insert web link",Width=460,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            var body=new StackPanel{Margin=new Thickness(14)};
+            var address=new TextBox{Text="https://",Padding=new Thickness(5)};
+            var add69=new Button{Content="Insert address",IsDefault=true,Padding=new Thickness(6)};
+            body.Children.Add(new TextBlock{Text="Web address to show in the message"});
+            body.Children.Add(address);body.Children.Add(add69);prompt.Content=body;
+            prompt.Loaded+=(_,_)=>{address.Focus();address.SelectAll();};
+            add69.Click+=(_,_)=>{
+                if(!ReviewLinks69.Split(address.Text.Trim(),null).Any(x=>x.Url!=null && x.Value==address.Text.Trim()))
+                {MessageBox.Show(prompt,"Enter a complete HTTP or HTTPS address without login details.");return;}
+                prompt.DialogResult=true;
+            };
+            if(prompt.ShowDialog()==true)
+            {
+                var at=box.Selection.End;
+                var range=new TextRange(at,at);
+                range.Text=" "+address.Text.Trim()+" ";
+                box.CaretPosition=range.End;
+                box.Focus();
+            }
+        };
+        tools.Children.Add(web69);
         Apply68("Clear styles",()=>box.Selection.ClearAllProperties());
         Tool("Undo",ApplicationCommands.Undo);Tool("Redo",ApplicationCommands.Redo);
         DockPanel.SetDock(tools,Dock.Top);panel.Children.Add(tools);panel.Children.Add(box);w.Content=panel;

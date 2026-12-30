@@ -81,6 +81,12 @@ Choose **Review → Find Comments and Mentions**. Search by message or author, n
 
 ## Formatted comments and reports
 
-Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. Select text and use **Strikeout**, **x²** or **x₂** for strikethrough, superscript or subscript. Click **Clear styles** to remove formatting. CtrlZed saves these six styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Colours, pictures, links and inherited Word styles are outside this support.
+Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. Select text and use **Strikeout**, **x²** or **x₂** for strikethrough, superscript or subscript. Click **Clear styles** to remove formatting. CtrlZed saves these six styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Colours, pictures, custom link labels and inherited Word styles are outside this support.
 
 Choose **Review → Find Comments and Mentions**, narrow the results and choose **Save printable report**. Open the HTML file in a browser and press Ctrl+P to print or save a PDF. The report contains only matching messages, grouped by thread number, with author, status and available UTC dates. It omits the manuscript. The report is a separate unencrypted file even if the source is password-protected.
+
+## Web links
+
+In a comment or reply, choose **Web link…** or type a full HTTP or HTTPS address. Save the message and click the address in the discussion to review the destination before opening it. Addresses containing login details are excluded. The address stays visible when shared with Word. Imported Word links with different display text show the destination in parentheses.
+
+In **Review → Find Comments and Mentions**, tick **With links**. Narrow the results by author, mention or status. **Copy web addresses** copies each distinct address once, one per line. The printable HTML report retains clickable links. Your browser handles links in that report directly.

@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 68.1**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 69**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -124,7 +124,7 @@ Place the caret in your preferred typeface, then choose **Tools → Decorative A
 
 **File → Export Selection as SVG** now accepts multiple lines in a single style, up to 2,048 characters without tabs. Explicit breaks carry through with standard line spacing. Page layout, soft wrapping and paragraph alignment are omitted.
 
-SVG signature import accepts local linear and radial gradients for fills and strokes. Define each gradient in a top-level defs element with a unique ID and objectBoundingBox coordinates. Use explicit stop-color and optional stop-opacity attributes on up to 64 stops. External references and CSS stop declarations are unsupported.
+SVG signature import accepts local linear and radial gradients for fills and strokes. Define each gradient in a top-level defs element with a unique ID and objectBoundingBox coordinates. Use explicit stop-color and optional stop-opacity attributes on up to 64 stops. External references and external style sheets are unsupported.
 
 ## Beta 66
 
@@ -138,7 +138,7 @@ SVG signature import accepts base64 PNG and JPEG data in image elements, centred
 
 Under **Tools → Decorative Alphabet**, try Woodland owls, Tuxedo cats or Red foxes. Enter a custom sequence of up to 36 letters and digits to override the preset sheet. Spaces and punctuation are omitted. Repeated letters are separate groups. Clear the field to restore the preset. The SVG badges use the selected typeface and are not installable fonts.
 
-SVG import supports separately positioned tspan lines with an x position on the parent or line, and y or dy on each line. Use an explicit font-size. Mixed free text and nested spans remain unsupported. Gradients support gradientTransform, pad, repeat and reflect. Use numeric coordinates for userSpaceOnUse, including x2 for linear gradients or cx, cy and r for radial gradients.
+SVG import supports separately positioned tspan lines with an x position on the parent or line, and y or dy on each line. Use an explicit font-size. Mixed free text and nested spans remain unsupported. Gradients support gradientTransform, pad, repeat and reflect. Beta 69 supports both numeric and percentage coordinates for userSpaceOnUse, including defaults for omitted coordinates. Gradient stops can use inline stop-color and stop-opacity declarations.
 
 [Format selected comment text with strikethrough, subscript or superscript](REVIEW.md#formatted-comments-and-reports). These styles also appear in printable review reports.
 
@@ -149,3 +149,5 @@ Select manuscript text and choose **Format → Strikeout** or the crossed-out S 
 For a children's chapter opener, put the caret on a blank centred line. Choose **Tools → Decorative Alphabet**, select Woodland owls and enter OWLS. Choose **Insert into document**. The four badges form one inline picture. Resize it as a unit. On the next line type “The midnight meeting”. Save as CZD to retain the vector master.
 
 Tick **Black and white** for a single black shape per badge with transparent cut-outs. Save SVG to take these paths to a slicer. Check the size and separate islands in the slicer's preview before printing. A backing plate can hold detached details together.
+
+[Add web links to comments and collect sources from review results](REVIEW.md#web-links)
