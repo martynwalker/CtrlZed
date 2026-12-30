@@ -455,3 +455,7 @@ At the Beta 32 milestone, contextual thesaurus and poetry rhyme assistance were 
 ## Building the online font catalogue
 
 Before building a fresh source checkout, run `python scripts/build-online-font-catalog.py --output OnlineFontCatalogue.json`. Python 3 and Git are required for this source preparation step; the distributed Windows application needs neither. The script uses a sparse, blob-filtered checkout of the pinned official repository and downloads metadata/licences, not the full font collection. The Windows workflow also prepares an independently verified test font in its temporary fixture directory; that fixture is not distributed in the portable ZIP.
+
+## CtrlZed Web
+
+[First integration plan](docs/CTRLZED-WEB.md) for an embeddable editor, starting with TDF Ideas notes and comments.
