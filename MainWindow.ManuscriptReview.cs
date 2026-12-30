@@ -136,7 +136,7 @@ public partial class MainWindow
             button.Click+=(_,_)=>{if(!box.Selection.IsEmpty)apply();box.Focus();};
             tools.Children.Add(button);
         }
-        Apply68("Strike",()=>{
+        Apply68("Strikeout",()=>{
             var selection=box.Selection;
             var decorations=(selection.GetPropertyValue(Inline.TextDecorationsProperty) as TextDecorationCollection)?.Clone()??new TextDecorationCollection();
             var strike=decorations.FirstOrDefault(t=>t.Location==TextDecorationLocation.Strikethrough);

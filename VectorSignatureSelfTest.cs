@@ -192,6 +192,17 @@ public partial class MainWindow
             var sheet=Alphabet65(new FontFamily("Arial"),design,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
             if(sheet.Elements().Count()!=36 || SignatureImages.FromSvg(sheet.ToString()).Vector==null)
                 throw new Exception("Missing decorative glyphs");
+            var sample681=Alphabet65(new FontFamily("Arial"),design,"OTTER");
+            Mono681(sample681);
+            if(sample681.Elements().Count()!=5 || sample681.Elements().Any(g=>g.Elements().Count()!=1 ||
+                (string?)g.Elements().Single().Attribute("fill")!="#000000") ||
+                SignatureImages.FromSvg(sample681.ToString()).Vector==null)
+                throw new Exception("Monochrome alphabet failed");
+            if(design==0){
+                var geo=Geometry.Parse((string)sample681.Elements().First().Elements().Single().Attribute("d")!);
+                if(!geo.FillContains(new Point(60,60)) || geo.FillContains(new Point(1,1)))
+                    throw new Exception("Roundel counter or background lost");
+            }
         }
         foreach(var kind65 in new[]{"linearGradient","radialGradient"})
         {

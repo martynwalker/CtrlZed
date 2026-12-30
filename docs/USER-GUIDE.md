@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 68**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 68.1**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -141,3 +141,11 @@ Under **Tools → Decorative Alphabet**, try Woodland owls, Tuxedo cats or Red f
 SVG import supports separately positioned tspan lines with an x position on the parent or line, and y or dy on each line. Use an explicit font-size. Mixed free text and nested spans remain unsupported. Gradients support gradientTransform, pad, repeat and reflect. Use numeric coordinates for userSpaceOnUse, including x2 for linear gradients or cx, cy and r for radial gradients.
 
 [Format selected comment text with strikethrough, subscript or superscript](REVIEW.md#formatted-comments-and-reports). These styles also appear in printable review reports.
+
+## Beta 68.1
+
+Select manuscript text and choose **Format → Strikeout** or the crossed-out S beside Underline. Repeat to remove. The comment editor has its own Strikeout button.
+
+For a children's chapter opener, put the caret on a blank centred line. Choose **Tools → Decorative Alphabet**, select Woodland owls and enter OWLS. Choose **Insert into document**. The four badges form one inline picture. Resize it as a unit. On the next line type “The midnight meeting”. Save as CZD to retain the vector master.
+
+Tick **Black and white** for a single black shape per badge with transparent cut-outs. Save SVG to take these paths to a slicer. Check the size and separate islands in the slicer's preview before printing. A backing plate can hold detached details together.

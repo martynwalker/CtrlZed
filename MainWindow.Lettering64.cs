@@ -98,6 +98,64 @@ public partial class MainWindow
         return svg;
     }
 
+    void Strike681(object sender,RoutedEventArgs e)
+    {
+        if(Editor.IsReadOnly)return;
+        var sel=Editor.Selection;
+        if(sel.IsEmpty){Status.Text="Select text to apply or remove strikeout.";Editor.Focus();return;}
+        var ranges=new List<(TextRange Range,TextDecorationCollection Marks)>();
+        for(var pos=sel.Start;pos!=null && pos.CompareTo(sel.End)<0;pos=pos.GetNextContextPosition(LogicalDirection.Forward))
+        {
+            if(pos.GetPointerContext(LogicalDirection.Forward)!=TextPointerContext.Text)continue;
+            var end=pos.GetNextContextPosition(LogicalDirection.Forward);
+            var range=new TextRange(pos,end==null||end.CompareTo(sel.End)>0?sel.End:end);
+            var marks=(range.GetPropertyValue(Inline.TextDecorationsProperty) as TextDecorationCollection)?.Clone()??new TextDecorationCollection();
+            ranges.Add((range,marks));
+        }
+        bool remove=ranges.All(x=>x.Marks.Any(m=>m.Location==TextDecorationLocation.Strikethrough));
+        Editor.BeginChange();
+        try
+        {
+            foreach(var (range,marks) in ranges.AsEnumerable().Reverse())
+            {
+                var old=marks.FirstOrDefault(m=>m.Location==TextDecorationLocation.Strikethrough);
+                if(remove && old!=null)marks.Remove(old);
+                else if(!remove && old==null)marks.Add(TextDecorations.Strikethrough[0]);
+                else continue;
+                range.ApplyPropertyValue(Inline.TextDecorationsProperty,marks);
+            }
+        }
+        finally{Editor.EndChange();}
+        Editor.Focus();
+    }
+
+    internal static void Mono681(XElement sheet)
+    {
+        foreach(var group in sheet.Elements())
+        {
+            Geometry ink=Geometry.Empty;
+            foreach(var node in group.Elements())
+            {
+                Geometry shape=node.Name.LocalName=="circle"
+                    ?new EllipseGeometry(new Point((double)node.Attribute("cx")!,(double)node.Attribute("cy")!),
+                        (double)node.Attribute("r")!,(double)node.Attribute("r")!)
+                    :Geometry.Parse((string)node.Attribute("d")!).Clone();
+                if(node.Attribute("transform") is {} transform)
+                    shape.Transform=new MatrixTransform(SignatureImages.ParseTransform(transform.Value));
+                var colour=(string?)node.Attribute("fill");
+                if(colour=="none")
+                {
+                    shape=shape.GetWidenedPathGeometry(new Pen(Brushes.Black,1.6));
+                    colour="#ffffff";
+                }
+                bool cut=colour is "#ffffff" or "#fff8e6" or "#fff3d9" or "#f2bb67" or "#80c7c2" or "#ffc578";
+                ink=Geometry.Combine(ink,shape,cut?GeometryCombineMode.Exclude:GeometryCombineMode.Union,null,0.04,ToleranceType.Absolute);
+            }
+            group.ReplaceNodes(new XElement(group.Name.Namespace+"path",new XAttribute("fill","#000000"),
+                new XAttribute("fill-rule","evenodd"),new XAttribute("d",SignatureImages.Outline64(ink))));
+        }
+    }
+
     void Decorative65(object sender,RoutedEventArgs e)
     {
         try
@@ -105,14 +163,16 @@ public partial class MainWindow
             var family=Editor.Selection.GetPropertyValue(TextElement.FontFamilyProperty) as FontFamily??Editor.FontFamily;
             var panel=new System.Windows.Controls.StackPanel{Margin=new Thickness(16)};
             var window=new Window{Owner=this,Title="Decorative alphabet — "+family.Source,
-                Width=490,Height=620,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=new System.Windows.Controls.ScrollViewer{Content=panel}};
+                Width=510,Height=690,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=new System.Windows.Controls.ScrollViewer{Content=panel}};
             var styles=new System.Windows.Controls.ComboBox{ItemsSource=new[]{"Navy roundels","Burgundy enamel plates","Green shields","Woodland owls","Tuxedo cats","Red foxes"},SelectedIndex=0};
             var chars=new System.Windows.Controls.ComboBox{ItemsSource=new[]{"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz","0123456789"},SelectedIndex=0,Margin=new Thickness(0,8,0,8)};
             var custom=new System.Windows.Controls.TextBox{MaxLength=36,Padding=new Thickness(4),ToolTip="Optional letters and digits, including repeats"};
             panel.Children.Add(new System.Windows.Controls.TextBlock{Text="Custom lettering (optional, up to 36 letters or digits)"});
-            var preview=new System.Windows.Controls.Image{Height=402};
+            var preview=new System.Windows.Controls.Image{Height=335};
+            var mono=new System.Windows.Controls.CheckBox{Content="Black and white — cut-out SVG",Margin=new Thickness(0,6,0,6)};
+            var insert=new System.Windows.Controls.Button{Content="Insert into document",Padding=new Thickness(8),Margin=new Thickness(0,6,0,0)};
             var save=new System.Windows.Controls.Button{Content="Save SVG…",Padding=new Thickness(8),Margin=new Thickness(0,10,0,0)};
-            panel.Children.Add(custom);panel.Children.Add(styles);panel.Children.Add(chars);panel.Children.Add(preview);panel.Children.Add(save);
+            panel.Children.Add(custom);panel.Children.Add(styles);panel.Children.Add(chars);panel.Children.Add(mono);panel.Children.Add(preview);panel.Children.Add(insert);panel.Children.Add(save);
             XElement? artwork=null;
             void Refresh()
             {
@@ -121,11 +181,14 @@ public partial class MainWindow
                     var chosen=string.Concat(custom.Text.Where(char.IsLetterOrDigit));
                     chars.IsEnabled=chosen.Length==0;
                     artwork=Alphabet65(family,styles.SelectedIndex,chosen.Length==0?(string)chars.SelectedItem:chosen);
+                    if(mono.IsChecked==true)Mono681(artwork);
                     preview.Source=SignatureImages.FromSvg(artwork.ToString()).Vector;
-                    save.IsEnabled=true;
+                    save.IsEnabled=true;insert.IsEnabled=!Editor.IsReadOnly;
                 }
-                catch(Exception error){preview.Source=null;save.IsEnabled=false;MessageBox.Show(error.Message,"Alphabet preview");}
+                catch(Exception error){preview.Source=null;insert.IsEnabled=save.IsEnabled=false;MessageBox.Show(error.Message,"Alphabet preview");}
             }
+            mono.Click+=(_,_)=>Refresh();
+            insert.Click+=(_,_)=>window.DialogResult=true;
             custom.TextChanged+=(_,_)=>Refresh();
             styles.SelectionChanged+=(_,_)=>Refresh();
             chars.SelectionChanged+=(_,_)=>Refresh();
@@ -135,7 +198,24 @@ public partial class MainWindow
                 catch(Exception error){MessageBox.Show(window,error.Message,"Save alphabet");}
             };
             Refresh();
-            window.ShowDialog();
+            if(window.ShowDialog()==true && artwork!=null && !Editor.IsReadOnly)
+            {
+                var asset=SignatureImages.FromSvg(artwork.ToString());
+                var picture=new System.Windows.Controls.Image{Stretch=Stretch.Uniform,Margin=new Thickness(4),
+                    Width=Math.Min(asset.Width*.65,Math.Max(30,Editor.Document.PageWidth-12))};
+                VectorImageSupport.SetAsset(picture,asset);
+                Editor.BeginChange();
+                try
+                {
+                    var ui=new InlineUIContainer(picture,Editor.CaretPosition);
+                    FitNewPicture(picture);
+                    WirePictureContainer(ui,picture);
+                    Editor.CaretPosition=ui.ElementEnd;
+                }
+                finally{Editor.EndChange();}
+                Editor.Focus();
+                MarkDirty("Decorative lettering inserted.");
+            }
         }
         catch(Exception error){MessageBox.Show(this,error.Message,"Decorative alphabet");}
     }

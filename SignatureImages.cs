@@ -630,7 +630,7 @@ public static class SignatureImages
         return new Matrix(sx,0,0,sy,dx-viewBox.X*sx,dy-viewBox.Y*sy);
     }
 
-    static Matrix ParseTransform(string value)
+    internal static Matrix ParseTransform(string value)
     {
         var result=Matrix.Identity;var position=0;
         foreach(Match match in TransformFunctions.Matches(value))

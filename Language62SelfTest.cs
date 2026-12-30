@@ -44,6 +44,19 @@ public partial class MainWindow
             if(!html.Contains("<sub>")||!html.Contains("<sup>")||!html.Contains("<s>")||!html.Contains("&lt;Pat&gt;")||!html.Contains("<strong>@</strong>")||!html.Contains("&amp;")||html.Contains("<Pat>"))
                 throw new Exception("Report formatting or escaping");
         });
+        Test("Manuscript strikeout toggle preserves underline",()=>{
+            var run681=new Run("Test"){TextDecorations=TextDecorations.Underline};
+            SentenceSetDocument(new FlowDocument(new Paragraph(run681)),EditorViewMode.Continuous);
+            Editor.Selection.Select(run681.ContentStart,run681.ContentEnd);
+            foreach(bool expected in new[]{true,false})
+            {
+                Strike681(this,new RoutedEventArgs());
+                var flags=Editor.Selection.GetPropertyValue(Inline.TextDecorationsProperty) as TextDecorationCollection;
+                if(flags==null || !flags.Any(t=>t.Location==TextDecorationLocation.Underline) ||
+                   flags.Any(t=>t.Location==TextDecorationLocation.Strikethrough)!=expected)
+                    throw new Exception("Incorrect strikeout state");
+            }
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");
