@@ -31,9 +31,9 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
 
-## Beta 70 candidate
+## Accepted in Beta 70
 
-[Pictures in comments and replies](REVIEW.md#review-pictures) are in testing.
+[Pictures in comments and replies](REVIEW.md#review-pictures) passed acceptance.
 
 ## Accepted in Beta 69
 
