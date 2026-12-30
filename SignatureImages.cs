@@ -33,7 +33,7 @@ public static class SignatureImages
 
     sealed record Style(Color Colour,Color? Fill,Color? Stroke,bool FillCurrentColour,bool StrokeCurrentColour,double StrokeWidth,FillRule Rule,
         double FillOpacity,double StrokeOpacity,PenLineCap Cap,PenLineJoin Join,double Miter,
-        double[] Dashes,double DashOffset,bool Visible,double LocalOpacity)
+        double[] Dashes,double DashOffset,bool Visible,double LocalOpacity,string? FillRef=null,string? StrokeRef=null)
     {
         public static Style Default=>new(Colors.Black,Colors.Black,null,false,false,1,FillRule.Nonzero,
             1,1,PenLineCap.Flat,PenLineJoin.Miter,4,Array.Empty<double>(),0,true,1);
@@ -179,7 +179,8 @@ public static class SignatureImages
             label.SetAttributeValue("d",Outline64(outline));
         }
         var count=0;
-        var content=ReadElement(root,Style.Default,canonical,true,ref count);
+        var paints=Gradients65(root,canonical);
+        var content=ReadElement(root,Style.Default,canonical,true,ref count,paints);
         if(count==0)throw new InvalidDataException("The SVG signature contains no visible paths or shapes.");
         var fitted=new DrawingGroup{Transform=new MatrixTransform(fit)};
         fitted.Children.Add(content);
@@ -204,7 +205,7 @@ public static class SignatureImages
         return data;
     }
 
-    static DrawingGroup ReadElement(XElement element,Style inherited,XElement canonical,bool root,ref int visibleCount)
+    static DrawingGroup ReadElement(XElement element,Style inherited,XElement canonical,bool root,ref int visibleCount,Dictionary<string,GradientBrush> paints)
     {
         var kind=element.Name.LocalName;
         if(element.Name.NamespaceName is not "" and not SvgNamespace)
@@ -233,7 +234,7 @@ public static class SignatureImages
                     throw new InvalidDataException($"SVG {child.Name.LocalName} is not supported for signatures. Convert text and effects to paths first.");
                 var clean=new XElement(XName.Get(child.Name.LocalName,SvgNamespace));
                 canonical.Add(clean);
-                result.Children.Add(ReadElement(child,style,clean,false,ref visibleCount));
+                result.Children.Add(ReadElement(child,style,clean,false,ref visibleCount,paints));
             }
             return result;
         }
@@ -296,8 +297,16 @@ public static class SignatureImages
         geometry.Freeze();
         if(style.Visible)
         {
-            var brush=Paint(style.Fill,style.FillOpacity);
-            var stroke=Paint(style.Stroke,style.StrokeOpacity);
+            Brush? Resolve(string? key,Color? colour,double alpha)
+            {
+                if(key==null)return Paint(colour,alpha);
+                if(!paints.TryGetValue(key,out var paint))throw new InvalidDataException("Missing local SVG gradient.");
+                var copy=(GradientBrush)paint.Clone();
+                copy.Opacity=alpha;
+                return copy;
+            }
+            var brush=Resolve(style.FillRef,style.Fill,style.FillOpacity);
+            var stroke=Resolve(style.StrokeRef,style.Stroke,style.StrokeOpacity);
             Pen? pen=null;
             if(stroke!=null && style.StrokeWidth>0)
             {
@@ -357,8 +366,16 @@ public static class SignatureImages
         var colour=Value("color") is { } colourValue && !colourValue.Equals("currentColor",StringComparison.OrdinalIgnoreCase)?Colour(colourValue):inherited.Colour;
         var fillCurrent=Value("fill") is { } fillToken?fillToken.Equals("currentColor",StringComparison.OrdinalIgnoreCase):inherited.FillCurrentColour;
         var strokeCurrent=Value("stroke") is { } strokeToken?strokeToken.Equals("currentColor",StringComparison.OrdinalIgnoreCase):inherited.StrokeCurrentColour;
-        Color? fill=Value("fill") is { } fillValue?ColourOrNone(fillValue,colour):fillCurrent?colour:inherited.Fill;
-        Color? stroke=Value("stroke") is { } strokeValue?ColourOrNone(strokeValue,colour):strokeCurrent?colour:inherited.Stroke;
+        string? Reference(string key,string? previous)
+        {
+            var token=Value(key);
+            if(token==null)return previous;
+            return token.StartsWith("url(#",StringComparison.Ordinal) && token.EndsWith(')')?token:null;
+        }
+        var fillRef=Reference("fill",inherited.FillRef);
+        var strokeRef=Reference("stroke",inherited.StrokeRef);
+        Color? fill=fillRef!=null?null:Value("fill") is { } fillValue?ColourOrNone(fillValue,colour):fillCurrent?colour:inherited.Fill;
+        Color? stroke=strokeRef!=null?null:Value("stroke") is { } strokeValue?ColourOrNone(strokeValue,colour):strokeCurrent?colour:inherited.Stroke;
         var width=Value("stroke-width") is { } strokeWidth?Length(strokeWidth):inherited.StrokeWidth;
         if(width<0)throw new InvalidDataException("SVG stroke width cannot be negative.");
         var rule=Value("fill-rule") switch {null=>inherited.Rule,"evenodd"=>FillRule.EvenOdd,"nonzero"=>FillRule.Nonzero,_=>throw new InvalidDataException("The SVG fill rule is invalid.")};
@@ -376,13 +393,13 @@ public static class SignatureImages
         var dashOffset=Value("stroke-dashoffset") is { } offset?Length(offset):inherited.DashOffset;
         var display=Value("display") is not "none";
         var visible=Value("visibility") switch {"hidden" or "collapse"=>false,"visible"=>true,null=>inherited.Visible,_=>throw new InvalidDataException("The SVG visibility value is invalid.")};
-        return (new Style(colour,fill,stroke,fillCurrent,strokeCurrent,width,rule,fillOpacity,strokeOpacity,cap,join,miter,dashes,dashOffset,visible,opacity),opacity,display);
+        return (new Style(colour,fill,stroke,fillCurrent,strokeCurrent,width,rule,fillOpacity,strokeOpacity,cap,join,miter,dashes,dashOffset,visible,opacity,fillRef,strokeRef),opacity,display);
     }
 
     static void WriteStyle(XElement target,Style style,double opacity)
     {
-        target.SetAttributeValue("fill",style.Fill is { } fill?Rgb(fill):"none");
-        target.SetAttributeValue("stroke",style.Stroke is { } stroke?Rgb(stroke):"none");
+        target.SetAttributeValue("fill",style.FillRef??(style.Fill is { } fill?Rgb(fill):"none"));
+        target.SetAttributeValue("stroke",style.StrokeRef??(style.Stroke is { } stroke?Rgb(stroke):"none"));
         target.SetAttributeValue("fill-rule",style.Rule==FillRule.Nonzero?"nonzero":"evenodd");
         target.SetAttributeValue("fill-opacity",Number(style.FillOpacity*(style.Fill?.A??255)/255.0));
         target.SetAttributeValue("stroke-opacity",Number(style.StrokeOpacity*(style.Stroke?.A??255)/255.0));
@@ -394,6 +411,60 @@ public static class SignatureImages
         if(style.DashOffset!=0)target.SetAttributeValue("stroke-dashoffset",Number(style.DashOffset));
         if(opacity!=1)target.SetAttributeValue("opacity",Number(opacity));
         target.SetAttributeValue("visibility",style.Visible?"visible":"hidden");
+    }
+
+    static Dictionary<string,GradientBrush> Gradients65(XElement root,XElement canonical)
+    {
+        var result=new Dictionary<string,GradientBrush>();
+        XNamespace ns=SvgNamespace;
+        var defs=new XElement(ns+"defs");
+        foreach(var g in root.Elements().Where(x=>x.Name.LocalName=="defs").SelectMany(x=>x.Elements())
+            .Where(x=>x.Name.LocalName is "linearGradient" or "radialGradient"))
+        {
+            var id=(string?)g.Attribute("id")??"";
+            bool linear=g.Name.LocalName=="linearGradient";
+            var attrs=linear?"id gradientUnits x1 y1 x2 y2":"id gradientUnits cx cy r fx fy";
+            if(!Regex.IsMatch(id,@"\A[A-Za-z_][A-Za-z0-9_.-]{0,127}\z") ||
+                g.Attributes().Any(a=>!attrs.Split(' ').Contains(a.Name.ToString())) ||
+                ((string?)g.Attribute("gradientUnits")??"objectBoundingBox")!="objectBoundingBox" ||
+                result.Count>=128)
+                throw new InvalidDataException("Use local bounding-box gradients without transforms.");
+            double Coord(string name,double fallback)
+            {
+                if(g.Attribute(name) is not { } a)return fallback;
+                var v=a.Value.Trim();
+                return v.EndsWith('%')?Scalar(v[..^1])/100:Scalar(v);
+            }
+            GradientBrush paint;
+            if(linear)paint=new LinearGradientBrush{StartPoint=new Point(Coord("x1",0),Coord("y1",0)),
+                EndPoint=new Point(Coord("x2",1),Coord("y2",0))};
+            else
+            {
+                var x=Coord("cx",.5);var y=Coord("cy",.5);var radius=Coord("r",.5);
+                if(radius<=0)throw new InvalidDataException("Invalid gradient radius.");
+                paint=new RadialGradientBrush{Center=new Point(x,y),GradientOrigin=new Point(Coord("fx",x),Coord("fy",y)),
+                    RadiusX=radius,RadiusY=radius};
+            }
+            var clean=new XElement(ns+g.Name.LocalName,g.Attributes());
+            double last=0;
+            foreach(var stop in g.Elements())
+            {
+                if(stop.Name.LocalName!="stop" || stop.HasElements || paint.GradientStops.Count>=64 ||
+                   stop.Attributes().Any(a=>a.Name.ToString() is not ("offset" or "stop-color" or "stop-opacity")))
+                    throw new InvalidDataException("Use up to 64 plain gradient stops with explicit colour attributes.");
+                last=Math.Max(last,Ratio((string?)stop.Attribute("offset")??"0"));
+                var c=Colour((string?)stop.Attribute("stop-color")??"black");
+                c.A=(byte)Math.Round(c.A*Ratio((string?)stop.Attribute("stop-opacity")??"1"));
+                paint.GradientStops.Add(new GradientStop(c,last));
+                clean.Add(new XElement(ns+"stop",new XAttribute("offset",Number(last)),new XAttribute("stop-color",Rgb(c)),
+                    new XAttribute("stop-opacity",Number(c.A/255d))));
+            }
+            if(paint.GradientStops.Count==0 || !result.TryAdd("url(#"+id+")",paint))
+                throw new InvalidDataException("Empty or duplicate SVG gradient.");
+            defs.Add(clean);
+        }
+        if(result.Count>0)canonical.Add(defs);
+        return result;
     }
 
     static SolidColorBrush? Paint(Color? colour,double opacity)

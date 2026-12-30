@@ -1,4 +1,4 @@
-# Editing and documents — Beta 63
+# Editing and documents — Beta 65
 
 [User guide](USER-GUIDE.md) · [Macros, fields and profile images](MACROS-AND-FIELDS.md) · [Language assistance](LANGUAGE-ASSISTANCE.md)
 
@@ -269,8 +269,10 @@ After choosing a profile, open **Help → Keyboard Shortcuts…** for the curren
 
 ## Beta 64
 
-Select a single line of up to 2,048 characters in one font, size, style and colour. Choose **File → Export Selection as SVG**. The resulting outlines can be scaled without installing the font on the receiving computer. This is for left-to-right lettering. Decorations and paragraph layout are omitted.
+From Beta 65, select one or more lines of up to 2,048 characters in one font, size, style and colour. Choose **File → Export Selection as SVG**. The resulting outlines can be scaled without installing the font on the receiving computer. This is for left-to-right lettering. Decorations and paragraph layout are omitted.
 
 SVG signature import now accepts plain single-line text elements with explicit x, y and font-size. Use an installed family (Arial by default), regular or bold, upright or italic. Set text-anchor to start, middle or end. Convert complex typography to paths before import.
 
 For a long table, mark the first rows as repeating headings and check Print Preview. Lists and tables within those headings can now repeat. The outer table must have one row group. Keep vertical merges inside the heading.
+
+[Decorative alphabet sheets and gradient support](USER-GUIDE.md#beta-65)

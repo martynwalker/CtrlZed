@@ -1,4 +1,4 @@
-# CtrlZed — Beta 64 release record and queue
+# CtrlZed — Beta 65 release record and queue
 
 Updated 30 December 2026.
 
@@ -372,3 +372,7 @@ The current [Coming Soon page](COMING-SOON.md) and remaining [language-intellige
 ## Beta 64 accepted
 
 Check SVG export and reimport with a bold coloured title. Preview a long table with numbered items and a small table in its heading. Confirm the editor retains one heading.
+
+## Beta 65 candidate
+
+Check the alphabet preview against the exported sheet in Xara, export a two-line title and reopen artwork with local linear and radial gradients.

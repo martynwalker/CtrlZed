@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 64**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 65**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -117,3 +117,11 @@ Ordinary returned wording is inserted as text, not as a general Markdown documen
 The GitHub pages are the maintained manual. Corrections to a page can be published without replacing the application; a new or changed menu command still needs an application release. Links to a particular release's source provide a historical snapshot, while these Help menu links use the current manual. The [Coming Soon page](COMING-SOON.md) records outstanding work; the [release record](NEXT-RELEASE.md) preserves delivery and acceptance history.
 
 [Export lettering, import SVG labels and repeat complex headings](EDITING.md#beta-64)
+
+## Beta 65
+
+Place the caret in your preferred typeface, then choose **Tools → Decorative Alphabet**. Choose roundels, enamel plates or shields. Preview capitals, lower-case letters, digits or capitals with digits. Save the sheet as SVG. In a vector editor, ungroup the sheet as needed to arrange the individual character groups. These are outlined graphics. The command does not install a font.
+
+**File → Export Selection as SVG** now accepts multiple lines in a single style, up to 2,048 characters without tabs. Explicit breaks carry through with standard line spacing. Page layout, soft wrapping and paragraph alignment are omitted.
+
+SVG signature import accepts local linear and radial gradients for fills and strokes. Define each gradient in a top-level defs element with a unique ID and objectBoundingBox coordinates. Use explicit stop-color and optional stop-opacity attributes on up to 64 stops. External references, gradient transforms and CSS stop declarations are unsupported.

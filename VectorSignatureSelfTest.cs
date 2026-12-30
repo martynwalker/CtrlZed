@@ -187,6 +187,20 @@ public partial class MainWindow
         }
 
         const string evenOdd="<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path fill='#000000' fill-rule='evenodd' d='M0 0H40V40H0Z M10 10H30V30H10Z'/></svg>";
+        for(int design=0;design<3;design++)
+        {
+            var sheet=Alphabet65(new FontFamily("Arial"),design,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
+            if(sheet.Elements().Count()!=36 || SignatureImages.FromSvg(sheet.ToString()).Vector==null)
+                throw new Exception("Missing decorative glyphs");
+        }
+        foreach(var kind65 in new[]{"linearGradient","radialGradient"})
+        {
+            var test65=$"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><{kind65} id='a'><stop offset='0' stop-color='#ff0000'/><stop offset='100%' stop-color='#0000ff' stop-opacity='0.7'/></{kind65}></defs><g fill='url(#a)'><rect width='90' height='90' stroke='url(#a)'/></g></svg>";
+            var round65=SignatureImages.FromSvg(SignatureImages.FromSvg(test65).Svg!);
+            if(round65.Svg==null || !round65.Svg.Contains(kind65) || !round65.Svg.Contains("url(#a)"))
+                throw new Exception("Lost gradient in SVG round trip");
+        }
+        ExpectSignatureRejection(()=>SignatureImages.FromSvg("<svg viewBox='0 0 10 10'><rect width='10' height='10' fill='url(#missing)'/></svg>"),"Missing gradient accepted");
         var label=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'><text x='100' y='35' font-size='24' font-family='Arial' text-anchor='middle' font-weight='bold'>Beta 64</text></svg>");
         if(label.Svg==null || !label.Svg.Contains("path") || label.Svg.Contains("<text"))
             throw new Exception("SVG label was not outlined");
