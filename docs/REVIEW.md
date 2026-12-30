@@ -72,3 +72,9 @@ CtrlZed declines some files with broken reply links, incomplete move pairs or st
 Tracking covers the main manuscript. Paragraph and page layout, table structure, pictures, rich formatting inside comments, mentions, revisions in headers or footers and moves spanning paragraph marks are outside this release. A link's appearance and its destination are separate. Restoring deleted formatting does not restore a deleted hyperlink address.
 
 Edits affecting several passages at once can appear as one larger replacement. Check paragraph breaks carefully, especially in lists and tables. You can display field values during review. Rejecting a change switches back to field codes for accurate placement.
+
+## Local mentions
+
+In a comment or reply, choose a reviewer or type a name and press **Insert @mention**. You can also type @John or @[Mary Smith]. These are ordinary text and send no notifications. They do not create Word account links.
+
+Choose **Review → Find Comments and Mentions**. Search by message or author, narrow the results by mentioned name and thread status, then double-click a message to go to that comment or reply.

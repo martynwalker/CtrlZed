@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 65, 30 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 66, 30 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -31,6 +31,10 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
 
+## Beta 66 candidate
+
+[Comment search and local mentions](REVIEW.md#local-mentions), repeated headings across row groups and embedded PNG/JPEG artwork are in testing.
+
 ## Accepted in Beta 65
 
 [Decorative alphabets, multi-line lettering and gradient artwork](USER-GUIDE.md#beta-65) passed acceptance.
@@ -41,7 +45,7 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 ## Page editing and publishing fidelity
 
-Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables and tables with several row groups, and closer agreement between the editing view and final pagination when headings repeat.
+Beta 61 adds [paper and print controls](EDITING.md#preview-and-print), page-aware fields and improved picture and table fitting. Further work includes repeating headings in nested tables, and closer agreement between the editing view and final pagination when headings repeat.
 
 The reported floating-picture display behaviour in Page Editing remains a separate, explicitly deferred low-priority [issue #30](https://github.com/martynwalker/CtrlZed/issues/30). It should not be described as resolved by unrelated writing-tool work.
 
@@ -53,7 +57,7 @@ Natural-language font requests no longer belong to an entirely unimplemented Fon
 
 ## Further SVG artwork support
 
-Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for multi-line or styled-span text, transformed or user-space gradients, filters/effects and embedded images. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
+Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for multi-line or styled-span text, transformed or user-space gradients, filters/effects and other embedded formats. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
 
 ## Password-manager integration
 
@@ -61,7 +65,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Remaining work includes rich comment content, mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
+Remaining work includes rich comment content, Word identity-linked mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
 
 ## Keeping this page current
 

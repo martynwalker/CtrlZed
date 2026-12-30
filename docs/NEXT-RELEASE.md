@@ -1,4 +1,4 @@
-# CtrlZed — Beta 65 release record and queue
+# CtrlZed — Beta 66 release record and queue
 
 Updated 30 December 2026.
 
@@ -376,3 +376,7 @@ Check SVG export and reimport with a bold coloured title. Preview a long table w
 ## Beta 65 accepted
 
 Check the alphabet preview against the exported sheet in Xara, export a two-line title and reopen artwork with local linear and radial gradients.
+
+## Beta 66 candidate
+
+Test searching replies by mention after reopening a DOCX. Check print preview across row groups and reopen mixed vector and raster artwork.

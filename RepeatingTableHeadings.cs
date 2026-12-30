@@ -119,6 +119,29 @@ internal static class RepeatingTableHeadings
         }
     }
 
+    // Only called on the new print copy, before WPF measures its rows.
+    internal static void JoinGroups66(Table table)
+    {
+        if(table.RowGroups.Count<2 || TableDetails.HeadingCount(table)<=0)return;
+        foreach(var group in table.RowGroups)
+            for(int i=0;i<group.Rows.Count;i++)
+                if(group.Rows[i].Cells.Any(c=>c.RowSpan>group.Rows.Count-i))return;
+        var joined=new TableRowGroup();
+        foreach(var group in table.RowGroups)
+        {
+            var rows=group.Rows.ToArray();
+            foreach(var row in rows)
+            {
+                Formatted(row,row);
+                row.Background??=group.Background;
+            }
+            group.Rows.Clear();
+            foreach(var row in rows)joined.Rows.Add(row);
+        }
+        table.RowGroups.Clear();
+        table.RowGroups.Add(joined);
+    }
+
     static int RepeatableRows(Table table)
     {
         int n=TableDetails.HeadingCount(table);
@@ -150,6 +173,7 @@ internal static class RepeatingTableHeadings
             for(int i=0;i<tables.Length;i++)
             {
                 var table=tables[i];
+                JoinGroups66(table);
                 if(table.RowGroups.Count!=1 || table.RowGroups[0].Rows.Count==0)continue;
                 int n=RepeatableRows(table);
                 if(move.Contains(i))StartPage(doc,table);

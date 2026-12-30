@@ -118,9 +118,9 @@ public static class SignatureImages
             throw new InvalidDataException("The SVG signature is too complex. Simplify its paths before importing it.");
         if(document.DescendantNodes().OfType<XProcessingInstruction>().Any())
             throw new InvalidDataException("Use an outlined SVG signature with inline colours, without linked style sheets.");
-        if(elements.Any(element=>element.Name.LocalName is "script" or "foreignObject" or "image" or "use" or
+        if(elements.Any(element=>element.Name.LocalName is "script" or "foreignObject" or "use" or
             "style" or "animate" or "animateTransform" or "animateMotion" or "set" ||
-            element.Attributes().Any(attribute=>attribute.Name.LocalName.Equals("href",StringComparison.OrdinalIgnoreCase) ||
+            element.Attributes().Any(attribute=>attribute.Name.LocalName.Equals("href",StringComparison.OrdinalIgnoreCase) && element.Name.LocalName!="image" ||
                 attribute.Name.LocalName=="class" && !string.IsNullOrWhiteSpace(attribute.Value) ||
                 attribute.Name.LocalName.StartsWith("on",StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("Use an outlined SVG signature with inline colours, without linked images, scripts or animation.");
@@ -139,6 +139,30 @@ public static class SignatureImages
         var alignment=(string?)root.Attribute("preserveAspectRatio")??"xMidYMid meet";
         var fit=ViewBoxTransform(viewBox.Value,width,height,alignment);
         canonical.SetAttributeValue("preserveAspectRatio",alignment.Trim());
+        long pixels66=0;
+        var images66=elements.Where(e=>e.Name.LocalName=="image").Take(17).ToArray();
+        if(images66.Length>16)throw new InvalidDataException("Use at most 16 embedded images.");
+        foreach(var item in images66)
+        {
+            var refs=item.Attributes().Where(a=>a.Name.LocalName=="href").ToArray();
+            if(refs.Length!=1 || item.HasElements)throw new InvalidDataException("Expected one embedded PNG or JPEG.");
+            var data=refs[0].Value;
+            bool png=data.StartsWith("data:image/png;base64,",StringComparison.Ordinal);
+            if(!png && !data.StartsWith("data:image/jpeg;base64,",StringComparison.Ordinal))
+                throw new InvalidDataException("Only embedded PNG and JPEG data is supported.");
+            byte[] bytes;
+            try{bytes=Convert.FromBase64String(data[(data.IndexOf(',')+1)..]);}
+            catch(FormatException ex){throw new InvalidDataException("Invalid embedded image.",ex);}
+            using var stream=new MemoryStream(bytes,false);
+            BitmapDecoder decoder=png?new PngBitmapDecoder(stream,BitmapCreateOptions.DelayCreation,BitmapCacheOption.None):
+                new JpegBitmapDecoder(stream,BitmapCreateOptions.DelayCreation,BitmapCacheOption.None);
+            var frame=decoder.Frames[0];
+            if(frame.PixelWidth>4096 || frame.PixelHeight>4096 || (pixels66+=(long)frame.PixelWidth*frame.PixelHeight)>8000000)
+                throw new InvalidDataException("Embedded images exceed the pixel limit.");
+            var embedded66=new CachedBitmap(frame,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
+            embedded66.Freeze();
+            item.AddAnnotation(embedded66);
+        }
         int letters=0;
         foreach(var label in elements.Where(e=>e.Name.LocalName=="text"))
         {
@@ -230,7 +254,7 @@ public static class SignatureImages
             foreach(var child in element.Elements())
             {
                 if(child.Name.LocalName is "title" or "desc" or "metadata" or "defs")continue;
-                if(child.Name.LocalName is not "g" and not "path" and not "rect" and not "circle" and not "ellipse" and not "line" and not "polyline" and not "polygon")
+                if(child.Name.LocalName is not "g" and not "path" and not "rect" and not "circle" and not "ellipse" and not "line" and not "polyline" and not "polygon" and not "image")
                     throw new InvalidDataException($"SVG {child.Name.LocalName} is not supported for signatures. Convert text and effects to paths first.");
                 var clean=new XElement(XName.Get(child.Name.LocalName,SvgNamespace));
                 canonical.Add(clean);
@@ -239,6 +263,26 @@ public static class SignatureImages
             return result;
         }
 
+        if(kind=="image")
+        {
+            var source=element.Annotation<CachedBitmap>()??throw new InvalidDataException("Missing image.");
+            var left=AttributeLength(element,"x",0);var top=AttributeLength(element,"y",0);
+            var iw=AttributeLength(element,"width",source.PixelWidth);var ih=AttributeLength(element,"height",source.PixelHeight);
+            if(iw<=0 || ih<=0)throw new InvalidDataException("Invalid embedded image dimensions.");
+            var mode=(string?)element.Attribute("preserveAspectRatio")??"xMidYMid meet";
+            Attributes(canonical,("x",left),("y",top),("width",iw),("height",ih));
+            canonical.SetAttributeValue("href",element.Attributes().Single(a=>a.Name.LocalName=="href").Value);
+            canonical.SetAttributeValue("preserveAspectRatio",mode);
+            if(mode is "xMidYMid meet" or "xMidYMid")
+            {
+                var factor=Math.Min(iw/source.PixelWidth,ih/source.PixelHeight);
+                left+=(iw-source.PixelWidth*factor)/2;top+=(ih-source.PixelHeight*factor)/2;
+                iw=source.PixelWidth*factor;ih=source.PixelHeight*factor;
+            }
+            else if(mode!="none")throw new InvalidDataException("Use centred or stretched embedded images.");
+            if(style.Visible){result.Children.Add(new ImageDrawing(source,new Rect(left,top,iw,ih)));visibleCount++;}
+            return result;
+        }
         Geometry geometry;
         switch(kind)
         {
@@ -332,6 +376,7 @@ public static class SignatureImages
     {
         var shape=kind switch
         {
+            "image"=>new[]{"x","y","width","height","href","preserveAspectRatio"},
             "path"=>new[]{"d"},"rect"=>new[]{"x","y","width","height","rx","ry"},
             "circle"=>new[]{"cx","cy","r"},"ellipse"=>new[]{"cx","cy","rx","ry"},
             "line"=>new[]{"x1","y1","x2","y2"},"polygon" or "polyline"=>new[]{"points"},

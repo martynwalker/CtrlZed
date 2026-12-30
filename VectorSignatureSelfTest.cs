@@ -201,6 +201,15 @@ public partial class MainWindow
                 throw new Exception("Lost gradient in SVG round trip");
         }
         ExpectSignatureRejection(()=>SignatureImages.FromSvg("<svg viewBox='0 0 10 10'><rect width='10' height='10' fill='url(#missing)'/></svg>"),"Missing gradient accepted");
+        var jpeg66=new JpegBitmapEncoder();
+        jpeg66.Frames.Add(BitmapFrame.Create(raster));
+        using var buffer66=new MemoryStream();
+        jpeg66.Save(buffer66);
+        foreach(var pair66 in new[]{("png",png),("jpeg",buffer66.ToArray())})
+        {
+            var embedded66=SignatureImages.FromSvg($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><image width='100' height='100' href='data:image/{pair66.Item1};base64,{Convert.ToBase64String(pair66.Item2)}'/></svg>");
+            if(SignatureImages.FromSvg(embedded66.Svg!).Vector==null)throw new Exception("Embedded image lost");
+        }
         var label=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'><text x='100' y='35' font-size='24' font-family='Arial' text-anchor='middle' font-weight='bold'>Beta 64</text></svg>");
         if(label.Svg==null || !label.Svg.Contains("path") || label.Svg.Contains("<text"))
             throw new Exception("SVG label was not outlined");

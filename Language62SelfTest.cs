@@ -17,6 +17,23 @@ public partial class MainWindow
             try{check();report.AppendLine("PASS: "+name);}
             catch(Exception ex){failures.Add(ex);report.AppendLine("FAIL: "+name+" — "+ex);}
         }
+        Test("Local mentions and email exclusion",()=>{
+            if(!Tags66("a@b.uk @[Mary Smith] @John @john").SequenceEqual(new[]{"Mary Smith","John"}))
+                throw new Exception("Incorrect mentions");
+        });
+        Test("Multiple print row groups",()=>{
+            var table=new Table();
+            TableDetails.Headings(table,1);
+            var expected=new List<TableRow>();
+            for(int i=0;i<3;i++){
+                var group=new TableRowGroup();table.RowGroups.Add(group);
+                var row=new TableRow();row.Cells.Add(new TableCell(new Paragraph(new Run(i.ToString()))));
+                group.Rows.Add(row);expected.Add(row);
+            }
+            RepeatingTableHeadings.JoinGroups66(table);
+            if(table.RowGroups.Count!=1 || !table.RowGroups[0].Rows.SequenceEqual(expected) || TableDetails.HeadingCount(table)!=1)
+                throw new Exception("Print rows reordered");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

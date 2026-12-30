@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 65**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 66**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -125,3 +125,9 @@ Place the caret in your preferred typeface, then choose **Tools → Decorative A
 **File → Export Selection as SVG** now accepts multiple lines in a single style, up to 2,048 characters without tabs. Explicit breaks carry through with standard line spacing. Page layout, soft wrapping and paragraph alignment are omitted.
 
 SVG signature import accepts local linear and radial gradients for fills and strokes. Define each gradient in a top-level defs element with a unique ID and objectBoundingBox coordinates. Use explicit stop-color and optional stop-opacity attributes on up to 64 stops. External references, gradient transforms and CSS stop declarations are unsupported.
+
+## Beta 66
+
+[Find comments and mentions](REVIEW.md#local-mentions) or [check repeating table headings](EDITING.md#beta-64).
+
+SVG signature import accepts base64 PNG and JPEG data in image elements, centred or stretched. Up to 16 images may share eight million pixels within the existing SVG size limit. Each dimension is limited to 4,096 pixels. Linked files and remote images remain unsupported.

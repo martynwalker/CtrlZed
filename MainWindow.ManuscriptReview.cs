@@ -31,7 +31,10 @@ public partial class MainWindow
         reviewItem.Click+=(_,_)=>ShowReview();
         var add=new MenuItem{Header="New Comment…"};
         add.Click+=Comment_Click;
-        menu.Items.Add(trackingItem);menu.Items.Add(reviewItem);menu.Items.Add(add);InstallReviewMoves(menu);menu.Items.Add(new Separator());
+        menu.Items.Add(trackingItem);menu.Items.Add(reviewItem);menu.Items.Add(add);
+        var find66=new MenuItem{Header="Find Comments and Mentions…"};
+        find66.Click+=(_,_)=>FindNotes66();
+        menu.Items.Add(find66);InstallReviewMoves(menu);menu.Items.Add(new Separator());
         var consistency=new MenuItem{Header="Check Consistenc_y…",Tag="CtrlZedConsistency62"};
         consistency.Click+=(_,_)=>ShowConsistency62();
         menu.Items.Add(consistency);
@@ -85,14 +88,29 @@ public partial class MainWindow
     }
     string? NoteDialog(string original,string? replyingTo=null)
     {
-        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=460,Height=255,MinWidth=320,MinHeight=190,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=490,Height=305,MinWidth=320,MinHeight=190,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var panel=new DockPanel{Margin=new Thickness(14)};
         var box=new TextBox{Text=original,TextWrapping=TextWrapping.Wrap,AcceptsReturn=true,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=Brushes.LightYellow,Padding=new Thickness(8)};
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
         var ok=new Button{Content=replyingTo==null?"Save comment":"Save reply",Padding=new Thickness(12,4,12,4),Margin=new Thickness(5)};
         ok.Click+=(_,_)=>{if(!string.IsNullOrWhiteSpace(box.Text))w.DialogResult=true;};
         buttons.Children.Add(ok);buttons.Children.Add(new Button{Content="Cancel",IsCancel=true,Margin=new Thickness(5),Padding=ok.Padding});
-        DockPanel.SetDock(buttons,Dock.Bottom);panel.Children.Add(buttons);panel.Children.Add(box);w.Content=panel;
+        DockPanel.SetDock(buttons,Dock.Bottom);panel.Children.Add(buttons);
+        var bar=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,8)};
+        var names=new ComboBox{IsEditable=true,Width=180,ToolTip="Type a name or choose a reviewer"};
+        names.ItemsSource=Notes66().SelectMany(n=>n.Tags.Append(n.Author)).Where(n=>!string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n=>n).ToArray();
+        var insert=new Button{Content="Insert @mention",Padding=new Thickness(8,3,8,3)};
+        insert.Click+=(_,_)=>{
+            var name=names.Text.Trim().TrimStart('@').Trim();
+            if(name.Length==0 || name.Length>100 || name.IndexOfAny(new[]{'[',']','\r','\n'})>=0)
+            {MessageBox.Show(w,"Enter a name of up to 100 characters without square brackets.");return;}
+            int pos=box.SelectionStart;
+            var token=(pos>0 && !char.IsWhiteSpace(box.Text[pos-1])?" ":"")+"@["+name+"] ";
+            box.SelectedText=token;box.Select(pos+token.Length,0);box.Focus();
+        };
+        bar.Children.Add(names);bar.Children.Add(insert);
+        DockPanel.SetDock(bar,Dock.Top);panel.Children.Add(bar);panel.Children.Add(box);w.Content=panel;
         w.Loaded+=(_,_)=>{box.Focus();box.CaretIndex=box.Text.Length;};
         return w.ShowDialog()==true?box.Text.ReplaceLineEndings("\n"):null;
     }
