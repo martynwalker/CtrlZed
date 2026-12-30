@@ -1,10 +1,10 @@
 # CtrlZed — Beta 64 release record and queue
 
-Updated 29 December 2026.
+Updated 30 December 2026.
 
 ## Baselines and acceptance
 
-[Beta 63 (0.63.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.63.0-beta.63) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 29 December 2026. [Download Beta 63 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.63.0-beta.63/CtrlZed-0.63.0-beta.63-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.63.0-beta.63/CtrlZed-0.63.0-beta.63-win-x64.sha256).
+[Beta 64 (0.64.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.64.0-beta.64) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 64 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.64.0-beta.64/CtrlZed-0.64.0-beta.64-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.64.0-beta.64/CtrlZed-0.64.0-beta.64-win-x64.sha256).
 
 Select a passage and choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
 
@@ -369,6 +369,6 @@ Beta 55 Windows build, all functional regressions, packaging and publication pas
 
 The current [Coming Soon page](COMING-SOON.md) and remaining [language-intelligence backlog](https://github.com/martynwalker/CtrlZed/issues/17) remain separate. This release does not claim to deliver complete page-editing fidelity for fields/comments and advanced layout, broader online font-catalogues and variable-font support, experimental generated fonts, further SVG artwork support, Bitwarden integration or complete Word publishing fidelity.
 
-## Beta 64 candidate
+## Beta 64 accepted
 
 Check SVG export and reimport with a bold coloured title. Preview a long table with numbered items and a small table in its heading. Confirm the editor retains one heading.
