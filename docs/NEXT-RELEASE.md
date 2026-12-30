@@ -4,7 +4,7 @@ Updated 30 December 2026.
 
 ## Baselines and acceptance
 
-[Beta 68.1 (0.68.1)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.68.1-beta.68.1) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 68.1 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.68.1-beta.68.1/CtrlZed-0.68.1-beta.68.1-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.68.1-beta.68.1/CtrlZed-0.68.1-beta.68.1-win-x64.sha256).
+[Beta 69 (0.69.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.69.0-beta.69) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 69 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.69.0-beta.69/CtrlZed-0.69.0-beta.69-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.69.0-beta.69/CtrlZed-0.69.0-beta.69-win-x64.sha256).
 
 Select a passage and choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
 
@@ -389,6 +389,6 @@ Check mixed emphasis on a reply after CZD and DOCX exchange. Filter by mention a
 
 Check a custom alphabet sheet with repeated initials, a transformed SVG gradient and a formatted reply after DOCX exchange.
 
-## Beta 69 candidate
+## Beta 69 accepted
 
 Check links in comments and replies after DOCX exchange. Filter and copy addresses, then inspect the report and import a percentage gradient.
