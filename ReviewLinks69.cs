@@ -16,7 +16,26 @@ internal static class ReviewLinks69
            value.Host.Length==0 || value.UserInfo.Length!=0)return false;
         url=value;return true;
     }
+    static readonly Regex Labelled=new(@"(?<!@)\[(?<label>[^\[\]\r\n]{1,160})\]\((?<url>https?://(?:[^\s()<>""'\\]|\([^\s()<>""'\\]*\))+)\)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant,TimeSpan.FromSeconds(2));
+    internal static bool Label71(string value)=>value.Length is >0 and <=160 &&
+        !string.IsNullOrWhiteSpace(value) && value.IndexOfAny(new[]{'[',']','\r','\n'})<0;
     internal static IEnumerable<(string Value,string Mask,Uri? Url)> Split(string text,string? mask)
+    {
+        string Style(int start,int len)=>mask?.Length==text.Length?mask.Substring(start,len):"";
+        int offset=0;
+        foreach(Match match in Labelled.Matches(text))
+        {
+            var label=match.Groups["label"];
+            if(!Label71(label.Value)||!Valid(match.Groups["url"].Value,out var link))continue;
+            if(offset<match.Index)
+                foreach(var part in Plain(text[offset..match.Index],Style(offset,match.Index-offset)))yield return part;
+            yield return(label.Value,Style(label.Index,label.Length),link);
+            offset=match.Index+match.Length;
+        }
+        if(offset<text.Length || offset==0)
+            foreach(var part in Plain(text[offset..],Style(offset,text.Length-offset)))yield return part;
+    }
+    static IEnumerable<(string Value,string Mask,Uri? Url)> Plain(string text,string? mask)
     {
         string Style(int start,int len)=>mask?.Length==text.Length?mask.Substring(start,len):"";
         int offset=0;

@@ -88,7 +88,7 @@ public partial class MainWindow
     }
     string? NoteDialog(string original,out string style67,out string? picture70,string? replyingTo=null,string initial="",string? attachment=null)
     {
-        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=550,Height=505,MinWidth=420,MinHeight=440,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=650,Height=555,MinWidth=440,MinHeight=480,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var panel=new DockPanel{Margin=new Thickness(14)};
         var doc=new FlowDocument{PagePadding=new Thickness(0)};
         int offset=0;
@@ -152,20 +152,27 @@ public partial class MainWindow
             var prompt=new Window{Owner=w,Title="Insert web link",Width=460,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner};
             var body=new StackPanel{Margin=new Thickness(14)};
             var address=new TextBox{Text="https://",Padding=new Thickness(5)};
-            var add69=new Button{Content="Insert address",IsDefault=true,Padding=new Thickness(6)};
-            body.Children.Add(new TextBlock{Text="Web address to show in the message"});
+            var add69=new Button{Content="Insert link",IsDefault=true,Padding=new Thickness(6)};
+            var label71=new TextBox{Text=box.Selection.Text.Trim(),MaxLength=160,Padding=new Thickness(5)};
+            body.Children.Add(new TextBlock{Text="Display text (optional)"});
+            body.Children.Add(label71);
+            body.Children.Add(new TextBlock{Text="Web address"});
             body.Children.Add(address);body.Children.Add(add69);prompt.Content=body;
             prompt.Loaded+=(_,_)=>{address.Focus();address.SelectAll();};
             add69.Click+=(_,_)=>{
                 if(!ReviewLinks69.Split(address.Text.Trim(),null).Any(x=>x.Url!=null && x.Value==address.Text.Trim()))
                 {MessageBox.Show(prompt,"Enter a complete HTTP or HTTPS address without login details.");return;}
+                var name71=label71.Text.Trim();
+                if(name71.Length>0 && (!ReviewLinks69.Label71(name71) ||
+                    !ReviewLinks69.Split("["+name71+"]("+address.Text.Trim()+")",null).Any(x=>x.Value==name71 && x.Url!=null)))
+                {MessageBox.Show(prompt,"Use one line of up to 160 characters without square brackets.");return;}
                 prompt.DialogResult=true;
             };
             if(prompt.ShowDialog()==true)
             {
-                var at=box.Selection.End;
-                var range=new TextRange(at,at);
-                range.Text=" "+address.Text.Trim()+" ";
+                var name71=label71.Text.Trim();
+                var range=new TextRange(box.Selection.Start,box.Selection.End);
+                range.Text=name71.Length==0?" "+address.Text.Trim()+" ":"["+name71+"]("+address.Text.Trim()+")";
                 box.CaretPosition=range.End;
                 box.Focus();
             }

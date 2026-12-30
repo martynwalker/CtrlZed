@@ -59,20 +59,28 @@ internal static partial class WordReview
                     if(target69==null || !ReviewLinks69.Valid(target69.OriginalString,out var checked69))continue;
                     var label69=string.Concat(link69.Descendants(w+"r").Select(RunText));
                     if(!ReviewLinks69.Valid(label69,out var shown69) || shown69!.AbsoluteUri!=checked69!.AbsoluteUri)
-                        link69.AddAfterSelf(new XElement(w+"r",Tokens(" ("+checked69!.AbsoluteUri+")")));
+                    {
+                        if(ReviewLinks69.Label71(label69))
+                        {
+                            link69.AddBeforeSelf(new XElement(w+"r",Tokens("[")));
+                            link69.AddAfterSelf(new XElement(w+"r",Tokens("]("+checked69!.AbsoluteUri+")")));
+                        }
+                        else link69.AddAfterSelf(new XElement(w+"r",Tokens(" ("+checked69!.AbsoluteUri+")")));
+                    }
                 }
-                string? picture70=null;
+                var pictures71=new List<string>();
                 foreach(var drawing70 in note.Descendants(w+"drawing").ToArray())
                 {
                     XNamespace a70="http://schemas.openxmlformats.org/drawingml/2006/main";
                     var id70=(string?)drawing70.Descendants(a70+"blip").FirstOrDefault()?.Attribute(Rel69+"embed");
-                    if(picture70!=null || id70==null ||
+                    if(pictures71.Count>=8 || id70==null ||
                        main.WordprocessingCommentsPart!.Parts.Where(pair=>pair.RelationshipId==id70).Select(pair=>pair.OpenXmlPart).FirstOrDefault() is not ImagePart image70)
-                        throw Unsupported("multiple or linked pictures in a Word comment");
+                        throw Unsupported("more than eight or linked pictures in a Word comment");
                     using var input70=image70.GetStream(System.IO.FileMode.Open,System.IO.FileAccess.Read);
-                    picture70=ReviewPicture70.Import(input70);
+                    pictures71.Add(ReviewPicture70.Import(input70));
                     drawing70.Remove();
                 }
+                string? picture70=pictures71.Count==0?null:string.Join(".",pictures71);
                 var ps=note.Descendants(w+"p").ToArray();
                 var value=string.Join("\n",ps.Select(ParagraphText)).Replace("\v","\n");
                 if(picture70!=null && string.IsNullOrWhiteSpace(value))value="[Picture]";
@@ -170,7 +178,7 @@ internal static partial class WordReview
                 }
                 note.Add(para67);offset67+=line.Length+1;
             }
-            if(x.Picture70 is {} data70)
+            foreach(var data70 in ReviewPicture70.Pictures(x.Picture70))
             {
                 var bitmap70=ReviewPicture70.Read(data70);
                 var scale70=Math.Min(1,360d/Math.Max(bitmap70.PixelWidth,bitmap70.PixelHeight));

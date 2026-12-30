@@ -77,6 +77,15 @@ public partial class MainWindow
             if(!Report67(new[]{note}).Contains("data:image/png;base64,"+picture) || Report67(new[]{answer}).Contains("<img"))
                 throw new Exception("Incorrect report attachment");
         });
+        Test("Labelled links and attachment ordering",()=>{
+            var label=ReviewLinks69.Split("[Guide](https://example.org/part_(one))",null).Single();
+            if(label.Value!="Guide" || label.Url?.AbsolutePath!="/part_(one)")throw new Exception("Label or destination lost");
+            if(!ReviewPicture70.Pictures("first.second").SequenceEqual(new[]{"first","second"}))throw new Exception("Order lost");
+            var image=ReviewThreadsSelfTest.Sample70();
+            var message=new ReviewEntry(ReviewKind.Comment,0,0,"[Guide](https://example.org/)","Jo",DateTime.UtcNow){Picture70=image+"."+image};
+            var output=Report67(new[]{new Note66(message,null,"Jo",message.Text,Array.Empty<string>())});
+            if(!output.Contains(">Guide</a>") || output.Split("<img ").Length!=3)throw new Exception("Report missing pictures or link");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

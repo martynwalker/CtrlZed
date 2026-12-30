@@ -13,7 +13,7 @@ public partial class MainWindow
     sealed record Note66(ReviewEntry Root,ReviewReply? Reply,string Author,string Text,string[] Tags)
     {
         public string? Picture=>Reply==null?Root.Picture70:Reply.Picture70;
-        public override string ToString()=>(Picture==null?"":"[Picture] ")+(Root.Resolved?"Resolved":"Open")+" · "+Author+
+        public override string ToString()=>(Picture==null?"":$"[Pictures × {ReviewPicture70.Pictures(Picture).Length}] ")+(Root.Resolved?"Resolved":"Open")+" · "+Author+
             (Reply==null?"":" (reply)")+"    "+Text.ReplaceLineEndings(" ");
     }
 
@@ -60,7 +60,7 @@ public partial class MainWindow
             if(url!=null)html.Append("</a>");
             }
             html.Append("</p>");
-            if(n.Picture is {} picture70)
+            foreach(var picture70 in ReviewPicture70.Pictures(n.Picture))
             {
                 _=ReviewPicture70.Read(picture70);
                 html.Append("<img alt=\"Comment picture\" style=\"max-width:100%;max-height:100mm\" src=\"data:image/png;base64,")

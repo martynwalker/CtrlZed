@@ -53,9 +53,9 @@ internal static class ReviewThreadsSelfTest
             Inspect(root);
             Invalid(()=>ReviewThreads.Check(root with {Replies=new[]{root.Replies[1]}}),"an orphan native reply");
             Invalid(()=>ReviewThreads.Check(root with {Replies=new[]{root.Replies[0],root.Replies[0]}}),"a duplicate reply");
-            state.Entries.Add(new(ReviewKind.Comment,4,4,"Other note https://example.org/notes?a=1&b=2","Jo",DateTime.MinValue));
+            state.Entries.Add(new(ReviewKind.Comment,4,4,"Other note [Reference](https://example.org/notes?a=1&b=2)","Jo",DateTime.MinValue));
             var sample70=Sample70();
-            state.Entries[0]=root with {Picture70=sample70,Replies=root.Replies.Select((r,i)=>i==0?r with {Picture70=sample70}:r).ToArray()};
+            state.Entries[0]=root with {Picture70=sample70+"."+sample70,Replies=root.Replies.Select((r,i)=>i==0?r with {Picture70=sample70}:r).ToArray()};
             DocxInterop.Save(file,doc);
             using(var package=WordprocessingDocument.Open(file,false))
             {
@@ -76,10 +76,10 @@ internal static class ReviewThreadsSelfTest
                     (string?)extra[2].Attribute(w15+"paraIdParent")==Pid(1),"child linked to wrong paragraph");
             }
             var reloaded=ManuscriptReview.For(DocxInterop.Load(file));
-            Check(reloaded.Entries.Count==2 && reloaded.Entries.Single(e=>e.Start==4).Text=="Other note https://example.org/notes?a=1&b=2","second comment lost");
+            Check(reloaded.Entries.Count==2 && reloaded.Entries.Single(e=>e.Start==4).Text=="Other note [Reference](https://example.org/notes?a=1&b=2)","second comment lost");
             Inspect(reloaded.Entries.Single(e=>e.Start==0));
             var saved70=reloaded.Entries.Single(e=>e.Start==0);
-            Check(ReviewPicture70.Read(saved70.Picture70!).PixelWidth==2 &&
+            Check(ReviewPicture70.Pictures(saved70.Picture70).Length==2 && ReviewPicture70.Read(ReviewPicture70.Pictures(saved70.Picture70)[1]).PixelWidth==2 &&
                 ReviewPicture70.Read(saved70.Replies[0].Picture70!).PixelHeight==1 &&
                 saved70.Replies[1].Picture70==null,"Word picture attachment changed");
             Fixture(file,"00000099");
@@ -158,7 +158,7 @@ public partial class MainWindow
             if(marks!=null)CloseReview();
             Editor.Document=new FlowDocument(new Paragraph(new Run("The launch sailed.")));
             var note=new ReviewEntry(ReviewKind.Comment,4,10,"Which vessel?","Alex",DateTime.UtcNow);
-            ReviewData.Entries.Add(note with {Picture70=ReviewThreadsSelfTest.Sample70()});
+            ReviewData.Entries.Add(note with {Picture70=ReviewThreadsSelfTest.Sample70()+"."+ReviewThreadsSelfTest.Sample70()});
             ResetReview();ShowReview();PumpInput();
             reviewAuthor="Jo";
             Enter(replyNote!,"Tern");
