@@ -4,7 +4,7 @@ Updated 30 December 2026.
 
 ## Baselines and acceptance
 
-[Beta 65 (0.65.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.65.0-beta.65) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 65 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.65.0-beta.65/CtrlZed-0.65.0-beta.65-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.65.0-beta.65/CtrlZed-0.65.0-beta.65-win-x64.sha256).
+[Beta 66 (0.66.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.66.0-beta.66) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 66 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.66.0-beta.66/CtrlZed-0.66.0-beta.66-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.66.0-beta.66/CtrlZed-0.66.0-beta.66-win-x64.sha256).
 
 Select a passage and choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
 
@@ -377,6 +377,6 @@ Check SVG export and reimport with a bold coloured title. Preview a long table w
 
 Check the alphabet preview against the exported sheet in Xara, export a two-line title and reopen artwork with local linear and radial gradients.
 
-## Beta 66 candidate
+## Beta 66 accepted
 
 Test searching replies by mention after reopening a DOCX. Check print preview across row groups and reopen mixed vector and raster artwork.

@@ -10,7 +10,7 @@ Start with the [User Guide](docs/USER-GUIDE.md) for document editing, formatting
 
 ## Current baseline and latest prerelease
 
-[Beta 65 (0.65.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.65.0-beta.65) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 65 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.65.0-beta.65/CtrlZed-0.65.0-beta.65-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.65.0-beta.65/CtrlZed-0.65.0-beta.65-win-x64.sha256).
+[Beta 66 (0.66.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.66.0-beta.66) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 66 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.66.0-beta.66/CtrlZed-0.66.0-beta.66-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.66.0-beta.66/CtrlZed-0.66.0-beta.66-win-x64.sha256).
 
 Select a passage and choose **Review → [Sentiment Rephraser](docs/LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
 
