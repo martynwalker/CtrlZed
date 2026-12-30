@@ -88,7 +88,7 @@ public partial class MainWindow
     }
     string? NoteDialog(string original,out string style67,out string? picture70,string? replyingTo=null,string initial="",string? attachment=null)
     {
-        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=650,Height=555,MinWidth=440,MinHeight=480,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=650,Height=600,MinWidth=440,MinHeight=480,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var panel=new DockPanel{Margin=new Thickness(14)};
         var doc=new FlowDocument{PagePadding=new Thickness(0)};
         int offset=0;
@@ -178,6 +178,24 @@ public partial class MainWindow
             }
         };
         tools.Children.Add(web69);
+        void Picker72(string title,string[] options,Action<int> set)
+        {
+            var picker=new ComboBox{ItemsSource=options.Prepend(title).ToArray(),SelectedIndex=0,ToolTip=title,MinWidth=92,Margin=new Thickness(2)};
+            picker.SelectionChanged+=(_,_)=>{
+                if(picker.SelectedIndex<=0)return;
+                int index=picker.SelectedIndex;
+                picker.SelectedIndex=0;
+                if(box.Selection.IsEmpty){MessageBox.Show(w,"Select the words to format first.");return;}
+                set(index);box.Focus();
+            };
+            tools.Children.Add(picker);
+        }
+        Picker72("Text colour",new[]{"Red","Blue","Green","Purple","Orange","Navy","Grey"},i=>
+            box.Selection.ApplyPropertyValue(TextElement.ForegroundProperty,CommentStyle67.Paint(CommentStyle67.Ink[i])));
+        Picker72("Highlight",new[]{"Yellow","Cyan","Green","Remove"},i=>
+            box.Selection.ApplyPropertyValue(TextElement.BackgroundProperty,i==4?Brushes.Transparent:CommentStyle67.Paint(CommentStyle67.Paper[i])));
+        Picker72("Font size",CommentStyle67.Points.Skip(1).Select(v=>v+" pt").ToArray(),i=>
+            box.Selection.ApplyPropertyValue(TextElement.FontSizeProperty,CommentStyle67.Points[i]*96d/72));
         Apply68("Clear styles",()=>box.Selection.ClearAllProperties());
         Tool("Undo",ApplicationCommands.Undo);Tool("Redo",ApplicationCommands.Redo);
         DockPanel.SetDock(tools,Dock.Top);panel.Children.Add(tools);

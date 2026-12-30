@@ -55,6 +55,8 @@ public partial class MainWindow
                 if((bits&8)!=0)safe="<s>"+safe+"</s>";
                 if((bits&16)!=0)safe="<sup>"+safe+"</sup>";
                 if((bits&32)!=0)safe="<sub>"+safe+"</sub>";
+                var css72=CommentStyle67.Css(bits);
+                if(css72.Length>0)safe="<span style=\""+css72+"\">"+safe+"</span>";
                 html.Append(safe);
             }
             if(url!=null)html.Append("</a>");

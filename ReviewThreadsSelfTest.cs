@@ -43,7 +43,7 @@ internal static class ReviewThreadsSelfTest
                 Check(x.Start==0 && x.End==4 && x.Resolved && x.Author=="Alex" && x.Text=="Name?","root anchor");
                 Check(x.Replies.Length==2 && x.Replies[0].Author=="Jo" && x.Replies[0].Text=="Boat\nTern" &&
                     x.Replies[0].ParentId==null && x.Replies[1].ParentId==x.Replies[0].Id &&
-                    x.Replies[1].Author=="Pat" && x.Replies[1].NoteStyle=="OOOOOO" && x.Replies[1].Text=="Agreed" &&
+                    x.Replies[1].Author=="Pat" && x.Replies[1].NoteStyle==new string((char)('O'+128+512+5*2048),6) && x.Replies[1].Text=="Agreed" &&
                     x.Replies[1].Utc==new DateTime(2026,12,1,8,20,0,DateTimeKind.Utc),"authors, time, text or reply parent");
             }
             var root=state.Entries.Single();
@@ -101,7 +101,7 @@ internal static class ReviewThreadsSelfTest
             """);
         main.AddNewPart<WordprocessingCommentsPart>().Comments=new W.Comments("""
             <w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">
-            <w:comment w:id="71" w:author="Pat" w:date="2026-12-01T08:20:00Z"><w:p w14:paraId="0000000C"><w:r><w:rPr><w:b/><w:i/><w:strike/><w:u w:val="single"/><w:vertAlign w:val="superscript"/></w:rPr><w:t>Agreed</w:t></w:r></w:p></w:comment>
+            <w:comment w:id="71" w:author="Pat" w:date="2026-12-01T08:20:00Z"><w:p w14:paraId="0000000C"><w:r><w:rPr><w:b/><w:i/><w:strike/><w:color w:val="0070C0"/><w:sz w:val="28"/><w:highlight w:val="yellow"/><w:u w:val="single"/><w:vertAlign w:val="superscript"/></w:rPr><w:t>Agreed</w:t></w:r></w:p></w:comment>
             <w:comment w:id="52" w:author="Alex"><w:p w14:paraId="0000000A"><w:r><w:t>Name?</w:t></w:r></w:p></w:comment>
             <w:comment w:id="8" w:author="Jo"><w:p w14:paraId="00000001"><w:r><w:t>Boat</w:t></w:r></w:p>
             <w:p w14:paraId="0000000B"><w:r><w:t>Tern</w:t></w:r></w:p></w:comment>

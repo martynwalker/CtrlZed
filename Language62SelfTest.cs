@@ -86,6 +86,14 @@ public partial class MainWindow
             var output=Report67(new[]{new Note66(message,null,"Jo",message.Text,Array.Empty<string>())});
             if(!output.Contains(">Guide</a>") || output.Split("<img ").Length!=3)throw new Exception("Report missing pictures or link");
         });
+        Test("Comment colour, highlight and point size",()=>{
+            var para72=new Paragraph();
+            var styles72=new string((char)('0'+128+512+5*2048),4);
+            CommentStyle67.Populate(para72.Inlines,"Test",styles72);
+            var saved72=CommentStyle67.Read(new FlowDocument(para72));
+            if(saved72.Mask!=styles72 || CommentStyle67.Css(styles72[0]-'0')!="color:#0070C0;background-color:#FFFF00;font-size:14pt;")
+                throw new Exception("Comment styles lost");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

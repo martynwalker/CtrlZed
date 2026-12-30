@@ -81,7 +81,7 @@ Choose **Review → Find Comments and Mentions**. Search by message or author, n
 
 ## Formatted comments and reports
 
-Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. Select text and use **Strikeout**, **x²** or **x₂** for strikethrough, superscript or subscript. Click **Clear styles** to remove formatting. CtrlZed saves these six styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Colours and inherited Word styles are outside this support.
+Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. Select text and use **Strikeout**, **x²** or **x₂** for strikethrough, superscript or subscript. Click **Clear styles** to remove formatting. CtrlZed saves these six styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Custom colours and inherited Word styles are outside this support.
 
 Choose **Review → Find Comments and Mentions**, narrow the results and choose **Save printable report**. Open the HTML file in a browser and press Ctrl+P to print or save a PDF. The report contains only matching messages, grouped by thread number, with author, status and available UTC dates. It omits the manuscript. The report is a separate unencrypted file even if the source is password-protected.
 
@@ -98,3 +98,9 @@ Write a comment or reply and choose **Add picture…** for a PNG or JPEG, or **P
 Choose **Review → Find Comments and Mentions → With pictures** to filter. Combine this with a mention, keyword or thread status. The printable report embeds only the matching messages' pictures. Treat the HTML file as an unencrypted copy.
 
 The longest edge is reduced to 1,200 pixels when necessary. File input supports up to 20 MB and 32 megapixels. Keep the original for full resolution. CZD retains the review copy. Word exchange supports up to eight embedded PNG or JPEG pictures per message and places them after the message text. Linked pictures are unsupported. Use Beta 71 or later to reopen multiple attachments. Each HTML report embeds every picture in the matching messages.
+
+## Review colours
+
+Select words in a comment or reply. Choose Text colour, Highlight or Font size. Combine seven text colours, three highlight colours and sizes of 9, 10, 11, 12, 14, 16 or 18 points. Highlight → Remove clears shading. Clear styles resets all formatting on the selection. Use Beta 72 or later for these annotations.
+
+CZD, direct Word run formatting in the supported palette and printable HTML reports retain these styles. Theme colours and arbitrary point sizes are outside this palette. Enable background graphics in the browser print dialogue if highlights are missing from paper copies.

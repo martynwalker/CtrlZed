@@ -1,4 +1,4 @@
-# CtrlZed — Beta 71 release record and queue
+# CtrlZed — Beta 72 release record and queue
 
 Updated 30 December 2026.
 
@@ -400,3 +400,7 @@ Check screenshots and file attachments on replies, native and Word exchange, thu
 ## Beta 71 accepted
 
 Check picture order and labelled links on a reply after CZD and DOCX exchange. Confirm filtered reports retain every matching picture.
+
+## Beta 72 candidate
+
+Check a coloured, highlighted reply with mixed point sizes through CZD, DOCX and printable reports.

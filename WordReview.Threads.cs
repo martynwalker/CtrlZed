@@ -24,7 +24,10 @@ internal static partial class WordReview
                 var props=r.Element(w+"rPr");
                 bool Has(string tag)=>props?.Element(w+tag) is {} flag &&
                     (string?)flag.Attribute(w+"val")!="none" && On((string?)flag.Attribute(w+"val"));
-                mask.Append((char)('0'+(Has("b")?1:0)+(Has("i")?2:0)+(Has("u")?4:0)+(Has("strike")||Has("dstrike")?8:0)+
+                string? Attr72(string key)=>(string?)props?.Element(w+key)?.Attribute(w+"val");
+                int size72=int.TryParse(Attr72("sz"),out var half72)&&half72%2==0?Math.Max(0,Array.IndexOf(CommentStyle67.Points,half72/2)):0;
+                int extra72=64*CommentStyle67.Index(CommentStyle67.Ink,Attr72("color"))+512*CommentStyle67.Index(CommentStyle67.Highlight,Attr72("highlight"))+2048*size72;
+                mask.Append((char)('0'+extra72+(Has("b")?1:0)+(Has("i")?2:0)+(Has("u")?4:0)+(Has("strike")||Has("dstrike")?8:0)+
                     ((string?)props?.Element(w+"vertAlign")?.Attribute(w+"val") switch {"superscript"=>16,"subscript"=>32,_=>0})),RunText(r).Length);
             }
         }
@@ -171,6 +174,12 @@ internal static partial class WordReview
                     if((bits&1)!=0)style.Add(new XElement(w+"b"));
                     if((bits&2)!=0)style.Add(new XElement(w+"i"));
                     if((bits&8)!=0)style.Add(new XElement(w+"strike"));
+                    var ink72=CommentStyle67.Ink[(bits>>6)&7];
+                    var size72=CommentStyle67.Points[(bits>>11)&7];
+                    var paper72=CommentStyle67.Highlight[(bits>>9)&3];
+                    if(ink72!="")style.Add(new XElement(w+"color",new XAttribute(w+"val",ink72)));
+                    if(size72>0)style.Add(new XElement(w+"sz",new XAttribute(w+"val",size72*2)));
+                    if(paper72!="")style.Add(new XElement(w+"highlight",new XAttribute(w+"val",paper72)));
                     if((bits&4)!=0)style.Add(new XElement(w+"u",new XAttribute(w+"val","single")));
                     if((bits&48)!=0)style.Add(new XElement(w+"vertAlign",new XAttribute(w+"val",(bits&16)!=0?"superscript":"subscript")));
                     container69.Add(new XElement(w+"r",bits==0?null:style,Tokens(token69)));

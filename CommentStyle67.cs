@@ -1,3 +1,4 @@
+using System.Windows.Media;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,10 +8,28 @@ namespace CtrlZed;
 
 internal static class CommentStyle67
 {
+    internal static readonly string[] Ink={"","C00000","0070C0","008000","7030A0","ED7D31","203864","595959"};
+    internal static readonly string[] Highlight={"","yellow","cyan","green"};
+    internal static readonly string[] Paper={"","FFFF00","00FFFF","00FF00"};
+    internal static readonly int[] Points={0,9,10,11,12,14,16,18};
+    internal static SolidColorBrush Paint(string hex)=>new((Color)ColorConverter.ConvertFromString("#"+hex));
+    internal static int Index(string[] list,string? key)=>Math.Max(0,Array.FindIndex(list,s=>string.Equals(s,key,StringComparison.OrdinalIgnoreCase)));
+    static string? Hex(Brush? brush)=>brush is SolidColorBrush b?b.Color.ToString()[3..]:null;
+    static int Extra(Run r)
+    {
+        var size=r.ReadLocalValue(TextElement.FontSizeProperty) is double v?(int)Math.Round(v*.75):0;
+        return Index(Ink,Hex(r.Foreground))*64+Index(Paper,Hex(r.Background))*512+
+            Math.Max(0,Array.IndexOf(Points,size))*2048;
+    }
+    internal static string Css(int bits)
+    {
+        var ink=Ink[(bits>>6)&7];var paper=Paper[(bits>>9)&3];var size=Points[(bits>>11)&7];
+        return (ink==""?"":"color:#"+ink+";")+(paper==""?"":"background-color:#"+paper+";")+(size==0?"":"font-size:"+size+"pt;");
+    }
     internal static string Pack(string mask)=>mask.All(c=>c=='0')?"":mask;
     internal static IEnumerable<(string Text,int Bits)> Parts(string text,string? mask)
     {
-        if(string.IsNullOrEmpty(mask)||mask.Length!=text.Length||mask.Any(c=>c<'0'||c>'_'))
+        if(string.IsNullOrEmpty(mask)||mask.Length!=text.Length||mask.Any(c=>c<'0'||c>'0'+16383))
         {yield return(text,0);yield break;}
         for(int i=0;i<text.Length;)
         {
@@ -35,6 +54,10 @@ internal static class CommentStyle67
             }
             if((bits&16)!=0)r.BaselineAlignment=BaselineAlignment.Superscript;
             if((bits&32)!=0)r.BaselineAlignment=BaselineAlignment.Subscript;
+            var ink=Ink[(bits>>6)&7];var paper=Paper[(bits>>9)&3];var size=Points[(bits>>11)&7];
+            if(ink!="")r.Foreground=Paint(ink);
+            if(paper!="")r.Background=Paint(paper);
+            if(size!=0)r.FontSize=size*96d/72;
             target.Add(r);
         }
     }
@@ -51,7 +74,7 @@ internal static class CommentStyle67
                 var align=item.BaselineAlignment==BaselineAlignment.Baseline?baseline:item.BaselineAlignment;
                 if(item is Span span)Visit(span.Inlines,u,crossed,align);
                 else if(item is LineBreak)Add("\n",0);
-                else if(item is Run r)Add(r.Text,(r.FontWeight.ToOpenTypeWeight()>=600?1:0)|(r.FontStyle!=FontStyles.Normal?2:0)|(u?4:0)|(crossed?8:0)|(align==BaselineAlignment.Superscript?16:align==BaselineAlignment.Subscript?32:0));
+                else if(item is Run r)Add(r.Text,Extra(r)|(r.FontWeight.ToOpenTypeWeight()>=600?1:0)|(r.FontStyle!=FontStyles.Normal?2:0)|(u?4:0)|(crossed?8:0)|(align==BaselineAlignment.Superscript?16:align==BaselineAlignment.Subscript?32:0));
                 else throw new InvalidOperationException("Only text is supported in comments.");
             }
         }
