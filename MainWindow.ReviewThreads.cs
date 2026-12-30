@@ -11,6 +11,8 @@ namespace CtrlZed;
 internal sealed record ReviewReply(string Text,string Author,DateTime Utc)
 {
     public string Id {get;init;}=Guid.NewGuid().ToString("N");
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Picture70 {get;init;}
     public string NoteStyle {get;init;}="";
     public string? ParentId {get;init;}
     public bool Resolved {get;init;}
@@ -49,11 +51,13 @@ public partial class MainWindow
 {
     Button? replyNote;
     ListBox? threadMessages;
-    sealed record ThreadRow(string Byline,string Text,ReviewReply? Reply,string Mask)
+    sealed record ThreadRow(string Byline,string Text,ReviewReply? Reply,string Mask,string? Picture)
     {
-        public TextBlock Styled {get{
+        public FrameworkElement Styled {get{
             var block=new TextBlock{TextWrapping=TextWrapping.Wrap};
-            ReviewLinks69.Display(block.Inlines,Text,Mask);return block;
+            ReviewLinks69.Display(block.Inlines,Text,Mask);
+            if(Picture==null)return block;
+            var stack=new StackPanel();stack.Children.Add(block);stack.Children.Add(ReviewPicture70.Tile(Picture));return stack;
         }}
     }
 
@@ -102,14 +106,14 @@ public partial class MainWindow
         resolveNote.IsEnabled=!Editor.IsReadOnly;
         var previous=list.Tag as ReviewEntry;
         // Moving an anchor while typing does not change the discussion.
-        if(previous?.Id==x.Id && previous.Text==x.Text && previous.NoteStyle==x.NoteStyle && previous.Author==x.Author &&
+        if(previous?.Id==x.Id && previous.Picture70==x.Picture70 && previous.Text==x.Text && previous.NoteStyle==x.NoteStyle && previous.Author==x.Author &&
            previous.Utc==x.Utc && ReferenceEquals(previous.Replies,x.Replies))
         {
             UpdateThreadButtons();return;
         }
         string? selected=previous?.Id==x.Id?(list.SelectedItem as ThreadRow)?.Reply?.Id:null;
         static string Byline(string name,DateTime date)=>name+(date==DateTime.MinValue?"":date.ToLocalTime().ToString("   d MMM yyyy HH:mm"));
-        var rows=new List<ThreadRow>{new(Byline(x.Author,x.Utc),x.Text,null,x.NoteStyle)};
+        var rows=new List<ThreadRow>{new(Byline(x.Author,x.Utc),x.Text,null,x.NoteStyle,x.Picture70)};
         static string Excerpt(string text)
         {
             int n=Math.Min(32,text.Length);
@@ -121,7 +125,7 @@ public partial class MainWindow
         {
             var parent=reply.ParentId==null?null:parents[reply.ParentId];
             var link="Reply to "+(parent?.Author??x.Author)+" · “"+Excerpt(parent?.Text??x.Text)+"”";
-            rows.Add(new(Byline(reply.Author,reply.Utc)+"\n"+link,reply.Text,reply,reply.NoteStyle));
+            rows.Add(new(Byline(reply.Author,reply.Utc)+"\n"+link,reply.Text,reply,reply.NoteStyle,reply.Picture70));
             parents.Add(reply.Id,reply);
         }
         list.Tag=x;
@@ -163,18 +167,18 @@ public partial class MainWindow
         {
             case "reply":
                 if(x.Resolved)return;
-                string? message=NoteDialog("",out var replyStyle,"Reply to "+(r?.Author??x.Author));
+                string? message=NoteDialog("",out var replyStyle,out var picture70,"Reply to "+(r?.Author??x.Author));
                 if(message==null)return;
-                var reply=new ReviewReply(message,Reviewer,DateTime.UtcNow){ParentId=r?.Id,NoteStyle=replyStyle};
+                var reply=new ReviewReply(message,Reviewer,DateTime.UtcNow){ParentId=r?.Id,NoteStyle=replyStyle,Picture70=picture70};
                 replacement=x with {Replies=x.Replies.Append(reply).ToArray()};
                 select=reply.Id;
                 status="Reply added.";
                 break;
             case "edit":
-                string? text=NoteDialog(selected.Text,out var editStyle,r==null?null:"Edit reply",selected.Mask);
-                if(text==null || text==selected.Text && editStyle==selected.Mask)return;
-                replacement=r==null?x with {Text=text,NoteStyle=editStyle}:x with
-                    {Replies=x.Replies.Select(a=>a.Id==r.Id?a with {Text=text,NoteStyle=editStyle}:a).ToArray()};
+                string? text=NoteDialog(selected.Text,out var editStyle,out var edited70,r==null?null:"Edit reply",selected.Mask,selected.Picture);
+                if(text==null || text==selected.Text && editStyle==selected.Mask && edited70==selected.Picture)return;
+                replacement=r==null?x with {Text=text,NoteStyle=editStyle,Picture70=edited70}:x with
+                    {Replies=x.Replies.Select(a=>a.Id==r.Id?a with {Text=text,NoteStyle=editStyle,Picture70=edited70}:a).ToArray()};
                 status=r==null?"Comment updated.":"Reply updated.";
                 break;
             case "delete":

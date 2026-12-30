@@ -12,7 +12,8 @@ public partial class MainWindow
 
     sealed record Note66(ReviewEntry Root,ReviewReply? Reply,string Author,string Text,string[] Tags)
     {
-        public override string ToString()=>(Root.Resolved?"Resolved":"Open")+" · "+Author+
+        public string? Picture=>Reply==null?Root.Picture70:Reply.Picture70;
+        public override string ToString()=>(Picture==null?"":"[Picture] ")+(Root.Resolved?"Resolved":"Open")+" · "+Author+
             (Reply==null?"":" (reply)")+"    "+Text.ReplaceLineEndings(" ");
     }
 
@@ -58,7 +59,14 @@ public partial class MainWindow
             }
             if(url!=null)html.Append("</a>");
             }
-            html.Append("</p></article>");
+            html.Append("</p>");
+            if(n.Picture is {} picture70)
+            {
+                _=ReviewPicture70.Read(picture70);
+                html.Append("<img alt=\"Comment picture\" style=\"max-width:100%;max-height:100mm\" src=\"data:image/png;base64,")
+                    .Append(System.Net.WebUtility.HtmlEncode(picture70)).Append("\">");
+            }
+            html.Append("</article>");
         }
         return html.Append("</body></html>").ToString();
     }
@@ -67,7 +75,7 @@ public partial class MainWindow
     {
         var rows=Notes66().ToArray();
         var panel=new DockPanel{Margin=new Thickness(14)};
-        var w=new Window{Title="Find Comments and Mentions",Owner=this,Width=720,Height=490,MinWidth=460,MinHeight=350,
+        var w=new Window{Title="Find Comments and Mentions",Owner=this,Width=820,Height=590,MinWidth=460,MinHeight=350,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=panel};
         var search=new TextBox{Padding=new Thickness(5),ToolTip="Search author or message"};
         var person=new ComboBox{MinWidth=150,MaxWidth=260};
@@ -75,11 +83,12 @@ public partial class MainWindow
         foreach(var tag in rows.SelectMany(n=>n.Tags).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n=>n))person.Items.Add("@"+tag);
         person.SelectedIndex=0;
         var state=new ComboBox{ItemsSource=new[]{"All threads","Open only","Resolved only"},SelectedIndex=0,Margin=new Thickness(8,0,8,0)};
-        var bar=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,8,0,8)};
+        var bar=new WrapPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,8,0,8)};
         var count=new TextBlock{VerticalAlignment=VerticalAlignment.Center};
         var linked=new CheckBox{Content="With links",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
         var linkedRows=rows.Where(n=>ReviewLinks69.Split(n.Text,null).Any(s=>s.Url!=null)).ToHashSet();
-        bar.Children.Add(linked);bar.Children.Add(person);bar.Children.Add(state);bar.Children.Add(count);
+        var pictured=new CheckBox{Content="With pictures",VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
+        bar.Children.Add(pictured);bar.Children.Add(linked);bar.Children.Add(person);bar.Children.Add(state);bar.Children.Add(count);
         var list=new ListBox();
         var detail=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Height=94,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Padding=new Thickness(6)};
         var go=new Button{Content="Go to message",IsDefault=true,HorizontalAlignment=HorizontalAlignment.Right,Padding=new Thickness(12,5,12,5)};
@@ -97,11 +106,11 @@ public partial class MainWindow
         };
         actions.Children.Add(copy69);
         actions.Children.Add(report);actions.Children.Add(go);
-        Put(actions,Dock.Bottom);Put(detail,Dock.Bottom);panel.Children.Add(list);
+        Put(actions,Dock.Bottom);Put(detail,Dock.Bottom);var pictureView70=new ContentControl();Put(pictureView70,Dock.Bottom);panel.Children.Add(list);
         void Filter()
         {
             var q=search.Text.Trim();
-            var matches=rows.Where(n=>(linked.IsChecked!=true || linkedRows.Contains(n)) && (state.SelectedIndex==0 || n.Root.Resolved==(state.SelectedIndex==2)) &&
+            var matches=rows.Where(n=>(pictured.IsChecked!=true || n.Picture!=null) && (linked.IsChecked!=true || linkedRows.Contains(n)) && (state.SelectedIndex==0 || n.Root.Resolved==(state.SelectedIndex==2)) &&
                 (person.SelectedIndex==0 || (person.SelectedIndex==1?n.Tags.Length>0:n.Tags.Contains(((string)person.SelectedItem)[1..],StringComparer.OrdinalIgnoreCase))) &&
                 (n.Text.Contains(q,StringComparison.OrdinalIgnoreCase)||n.Author.Contains(q,StringComparison.OrdinalIgnoreCase))).ToArray();
             list.ItemsSource=matches;list.SelectedIndex=matches.Length>0?0:-1;
@@ -117,6 +126,8 @@ public partial class MainWindow
             catch(Exception ex){MessageBox.Show(w,ex.Message,"Save review report");}
         };
         go.Click+=(_,_)=>w.DialogResult=true;
+        list.SelectionChanged+=(_,_)=>pictureView70.Content=(list.SelectedItem as Note66)?.Picture is {} data70?ReviewPicture70.Tile(data70):null;
+        pictured.Click+=(_,_)=>Filter();
         linked.Click+=(_,_)=>Filter();
         search.TextChanged+=(_,_)=>Filter();person.SelectionChanged+=(_,_)=>Filter();state.SelectionChanged+=(_,_)=>Filter();
         Filter();w.Loaded+=(_,_)=>search.Focus();

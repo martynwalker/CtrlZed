@@ -1,6 +1,6 @@
 # CtrlZed User Guide
 
-This manual covers the features available in **Beta 69**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
+This manual covers the features available in **Beta 70**, including the editing and writing tools introduced in earlier releases. Check **Help → About CtrlZed** for your installed version. The [release record](NEXT-RELEASE.md) distinguishes released work, automated checks and user acceptance; the [Coming Soon page](COMING-SOON.md) covers remaining work.
 
 **Help → User Guide…** opens this page in your default browser. **Language Assistance…**, **Coming Soon…** and **Word Choice & Poetry…** open their own chapters. These pages need an internet connection. **Keyboard Shortcuts…** remains inside CtrlZed and reflects the selected keyboard profile. Use the GitHub document outline to jump between headings and your browser's Find command to find words within a page. Follow a chapter link below for detailed procedures.
 
@@ -151,3 +151,5 @@ For a children's chapter opener, put the caret on a blank centred line. Choose *
 Tick **Black and white** for a single black shape per badge with transparent cut-outs. Save SVG to take these paths to a slicer. Check the size and separate islands in the slicer's preview before printing. A backing plate can hold detached details together.
 
 [Add web links to comments and collect sources from review results](REVIEW.md#web-links)
+
+[Attach, find and save pictures in comments and replies](REVIEW.md#review-pictures)

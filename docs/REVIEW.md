@@ -81,7 +81,7 @@ Choose **Review → Find Comments and Mentions**. Search by message or author, n
 
 ## Formatted comments and reports
 
-Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. Select text and use **Strikeout**, **x²** or **x₂** for strikethrough, superscript or subscript. Click **Clear styles** to remove formatting. CtrlZed saves these six styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Colours, pictures, custom link labels and inherited Word styles are outside this support.
+Select words in a comment or reply and click **Bold**, **Italic** or **Underline**. Combine styles or use Ctrl+B, Ctrl+I and Ctrl+U. Undo and Redo in the dialogue affect that message. Pasted content comes in as plain text. Select text and use **Strikeout**, **x²** or **x₂** for strikethrough, superscript or subscript. Click **Clear styles** to remove formatting. CtrlZed saves these six styles in CZD and exchanges direct run formatting with Word in DOCX. Underline variants become single underlines. Colours, custom link labels and inherited Word styles are outside this support.
 
 Choose **Review → Find Comments and Mentions**, narrow the results and choose **Save printable report**. Open the HTML file in a browser and press Ctrl+P to print or save a PDF. The report contains only matching messages, grouped by thread number, with author, status and available UTC dates. It omits the manuscript. The report is a separate unencrypted file even if the source is password-protected.
 
@@ -90,3 +90,11 @@ Choose **Review → Find Comments and Mentions**, narrow the results and choose 
 In a comment or reply, choose **Web link…** or type a full HTTP or HTTPS address. Save the message and click the address in the discussion to review the destination before opening it. Addresses containing login details are excluded. The address stays visible when shared with Word. Imported Word links with different display text show the destination in parentheses.
 
 In **Review → Find Comments and Mentions**, tick **With links**. Narrow the results by author, mention or status. **Copy web addresses** copies each distinct address once, one per line. The printable HTML report retains clickable links. Your browser handles links in that report directly.
+
+## Review pictures
+
+Write a comment or reply and choose **Picture…** for a PNG or JPEG, or **Paste picture** for a screenshot. Add a caption and save. Each message holds one picture. Edit it to replace or remove the picture. Click a thumbnail to enlarge it or save the review copy as PNG.
+
+Choose **Review → Find Comments and Mentions → With pictures** to filter. Combine this with a mention, keyword or thread status. The printable report embeds only the matching messages' pictures. Treat the HTML file as an unencrypted copy.
+
+The longest edge is reduced to 1,200 pixels when necessary. File input supports up to 20 MB and 32 megapixels. Keep the original for full resolution. CZD retains the review copy. Word exchange supports one embedded PNG or JPEG per message and places it after the message text. Linked pictures and multiple drawings in a single message are unsupported.

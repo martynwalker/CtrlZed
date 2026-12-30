@@ -22,6 +22,12 @@ internal static class ReviewThreadsSelfTest
         try{action();}catch(InvalidDataException){return;}
         throw new InvalidOperationException("Comment threads accepted "+what);
     }
+    internal static string Sample70()
+    {
+        var source=System.Windows.Media.Imaging.BitmapSource.Create(2,1,96,96,System.Windows.Media.PixelFormats.Bgra32,null,
+            new byte[]{0,0,255,255,255,0,0,255},8);
+        return ReviewPicture70.Encode(source);
+    }
     internal static void Run()
     {
         string file=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".docx");
@@ -48,6 +54,8 @@ internal static class ReviewThreadsSelfTest
             Invalid(()=>ReviewThreads.Check(root with {Replies=new[]{root.Replies[1]}}),"an orphan native reply");
             Invalid(()=>ReviewThreads.Check(root with {Replies=new[]{root.Replies[0],root.Replies[0]}}),"a duplicate reply");
             state.Entries.Add(new(ReviewKind.Comment,4,4,"Other note https://example.org/notes?a=1&b=2","Jo",DateTime.MinValue));
+            var sample70=Sample70();
+            state.Entries[0]=root with {Picture70=sample70,Replies=root.Replies.Select((r,i)=>i==0?r with {Picture70=sample70}:r).ToArray()};
             DocxInterop.Save(file,doc);
             using(var package=WordprocessingDocument.Open(file,false))
             {
@@ -70,6 +78,10 @@ internal static class ReviewThreadsSelfTest
             var reloaded=ManuscriptReview.For(DocxInterop.Load(file));
             Check(reloaded.Entries.Count==2 && reloaded.Entries.Single(e=>e.Start==4).Text=="Other note https://example.org/notes?a=1&b=2","second comment lost");
             Inspect(reloaded.Entries.Single(e=>e.Start==0));
+            var saved70=reloaded.Entries.Single(e=>e.Start==0);
+            Check(ReviewPicture70.Read(saved70.Picture70!).PixelWidth==2 &&
+                ReviewPicture70.Read(saved70.Replies[0].Picture70!).PixelHeight==1 &&
+                saved70.Replies[1].Picture70==null,"Word picture attachment changed");
             Fixture(file,"00000099");
             Invalid(()=>DocxInterop.Load(file),"a missing Word parent");
             Fixture(file,"0000000C");
@@ -146,7 +158,7 @@ public partial class MainWindow
             if(marks!=null)CloseReview();
             Editor.Document=new FlowDocument(new Paragraph(new Run("The launch sailed.")));
             var note=new ReviewEntry(ReviewKind.Comment,4,10,"Which vessel?","Alex",DateTime.UtcNow);
-            ReviewData.Entries.Add(note);
+            ReviewData.Entries.Add(note with {Picture70=ReviewThreadsSelfTest.Sample70()});
             ResetReview();ShowReview();PumpInput();
             reviewAuthor="Jo";
             Enter(replyNote!,"Tern");
@@ -172,7 +184,7 @@ public partial class MainWindow
             WriteCzdArchive(native);native.Position=0;
             var package=ReadCzdArchive(native);
             Editor.Document=package.Document;ApplyRecoveredSettings(package.Settings!);ResetReview();
-            RequireReliability(ReviewData.Entries.Single().Replies.SequenceEqual(root.Replies) &&
+            RequireReliability(ReviewData.Entries.Single().Picture70==root.Picture70 && ReviewData.Entries.Single().Replies.SequenceEqual(root.Replies) &&
                 new ManuscriptMap(Editor.Document).Text=="The launch sailed.","Native thread data or manuscript changed.");
         }
         finally

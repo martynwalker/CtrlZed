@@ -1031,8 +1031,8 @@ public static class DocxInterop
         return brush;
     }
 
-    static W.Run ToWordImageRun(
-        MainDocumentPart main,BitmapSource bitmap,Image image,ref uint imageId)
+    internal static W.Run ToWordImageRun(
+        OpenXmlPart main,BitmapSource bitmap,Image image,ref uint imageId)
     {
         var encoder=new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -1040,7 +1040,12 @@ public static class DocxInterop
         encoder.Save(stream);
         stream.Position=0;
 
-        var part=main.AddImagePart(ImagePartType.Png);
+        var part=main switch
+        {
+            MainDocumentPart document70=>document70.AddImagePart(ImagePartType.Png),
+            WordprocessingCommentsPart comments70=>comments70.AddNewPart<ImagePart>("image/png"),
+            _=>throw new InvalidOperationException("Unsupported picture location.")
+        };
         part.FeedData(stream);
         var relationshipId=main.GetIdOfPart(part);
         var widthDip=!double.IsNaN(image.Width)&&image.Width>0

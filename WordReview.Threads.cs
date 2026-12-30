@@ -11,7 +11,7 @@ internal static partial class WordReview
     // Body anchors use w:id. A thread uses the last paragraph's w14:paraId
     // and w15:paraIdParent instead. A reply need not have its own body anchor.
     sealed record WordNote(int Index,string Id,string ParagraphId,string? Parent,string Text,
-        string Author,DateTime Utc,bool Resolved,string Mask);
+        string Author,DateTime Utc,bool Resolved,string Mask,string? Picture);
 
     static string NoteMask67(XElement[] paragraphs)
     {
@@ -61,15 +61,28 @@ internal static partial class WordReview
                     if(!ReviewLinks69.Valid(label69,out var shown69) || shown69!.AbsoluteUri!=checked69!.AbsoluteUri)
                         link69.AddAfterSelf(new XElement(w+"r",Tokens(" ("+checked69!.AbsoluteUri+")")));
                 }
+                string? picture70=null;
+                foreach(var drawing70 in note.Descendants(w+"drawing").ToArray())
+                {
+                    XNamespace a70="http://schemas.openxmlformats.org/drawingml/2006/main";
+                    var id70=(string?)drawing70.Descendants(a70+"blip").FirstOrDefault()?.Attribute(Rel69+"embed");
+                    if(picture70!=null || id70==null ||
+                       main.WordprocessingCommentsPart!.Parts.Where(pair=>pair.RelationshipId==id70).Select(pair=>pair.OpenXmlPart).FirstOrDefault() is not ImagePart image70)
+                        throw Unsupported("multiple or linked pictures in a Word comment");
+                    using var input70=image70.GetStream(System.IO.FileMode.Open,System.IO.FileAccess.Read);
+                    picture70=ReviewPicture70.Import(input70);
+                    drawing70.Remove();
+                }
                 var ps=note.Descendants(w+"p").ToArray();
                 var value=string.Join("\n",ps.Select(ParagraphText)).Replace("\v","\n");
+                if(picture70!=null && string.IsNullOrWhiteSpace(value))value="[Picture]";
                 var pid=(string?)ps.LastOrDefault()?.Attribute(w14+"paraId")??"";
                 extensions.TryGetValue(pid,out var ext);
                 if(pid.Length!=0 && !paragraphs.Add(pid) && extensions.Count>0)
                     throw Unsupported("ambiguous Word comment paragraphs");
                 var parent=(string?)ext?.Attribute(w15+"paraIdParent");
                 if(parent=="")throw Unsupported("a Word reply with an empty parent");
-                notes.Add(new(notes.Count,id,pid,parent,value,Author(note),Date(note),On((string?)ext?.Attribute(w15+"done")??"0"),NoteMask67(ps)));
+                notes.Add(new(notes.Count,id,pid,parent,value,Author(note),Date(note),On((string?)ext?.Attribute(w15+"done")??"0"),NoteMask67(ps),picture70));
             }
         if(starts.Keys.Concat(ends.Keys).Concat(refs.Keys).Any(id=>!bodyIds.Contains(id)) ||
            extensions.Keys.Any(id=>!paragraphs.Contains(id)))
@@ -98,12 +111,12 @@ internal static partial class WordReview
             {
                 var n=item.Note;
                 if(++visited>notes.Count)throw Unsupported("ambiguous parentage in a Word thread");
-                var reply=new ReviewReply(n.Text,n.Author,n.Utc){ParentId=item.Parent,Resolved=n.Resolved,NoteStyle=n.Mask};
+                var reply=new ReviewReply(n.Text,n.Author,n.Utc){ParentId=item.Parent,Resolved=n.Resolved,Picture70=n.Picture,NoteStyle=n.Mask};
                 replies.Add(reply);
                 Enqueue(n.ParagraphId,reply.Id);
             }
             state.Entries.Add(new ReviewEntry(ReviewKind.Comment,start,end,root.Text,root.Author,root.Utc)
-                {NoteStyle=root.Mask,Resolved=root.Resolved,Replies=replies.ToArray()});
+                {Picture70=root.Picture,NoteStyle=root.Mask,Resolved=root.Resolved,Replies=replies.ToArray()});
         }
         if(visited!=notes.Count)throw Unsupported("a missing or circular Word reply parent");
     }
@@ -120,6 +133,7 @@ internal static partial class WordReview
         var comments=new XElement(w+"comments",new XAttribute(XNamespace.Xmlns+"r",Rel69),new XAttribute(XNamespace.Xmlns+"w",w),
             new XAttribute(XNamespace.Xmlns+"w14",w14),new XAttribute(XNamespace.Xmlns+"mc",mc),new XAttribute(mc+"Ignorable","w14"));
         var extra=new XElement(w15+"commentsEx",new XAttribute(XNamespace.Xmlns+"w15",w15));
+        uint drawingId70=1000000;
         int serial=1;
         string Append(ReviewEntry x,string? parent)
         {
@@ -156,6 +170,14 @@ internal static partial class WordReview
                 }
                 note.Add(para67);offset67+=line.Length+1;
             }
+            if(x.Picture70 is {} data70)
+            {
+                var bitmap70=ReviewPicture70.Read(data70);
+                var scale70=Math.Min(1,360d/Math.Max(bitmap70.PixelWidth,bitmap70.PixelHeight));
+                var size70=new System.Windows.Controls.Image{Width=bitmap70.PixelWidth*scale70,Height=bitmap70.PixelHeight*scale70};
+                var run70=DocxInterop.ToWordImageRun(part,bitmap70,size70,ref drawingId70);
+                note.Elements(w+"p").Last().Add(XElement.Parse(run70.OuterXml));
+            }
             extra.Add(new XElement(w15+"commentEx",new XAttribute(w15+"paraId",pid),
                 parent==null?null:new XAttribute(w15+"paraIdParent",parent),new XAttribute(w15+"done",x.Resolved?"1":"0")));
             return pid;
@@ -166,7 +188,7 @@ internal static partial class WordReview
             var parents=new Dictionary<string,string>();
             foreach(var r in x.Replies)
             {
-                var message=x with {NoteStyle=r.NoteStyle,Text=r.Text,Author=r.Author,Utc=r.Utc,Resolved=r.Resolved};
+                var message=x with {Picture70=r.Picture70,NoteStyle=r.NoteStyle,Text=r.Text,Author=r.Author,Utc=r.Utc,Resolved=r.Resolved};
                 parents.Add(r.Id,Append(message,r.ParentId==null?root:parents[r.ParentId]));
             }
         }

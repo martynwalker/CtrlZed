@@ -1,4 +1,4 @@
-# CtrlZed — Beta 69 release record and queue
+# CtrlZed — Beta 70 release record and queue
 
 Updated 30 December 2026.
 
@@ -392,3 +392,7 @@ Check a custom alphabet sheet with repeated initials, a transformed SVG gradient
 ## Beta 69 accepted
 
 Check links in comments and replies after DOCX exchange. Filter and copy addresses, then inspect the report and import a percentage gradient.
+
+## Beta 70 candidate
+
+Check screenshots and file attachments on replies, native and Word exchange, thumbnail enlargement, picture filtering and printable reports.

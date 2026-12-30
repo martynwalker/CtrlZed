@@ -68,6 +68,15 @@ public partial class MainWindow
             if(!html69.Contains("href=\"https://example.org/A_(B)?q=1&amp;n=2\"") || html69.Contains("href=\"file:"))
                 throw new Exception("Report links");
         });
+        Test("Report picture isolation",()=>{
+            var picture=ReviewThreadsSelfTest.Sample70();
+            var parent=new ReviewEntry(ReviewKind.Comment,0,0,"Look","Jo",DateTime.UtcNow){Picture70=picture};
+            var child=new ReviewReply("Thanks","Pat",DateTime.UtcNow);
+            var note=new Note66(parent,null,parent.Author,parent.Text,Array.Empty<string>());
+            var answer=new Note66(parent,child,child.Author,child.Text,Array.Empty<string>());
+            if(!Report67(new[]{note}).Contains("data:image/png;base64,"+picture) || Report67(new[]{answer}).Contains("<img"))
+                throw new Exception("Incorrect report attachment");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

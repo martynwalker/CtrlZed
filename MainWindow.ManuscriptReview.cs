@@ -78,17 +78,17 @@ public partial class MainWindow
     void Comment_Click(object sender,RoutedEventArgs e)
     {
         if(Editor.IsReadOnly)return;
-        string? note=NoteDialog("",out var style67);
+        string? note=NoteDialog("",out var style67,out var picture70);
         if(note==null)return;
         var map=new ManuscriptMap(Editor.Document);
-        var entry=new ReviewEntry(ReviewKind.Comment,map.Offset(Editor.Selection.Start),map.Offset(Editor.Selection.End),note,Reviewer,DateTime.UtcNow){NoteStyle=style67};
+        var entry=new ReviewEntry(ReviewKind.Comment,map.Offset(Editor.Selection.Start),map.Offset(Editor.Selection.End),note,Reviewer,DateTime.UtcNow){NoteStyle=style67,Picture70=picture70};
         CommitReviewEdit(()=>ReviewData.Entries.Add(entry),"Comment added.");
         ShowReview();
         marks!.SelectedItem=entry;LocateMark();
     }
-    string? NoteDialog(string original,out string style67,string? replyingTo=null,string initial="")
+    string? NoteDialog(string original,out string style67,out string? picture70,string? replyingTo=null,string initial="",string? attachment=null)
     {
-        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=510,Height=350,MinWidth=390,MinHeight=285,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var w=new Window{Owner=this,Title=replyingTo??"Comment",Width=550,Height=505,MinWidth=420,MinHeight=440,WindowStartupLocation=WindowStartupLocation.CenterOwner};
         var panel=new DockPanel{Margin=new Thickness(14)};
         var doc=new FlowDocument{PagePadding=new Thickness(0)};
         int offset=0;
@@ -107,7 +107,7 @@ public partial class MainWindow
         });
         (string Text,string Mask) saved=("","");
         ok.Click+=(_,_)=>{
-            try{saved=CommentStyle67.Read(doc);if(!string.IsNullOrWhiteSpace(saved.Text))w.DialogResult=true;}
+            try{saved=CommentStyle67.Read(doc);if(!string.IsNullOrWhiteSpace(saved.Text))w.DialogResult=true;else MessageBox.Show(w,"Enter a comment or caption before saving.");}
             catch(InvalidOperationException ex){MessageBox.Show(w,ex.Message);}
         };
         buttons.Children.Add(ok);buttons.Children.Add(new Button{Content="Cancel",IsCancel=true,Margin=new Thickness(5),Padding=ok.Padding});
@@ -173,9 +173,11 @@ public partial class MainWindow
         tools.Children.Add(web69);
         Apply68("Clear styles",()=>box.Selection.ClearAllProperties());
         Tool("Undo",ApplicationCommands.Undo);Tool("Redo",ApplicationCommands.Redo);
-        DockPanel.SetDock(tools,Dock.Top);panel.Children.Add(tools);panel.Children.Add(box);w.Content=panel;
+        DockPanel.SetDock(tools,Dock.Top);panel.Children.Add(tools);
+        var readPicture70=ReviewPicture70.Editor(w,panel,attachment);
+        panel.Children.Add(box);w.Content=panel;
         w.Loaded+=(_,_)=>{box.Focus();box.CaretPosition=doc.ContentEnd;};
-        bool accepted=w.ShowDialog()==true;style67=saved.Mask;return accepted?saved.Text:null;
+        bool accepted=w.ShowDialog()==true;style67=saved.Mask;picture70=readPicture70();return accepted?saved.Text:null;
     }
     void ShowReview()
     {
