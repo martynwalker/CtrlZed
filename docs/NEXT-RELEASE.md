@@ -4,7 +4,7 @@ Updated 30 December 2026.
 
 ## Baselines and acceptance
 
-[Beta 66 (0.66.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.66.0-beta.66) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 66 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.66.0-beta.66/CtrlZed-0.66.0-beta.66-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.66.0-beta.66/CtrlZed-0.66.0-beta.66-win-x64.sha256).
+[Beta 67 (0.67.0)](https://github.com/martynwalker/CtrlZed/releases/tag/v0.67.0-beta.67) is the **accepted baseline** for future development. Martyn confirmed this build as a pass on 30 December 2026. [Download Beta 67 for 64-bit Windows](https://github.com/martynwalker/CtrlZed/releases/download/v0.67.0-beta.67/CtrlZed-0.67.0-beta.67-win-x64.zip) · [SHA-256](https://github.com/martynwalker/CtrlZed/releases/download/v0.67.0-beta.67/CtrlZed-0.67.0-beta.67-win-x64.sha256).
 
 Select a passage and choose **Review → [Sentiment Rephraser](LANGUAGE-ASSISTANCE.md#sentiment-rephraser)…** below **Character Voice**. The default tone follows your Writing Mode. You can edit the proposed wording before copying it or applying it.
 
@@ -381,6 +381,6 @@ Check the alphabet preview against the exported sheet in Xara, export a two-line
 
 Test searching replies by mention after reopening a DOCX. Check print preview across row groups and reopen mixed vector and raster artwork.
 
-## Beta 67 candidate
+## Beta 67 accepted
 
 Check mixed emphasis on a reply after CZD and DOCX exchange. Filter by mention and print the resulting HTML report.
