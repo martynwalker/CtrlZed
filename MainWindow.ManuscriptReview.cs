@@ -34,7 +34,10 @@ public partial class MainWindow
         menu.Items.Add(trackingItem);menu.Items.Add(reviewItem);menu.Items.Add(add);
         var find66=new MenuItem{Header="Find Comments and Mentions…"};
         find66.Click+=(_,_)=>FindNotes66();
-        menu.Items.Add(find66);InstallReviewMoves(menu);menu.Items.Add(new Separator());
+        menu.Items.Add(find66);
+        var revisions73=new MenuItem{Header="Review Word Revisions…"};
+        revisions73.Click+=(_,_)=>WordDecisions73.Show(this);
+        menu.Items.Add(revisions73);InstallReviewMoves(menu);menu.Items.Add(new Separator());
         var consistency=new MenuItem{Header="Check Consistenc_y…",Tag="CtrlZedConsistency62"};
         consistency.Click+=(_,_)=>ShowConsistency62();
         menu.Items.Add(consistency);

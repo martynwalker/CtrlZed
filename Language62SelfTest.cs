@@ -94,6 +94,26 @@ public partial class MainWindow
             if(saved72.Mask!=styles72 || CommentStyle67.Css(styles72[0]-'0')!="color:#0070C0;background-color:#FFFF00;font-size:14pt;")
                 throw new Exception("Comment styles lost");
         });
+        Test("Separate Word copy, picture decisions, header and retained text change",()=>{
+            using var buffer73=new System.IO.MemoryStream();
+            using(var zip=new System.IO.Compression.ZipArchive(buffer73,System.IO.Compression.ZipArchiveMode.Create,true))
+            {
+                void Add(string path,string body){
+                    using var output=new System.IO.StreamWriter(zip.CreateEntry(path).Open());
+                    output.Write("<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:p>"+body+"</w:p></w:document>");
+                }
+                Add("word/document.xml","<w:pPr><w:jc w:val='left'/><w:pPrChange><w:pPr><w:jc w:val='right'/></w:pPr></w:pPrChange></w:pPr><w:ins><w:r><w:drawing><w:pic/></w:drawing></w:r></w:ins><w:ins><w:r><w:t>Keep</w:t></w:r></w:ins>");
+                Add("word/header1.xml","<w:r><w:rPr><w:b/><w:rPrChange><w:rPr/></w:rPrChange></w:rPr></w:r>");
+            }
+            var data73=buffer73.ToArray();
+            var rows73=WordDecisions73.Read(data73).SelectMany(p=>WordDecisions73.Scan(p.Key,p.Value)).ToArray();
+            foreach(var row in rows73)if(row.Supported)row.Decision=row.Location.Contains("header")?"Accept":"Reject";
+            var result73=WordDecisions73.Read(WordDecisions73.Build(data73,rows73));
+            var body73=result73["word/document.xml"].ToString();
+            if(rows73.Length!=4 || !body73.Contains("right") || !body73.Contains("Keep") || body73.Contains("drawing") ||
+               result73["word/header1.xml"].ToString().Contains("rPrChange") || !WordDecisions73.Read(data73)["word/document.xml"].ToString().Contains("drawing"))
+                throw new Exception("Unexpected Word decisions");
+        });
         Test("View fitting and built-in Actions",()=>{
             if(FitScale63(1.25,402,800)!=0.5 || FitScale63(1.25,1400,800)!=1.25 ||
                FitScale63(.75,1000,800)!=.75)throw new Exception("Incorrect fitted zoom");

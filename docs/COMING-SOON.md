@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 72, 30 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 73, 30 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -30,6 +30,10 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 ## Accepted in Beta 63
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
+
+## Beta 73 candidate
+
+[Word revision decisions](REVIEW.md#word-revision-copies) are in testing.
 
 ## Accepted in Beta 72
 
@@ -89,7 +93,7 @@ Native document password protection is available. Bitwarden integration to gener
 
 ## Further DOCX exchange and advanced review
 
-Remaining work includes additional Word theme styles, Word identity-linked mentions, moves across paragraph breaks, paragraph and layout revisions, tracked picture decisions, markup outside the main body, and advanced publishing layouts.
+Remaining work includes additional Word theme styles, Word identity-linked mentions, moves across paragraph breaks, nested property revisions, mixed picture changes and full in-editor support for non-body revisions, and advanced publishing layouts.
 
 ## Keeping this page current
 

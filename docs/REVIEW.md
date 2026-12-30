@@ -104,3 +104,11 @@ The longest edge is reduced to 1,200 pixels when necessary. File input supports 
 Select words in a comment or reply. Choose Text colour, Highlight or Font size. Combine seven text colours, three highlight colours and sizes of 9, 10, 11, 12, 14, 16 or 18 points. Highlight → Remove clears shading. Clear styles resets all formatting on the selection. Use Beta 72 or later for these annotations.
 
 CZD, direct Word run formatting in the supported palette and printable HTML reports retain these styles. Theme colours and arbitrary point sizes are outside this palette. Enable background graphics in the browser print dialogue if highlights are missing from paper copies.
+
+## Word revision copies
+
+Choose **Review → Review Word Revisions** and select a saved DOCX file. This reads the file on disk separately from the active manuscript. Search by author, change type, file part or nearby text. Select multiple rows with Ctrl or Shift. Accept keeps the proposed version. Reject restores the previous property set or reverses the picture change. Keep leaves the revision in place.
+
+The tool scans the main body, numbered headers and footers, footnotes and endnotes in conventional Word files. It can decide isolated character, paragraph, section, table, row and cell property changes and individual picture-only insertions or deletions. Other listed changes remain for Word. The detail pane shows the underlying revision XML. The report includes the filtered rows. Saving a DOCX applies all decisions, including hidden rows. Choose a new filename for each output.
+
+This is not a redaction tool. Unused media may remain in the package. Signed documents are excluded. Check layout in Word. Normal editor import remains separate.

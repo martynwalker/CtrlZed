@@ -1,4 +1,4 @@
-# CtrlZed — Beta 72 release record and queue
+# CtrlZed — Beta 73 release record and queue
 
 Updated 30 December 2026.
 
@@ -404,3 +404,7 @@ Check picture order and labelled links on a reply after CZD and DOCX exchange. C
 ## Beta 72 accepted
 
 Check a coloured, highlighted reply with mixed point sizes through CZD, DOCX and printable reports.
+
+## Beta 73 candidate
+
+Check decisions on a saved Word document, reopen the separate output and compare against the original.
