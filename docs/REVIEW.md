@@ -87,7 +87,7 @@ Choose **Review → Find Comments and Mentions**, narrow the results and choose 
 
 ## Web links
 
-In a comment or reply, choose **Web link…** or type a full HTTP or HTTPS address. Save the message and click the address in the discussion to review the destination before opening it. Addresses containing login details are excluded. Select words before choosing Web link or fill in Display text. While editing, a labelled link appears as [label](address). In the review pane, hover to see the destination. Word and HTML reports use the label. Copy web addresses collects the destination.
+In a comment or reply, choose **Web link…** or type a full HTTP or HTTPS address. Save the message and click the address in the discussion to review the destination before opening it. Addresses containing login details are excluded. Select words before choosing Web link or fill in Display text. While editing, a labelled link appears as a label in square brackets followed by the address in parentheses. In the review pane, hover to see the destination. Word and HTML reports use the label. Copy web addresses collects the destination.
 
 In **Review → Find Comments and Mentions**, tick **With links**. Narrow the results by author, mention or status. **Copy web addresses** copies each distinct address once, one per line. The printable HTML report retains clickable links. Your browser handles links in that report directly.
 

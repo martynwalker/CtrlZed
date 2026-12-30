@@ -1,0 +1,35 @@
+{
+  "schema": "ctrlzed.richtext",
+  "version": 1,
+  "paragraphs": [
+    {
+      "runs": [
+        {
+          "text": "Platform shelter",
+          "bold": true,
+          "sizePt": 16
+        }
+      ]
+    },
+    {
+      "runs": [
+        {
+          "text": "Check the roof clearance ",
+          "italic": true
+        },
+        {
+          "text": "against the drawing",
+          "href": "https://example.org/drawings/shelter"
+        }
+      ]
+    }
+  ],
+  "attachments": [
+    {
+      "id": "example-drawing-01",
+      "name": "Shelter.pdf",
+      "mediaType": "application/pdf",
+      "sizeBytes": 48216
+    }
+  ]
+}

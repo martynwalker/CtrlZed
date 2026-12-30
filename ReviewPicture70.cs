@@ -139,7 +139,8 @@ internal static class ReviewPicture70
         {
             var button=new Button{Content=label,Padding=new Thickness(6)};
             button.Click+=(_,_)=>{
-                try{var data=get();if(data!=null){if(items.Count>=8)throw new InvalidDataException("Use up to eight pictures per message.");
+                try{if(items.Count>=8)throw new InvalidDataException("Use up to eight pictures per message.");
+                    var data=get();if(data!=null){
                     items.Add(data);selected=items.Count-1;Refresh();}}
                 catch(Exception ex){MessageBox.Show(owner,ex.Message,"Comment picture");}
             };
