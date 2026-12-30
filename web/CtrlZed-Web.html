@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CtrlZed Web · Editing room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f5;color:#1b3241;font:15px/1.5 system-ui,sans-serif}header{background:#132f40;color:white}header div,main{width:min(1220px,94%);margin:auto}header div,nav,.row,footer,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header div{padding:16px 0}header strong{font: bold 26px Georgia}header span{color:#9ce7cf;margin-right:auto}h1{font:36px Georgia;margin:0 0 5px}h2{font:600 17px system-ui;margin:0 auto 0 0}nav{margin:30px 0 18px;justify-content:space-between}p{margin:0 0 12px}nav p{margin:0;color:#4b6270}button,select{font:inherit;border:1px solid #cfd9de;background:white;color:inherit;border-radius:6px;padding:7px 11px;cursor:pointer}button:hover,select:hover{background:#e4f4ef}button:disabled{opacity:.5;cursor:default}button.primary{background:#086755;color:white;border-color:transparent}button.primary:hover{background:#064b40}:focus-visible{outline:3px solid #4596c3;outline-offset:1px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}ctrlzed-editor{display:block;background:white;border:1px solid #d3dde0;border-radius:12px;min-width:0;overflow:hidden;box-shadow:0 5px 18px #16374c08}.row,footer{padding:15px 18px}.tools{border-block:1px solid #dfe6e9;padding:8px 12px;gap:3px;background:#f8fafb}.tools button,.tools select{padding:5px 8px;background:transparent;border:1px solid transparent}.tools button:hover,.tools select{border-color:#cedbde;background:white}.tools button[aria-pressed=true]{background:#d3ece6}.tools select{margin-right:6px}article{min-height:290px;max-height:55vh;overflow:auto;overflow-wrap:anywhere;padding:26px;font:12pt/1.6 Georgia;outline:none}article:focus{box-shadow:inset 3px 0 #148672}article a{color:#006b8b}footer{border-top:1px solid #dde6e8}small,output,footer,.files{font-size:13px}output{color:#096551}footer small{margin-right:auto}.files>div{display:flex;gap:6px;align-items:center;padding:5px 16px;overflow-wrap:anywhere}.files button{padding:4px}.files button:first-child{margin-right:auto;text-align:left}.notice{background:#fff3d7;color:#6a4516;padding:12px 18px}.notice:empty{display:none}.notice p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:auto}aside{margin:20px 0;padding:20px 22px;border-left:4px solid #148672;background:#e3eeec}aside p{margin:5px 0}details{margin:14px 0 30px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px}label{cursor:pointer}input{accent-color:#086755}header small{color:#d3e3eb} @media(max-width:780px){.pair{grid-template-columns:1fr}h1{font-size:29px}article{min-height:180px;padding:18px}.tools button{min-height:38px}header small{width:100%}nav{margin-top:18px}}
+article font[size="1"]{font-size:9pt}article font[size="2"]{font-size:10pt}article font[size="3"]{font-size:12pt}article font[size="4"]{font-size:14pt}article font[size="5"]{font-size:16pt}article font[size="6"]{font-size:18pt}article font[size="7"]{font-size:24pt}</style>
+<header><div><strong>CtrlZed</strong><span>Web · Prototype 01</span><small>Offline test · Data lasts until this page closes or reloads</small></div></header>
+<main><nav><div><h1>Editing room</h1><p>Two independent views of the same idea</p></div><label><input id="offline" type="checkbox"> Simulate save failure</label></nav>
+<div class="pair"><ctrlzed-editor data-name="Editor A"></ctrlzed-editor><ctrlzed-editor data-name="Editor B"></ctrlzed-editor></div>
+<aside><strong>Try a conflicting edit</strong><p>Change the title in A and save. Type a different title in B and save. Compare the saved version with your draft. Reload B to accept A, or reconcile the text before saving again.</p><p>Use disposable files only. Attachments stay in memory. Export downloads the text, formatting and file references as JSON, without the attachment contents.</p></aside>
+<details><summary>Inspect saved document · <span id="version"></span></summary><pre></pre></details>
+</main>
+<script>
+'use strict';
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+const sizeMap=[0,9,10,12,14,16,18,24];
+const valid=s=>{try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null}catch{return null}};
+function download(blob,name){
+ const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const host={
+ revision:1,
+ value:{schema:'ctrlzed.richtext',version:1,paragraphs:[
+ {runs:[{text:'Platform shelter',bold:true,sizePt:16}]},
+ {runs:[{text:'Check the roof clearance ',italic:true},{text:'against the drawing',href:'https://example.org/drawings/shelter'},{text:' before adding the fascia.'}]},
+ {runs:[{text:'Allow room for the station name and a lamp above the entrance.'}]}],attachments:[]},
+ files:new Map(),
+ load(){return {revision:this.revision,value:JSON.parse(JSON.stringify(this.value))}},
+ save(rev,value,files){
+  if(document.querySelector('#offline').checked)return 'offline';
+  if(rev!==this.revision)return 'conflict';
+  this.files=new Map(value.attachments.map(a=>[a.id,files.get(a.id)]));
+  this.value=value;this.revision++;this.inspect();return 'ok'
+ },
+ inspect(){document.querySelector('#version').textContent='Revision '+this.revision;document.querySelector('pre').textContent=JSON.stringify(this.value,null,2)}
+};
+function render(box,value){
+ box.replaceChildren();
+ for(const para of value.paragraphs){
+  const p=el('p');
+  for(const run of para.runs){
+   const a=el(run.href&&valid(run.href)?'a':'span',run.text);
+   if(a.tagName==='A')a.href=valid(run.href);
+   if(run.bold)a.style.fontWeight='bold';if(run.italic)a.style.fontStyle='italic';
+   if(run.sizePt)a.style.fontSize=run.sizePt+'pt';
+   p.append(a)
+  }
+  if(!p.textContent)p.append(el('br'));box.append(p)
+ }
+}
+function read(box,attachments){
+ const paragraphs=[];let current=null;
+ function line(){current={runs:[]};paragraphs.push(current)}
+ function visit(node,style){
+  if(node.nodeType===3){if(!current)line();if(node.data)current.runs.push({text:node.data,...style});return}
+  if(node.nodeType!==1)return;
+  if(node.tagName==='BR'){if(!current)line();if(node.nextSibling)line();return}
+  const block=['P','DIV','LI'].includes(node.tagName);
+  if(block)line();
+  const css=getComputedStyle(node),a=node.closest('a');
+  const fmt={sizePt:Math.round(parseFloat(css.fontSize)*.75)};
+  if(Number(css.fontWeight)>=600)fmt.bold=true;
+  if(css.fontStyle==='italic')fmt.italic=true;
+  if(a&&valid(a.href))fmt.href=valid(a.href);
+  for(const child of node.childNodes)visit(child,fmt);
+  if(block)current=null
+ }
+ for(const child of box.childNodes)visit(child,{sizePt:12});
+ if(!paragraphs.length)line();
+ return {schema:'ctrlzed.richtext',version:1,paragraphs,attachments:attachments.slice()}
+}
+class CtrlZedEditor extends HTMLElement{
+ connectedCallback(){
+ const name=this.dataset.name;
+ this.innerHTML='<div class="row"><h2></h2><output aria-live="polite"></output></div><div class="tools" role="group" aria-label="Formatting"></div><article contenteditable="true" role="textbox" aria-multiline="true"></article><div class="files"></div><div class="notice" role="status"></div><footer><small></small><label><input type="checkbox"> Auto</label></footer>';
+ const q=s=>this.querySelector(s),box=q('article'),tools=q('.tools'),status=q('output'),note=q('.notice'),foot=q('footer'),auto=q('input');
+ q('h2').textContent=name;box.setAttribute('aria-label',name);
+ let rev,dirty=false,files,attachments,range,timer,blocked=false;
+ function button(parent,label,action){const b=el('button',label);b.type='button';b.onclick=action;parent.append(b);return b}
+ const counts=()=>{q('small').textContent=(box.innerText.trim().match(/\S+/g)||[]).length+' words'};
+ function schedule(){clearTimeout(timer);if(auto.checked&&dirty&&!blocked)timer=setTimeout(save,950)}
+ let history=[],cursor=0;
+ function record(){
+  const doc=read(box,[]);
+  const snapshot=JSON.stringify(doc);
+  if(history[cursor]===snapshot)return;
+  history.splice(cursor+1);history.push(snapshot);
+  if(history.length>120)history.shift();
+  cursor=history.length-1
+ }
+ function step(delta){
+  const next=cursor+delta;if(next<0||next>=history.length)return;
+  cursor=next;render(box,JSON.parse(history[cursor]));range=null;box.focus();
+  const r=document.createRange();r.selectNodeContents(box);r.collapse(false);
+  getSelection().removeAllRanges();getSelection().addRange(r);change()
+ }
+ function change(){dirty=true;status.textContent='Unsaved · r'+rev;counts();schedule()}
+ function drawFiles(){
+  const area=q('.files');area.replaceChildren();
+  for(const f of attachments){
+   const row=el('div');area.append(row);
+   button(row,f.name+' · '+Math.ceil(f.sizeBytes/1024)+' KB',()=>download(files.get(f.id),f.name));
+   button(row,'Remove',()=>{attachments=attachments.filter(a=>a.id!==f.id);files.delete(f.id);drawFiles();change()})
+  }
+ }
+ function load(){
+  clearTimeout(timer);const snapshot=host.load();rev=snapshot.revision;attachments=snapshot.value.attachments;files=new Map(host.files);
+  render(box,snapshot.value);history=[];cursor=0;record();range=null;dirty=blocked=false;note.replaceChildren();drawFiles();counts();status.textContent='Saved · r'+rev
+ }
+ function reload(){if(!dirty||confirm('Discard this draft and load the latest saved revision?'))load()}
+ function save(){
+  clearTimeout(timer);if(!dirty)return;
+  const result=host.save(rev,read(box,attachments),files);note.replaceChildren();
+  if(result==='ok'){dirty=blocked=false;rev=host.revision;status.textContent='Saved · r'+rev;return}
+  blocked=true;
+  if(result==='offline'){status.textContent='Unsaved';note.append(el('p','Save failed. Your draft is intact. Turn off the failure simulation and retry.'));button(note,'Retry',save);return}
+  const latest=host.load();status.textContent='Conflict · draft retained';
+  note.append(el('strong','Saved revision '+latest.revision),el('p',latest.value.paragraphs.map(p=>p.runs.map(r=>r.text).join('')).join('\n')+'\nFiles: '+(latest.value.attachments.map(a=>a.name).join(', ')||'none')));
+  button(note,'Reload saved',reload);
+  button(note,'Use reconciled draft',()=>{if(confirm('Replace revision '+latest.revision+' with this draft, including its file list?')){rev=latest.revision;save()}})
+ }
+ auto.onchange=schedule;
+ box.oninput=()=>{record();change()};
+ box.onbeforeinput=e=>{if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();step(e.inputType==='historyUndo'?-1:1)}};
+ box.onpaste=e=>{
+  e.preventDefault();
+  const data=e.clipboardData;
+  const source=data.getData('text/html');
+  if(!source){document.execCommand('insertText',false,data.getData('text/plain'));return}
+  const parsed=new DOMParser().parseFromString(source,'text/html');
+  const clean=el('div');
+  function copy(node,to){
+   if(node.nodeType===3){to.append(elText(node.data));return}
+   if(node.nodeType!==1||['SCRIPT','STYLE','OBJECT','IFRAME','SVG','IMG'].includes(node.tagName))return;
+   const tag=['B','I','STRONG','EM','P','DIV','BR','A'].includes(node.tagName)?node.tagName:'SPAN';
+   const out=el(tag);
+   if(tag==='A'&&valid(node.getAttribute('href')))out.href=valid(node.getAttribute('href'));
+   if(['bold','700','800','900'].includes(node.style.fontWeight))out.style.fontWeight='bold';
+   if(node.style.fontStyle==='italic')out.style.fontStyle='italic';
+   const pt=parseFloat(node.style.fontSize)*(node.style.fontSize.endsWith('px')?.75:1);
+   if(pt>=8&&pt<=32)out.style.fontSize=pt+'pt';
+   for(const child of node.childNodes)copy(child,out);
+   to.append(out)
+  }
+  function elText(text){return document.createTextNode(text)}
+  for(const node of parsed.body.childNodes)copy(node,clean);
+  document.execCommand('insertHTML',false,clean.innerHTML)
+ };box.ondrop=e=>e.preventDefault();
+ box.onclick=e=>{if(e.target.closest('a'))e.preventDefault()};
+ function remember(){const s=getSelection();if(s.rangeCount&&box.contains(s.anchorNode)&&box.contains(s.focusNode))range=s.getRangeAt(0).cloneRange()}
+ box.onkeyup=box.onmouseup=box.onblur=remember;
+ function restore(){box.focus();if(range&&box.contains(range.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(range)}}
+ function cmd(action,value){restore();document.execCommand(action,false,value);remember();counts()}
+ tools.onmousedown=e=>{remember();if(e.target.tagName==='BUTTON')e.preventDefault()};
+ const bold=button(tools,'B',()=>cmd('bold'));bold.title='Bold';bold.setAttribute('aria-label','Bold');bold.style.fontWeight='bold';
+ const italic=button(tools,'I',()=>cmd('italic'));italic.title='Italic';italic.setAttribute('aria-label','Italic');italic.style.fontStyle='italic';
+ const size=el('select');size.setAttribute('aria-label','Point size');sizeMap.slice(1).forEach((n,i)=>size.add(new Option(n+' pt',i+1)));tools.append(size);
+ size.value='3';size.onchange=()=>cmd('fontSize',size.value);
+ document.addEventListener('selectionchange',()=>{
+  if(!box.contains(getSelection().anchorNode))return;remember();
+  for(const b of [bold,italic])b.setAttribute('aria-pressed',document.queryCommandState(b.title.toLowerCase()));
+  const n=getSelection().anchorNode;const px=parseFloat(getComputedStyle(n.nodeType===1?n:n.parentElement).fontSize);
+  if(document.activeElement!==size)size.value=String(sizeMap.indexOf(Math.round(px*.75)))
+ });
+ function link(){restore();if(!getSelection().toString()){alert('Select the words to link first.');return}
+  const url=prompt('Web address. Leave empty to remove a link.','https://');if(url===null)return;
+  if(!url)return cmd('unlink');if(!valid(url))return alert('Enter an HTTP or HTTPS address without login details.');cmd('createLink',valid(url))
+ }
+ button(tools,'Link',link);button(tools,'Undo',()=>step(-1));button(tools,'Redo',()=>step(1));
+ box.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();step(e.shiftKey||e.key.toLowerCase()==='y'?1:-1);return}if((e.ctrlKey||e.metaKey)&&['k','s'].includes(e.key.toLowerCase())){e.preventDefault();e.key.toLowerCase()==='k'?link():save()}};
+ const picker=el('input');picker.type='file';picker.multiple=true;picker.accept='.pdf,.docx,.jpg,.jpeg,.png';picker.hidden=true;tools.append(picker);
+ button(tools,'Attach',()=>picker.click());
+ picker.onchange=()=>{for(const f of picker.files){
+  if(!/\.(pdf|docx|jpe?g|png)$/i.test(f.name)||f.size>10*1024*1024){alert('Use PDF, DOCX, JPEG or PNG up to 10 MB.');continue}
+  const id=crypto.randomUUID();files.set(id,f);attachments.push({id,name:f.name,sizeBytes:f.size,mediaType:f.type});drawFiles();change()
+ }picker.value=''};
+ button(foot,'Reload',reload);button(foot,'Export',()=>download(new Blob([JSON.stringify(read(box,attachments),null,2)],{type:'application/json'}),name+'.json'));
+ button(foot,'Save',save).className='primary';
+ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+ load();
+ }
+}
+customElements.define('ctrlzed-editor',CtrlZedEditor);host.inspect();
+</script></html>

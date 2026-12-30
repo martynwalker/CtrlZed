@@ -1,0 +1,23 @@
+name: CtrlZed Web browser checks
+on:
+  push:
+    branches: [web-prototype, main]
+    paths: ['web/**', '.github/workflows/web-prototype.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install browser test harness
+        run: python -m pip install playwright==1.56.0
+      - name: Test standalone editor in Chrome
+        working-directory: web
+        run: python test.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CtrlZed-Web-Prototype-01
+          path: web/CtrlZed-Web.html
