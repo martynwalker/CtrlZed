@@ -31,9 +31,9 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
 
-## Beta 65 candidate
+## Accepted in Beta 65
 
-[Decorative alphabets, multi-line lettering and gradient artwork](USER-GUIDE.md#beta-65) are in testing.
+[Decorative alphabets, multi-line lettering and gradient artwork](USER-GUIDE.md#beta-65) passed acceptance.
 
 ## Accepted in Beta 64
 
