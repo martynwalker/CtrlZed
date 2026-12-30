@@ -163,6 +163,34 @@ public static class SignatureImages
             embedded66.Freeze();
             item.AddAnnotation(embedded66);
         }
+        // Expand positioned spans into separate labels before outlining.
+        foreach(var parent in elements.Where(e=>e.Name.LocalName=="text" && e.HasElements))
+        {
+            if(parent.Nodes().OfType<XText>().Any(t=>!string.IsNullOrWhiteSpace(t.Value)) ||
+                parent.Elements().Any(t=>t.Name!=parent.Name.Namespace+"tspan" || t.HasElements))
+                throw new InvalidDataException("Use individually positioned tspan lines without mixed text.");
+            var group=new XElement(parent.Name.Namespace+"g");
+            var fonts=new[]{"font-family","font-weight","font-style","font-size","text-anchor"};
+            foreach(var attr in parent.Attributes())
+                if(!fonts.Contains(attr.Name.ToString()) && attr.Name.LocalName is not ("x" or "y"))
+                    group.Add(new XAttribute(attr));
+            double y68=AttributeLength(parent,"y",0);
+            foreach(var span in parent.Elements())
+            {
+                if(span.Attribute("x")==null && parent.Attribute("x")==null ||
+                   span.Attribute("y")==null && span.Attribute("dy")==null)
+                    throw new InvalidDataException("Each tspan needs a line position (y or dy) and an x position on the label or span.");
+                y68=AttributeLength(span,"y",y68)+AttributeLength(span,"dy",0);
+                var child=new XElement(parent.Name.Namespace+"text",span.Attributes(),span.Value);
+                child.Attribute("dy")?.Remove();
+                child.SetAttributeValue("y",Number(y68));
+                foreach(var key in fonts.Append("x"))
+                    if(child.Attribute(key)==null && parent.Attribute(key) is {} value68)child.SetAttributeValue(key,value68.Value);
+                group.Add(child);
+            }
+            parent.ReplaceWith(group);
+        }
+        elements=document.Descendants().ToArray();
         int letters=0;
         foreach(var label in elements.Where(e=>e.Name.LocalName=="text"))
         {
@@ -469,14 +497,22 @@ public static class SignatureImages
             var id=(string?)g.Attribute("id")??"";
             bool linear=g.Name.LocalName=="linearGradient";
             var attrs=linear?"id gradientUnits x1 y1 x2 y2":"id gradientUnits cx cy r fx fy";
+            attrs+=" gradientTransform spreadMethod";
+            bool absolute=(string?)g.Attribute("gradientUnits")=="userSpaceOnUse";
             if(!Regex.IsMatch(id,@"\A[A-Za-z_][A-Za-z0-9_.-]{0,127}\z") ||
                 g.Attributes().Any(a=>!attrs.Split(' ').Contains(a.Name.ToString())) ||
-                ((string?)g.Attribute("gradientUnits")??"objectBoundingBox")!="objectBoundingBox" ||
+                (!absolute && ((string?)g.Attribute("gradientUnits")??"objectBoundingBox")!="objectBoundingBox") ||
                 result.Count>=128)
-                throw new InvalidDataException("Use local bounding-box gradients without transforms.");
+                throw new InvalidDataException("Use a local linear or radial gradient with a unique identifier.");
             double Coord(string name,double fallback)
             {
-                if(g.Attribute(name) is not { } a)return fallback;
+                if(g.Attribute(name) is not { } a)
+                {
+                    if(absolute && name is "x2" or "cx" or "cy" or "r")
+                        throw new InvalidDataException("Specify numeric gradient coordinates in user space.");
+                    return fallback;
+                }
+                if(absolute && a.Value.Contains('%'))throw new InvalidDataException("Use numeric user-space gradient coordinates.");
                 var v=a.Value.Trim();
                 return v.EndsWith('%')?Scalar(v[..^1])/100:Scalar(v);
             }
@@ -489,6 +525,20 @@ public static class SignatureImages
                 if(radius<=0)throw new InvalidDataException("Invalid gradient radius.");
                 paint=new RadialGradientBrush{Center=new Point(x,y),GradientOrigin=new Point(Coord("fx",x),Coord("fy",y)),
                     RadiusX=radius,RadiusY=radius};
+            }
+            paint.MappingMode=absolute?BrushMappingMode.Absolute:BrushMappingMode.RelativeToBoundingBox;
+            paint.SpreadMethod=(string?)g.Attribute("spreadMethod") switch
+            {
+                null or "pad"=>GradientSpreadMethod.Pad,
+                "repeat"=>GradientSpreadMethod.Repeat,
+                "reflect"=>GradientSpreadMethod.Reflect,
+                _=>throw new InvalidDataException("Unsupported SVG gradient spread method.")
+            };
+            if(g.Attribute("gradientTransform") is {} gt)
+            {
+                var transform68=new MatrixTransform(ParseTransform(gt.Value));
+                if(absolute)paint.Transform=transform68;
+                else paint.RelativeTransform=transform68;
             }
             var clean=new XElement(ns+g.Name.LocalName,g.Attributes());
             double last=0;

@@ -24,7 +24,8 @@ internal static partial class WordReview
                 var props=r.Element(w+"rPr");
                 bool Has(string tag)=>props?.Element(w+tag) is {} flag &&
                     (string?)flag.Attribute(w+"val")!="none" && On((string?)flag.Attribute(w+"val"));
-                mask.Append((char)('0'+(Has("b")?1:0)+(Has("i")?2:0)+(Has("u")?4:0)),RunText(r).Length);
+                mask.Append((char)('0'+(Has("b")?1:0)+(Has("i")?2:0)+(Has("u")?4:0)+(Has("strike")||Has("dstrike")?8:0)+
+                    ((string?)props?.Element(w+"vertAlign")?.Attribute(w+"val") switch {"superscript"=>16,"subscript"=>32,_=>0})),RunText(r).Length);
             }
         }
         return CommentStyle67.Pack(mask.ToString());
@@ -124,7 +125,9 @@ internal static partial class WordReview
                     var style=new XElement(w+"rPr");
                     if((bits&1)!=0)style.Add(new XElement(w+"b"));
                     if((bits&2)!=0)style.Add(new XElement(w+"i"));
+                    if((bits&8)!=0)style.Add(new XElement(w+"strike"));
                     if((bits&4)!=0)style.Add(new XElement(w+"u",new XAttribute(w+"val","single")));
+                    if((bits&48)!=0)style.Add(new XElement(w+"vertAlign",new XAttribute(w+"val",(bits&16)!=0?"superscript":"subscript")));
                     para67.Add(new XElement(w+"r",bits==0?null:style,Tokens(part)));
                 }
                 note.Add(para67);offset67+=line.Length+1;

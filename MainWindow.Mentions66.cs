@@ -48,6 +48,9 @@ public partial class MainWindow
                 if((bits&1)!=0)safe="<strong>"+safe+"</strong>";
                 if((bits&2)!=0)safe="<em>"+safe+"</em>";
                 if((bits&4)!=0)safe="<u>"+safe+"</u>";
+                if((bits&8)!=0)safe="<s>"+safe+"</s>";
+                if((bits&16)!=0)safe="<sup>"+safe+"</sup>";
+                if((bits&32)!=0)safe="<sub>"+safe+"</sub>";
                 html.Append(safe);
             }
             html.Append("</p></article>");

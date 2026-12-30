@@ -1,6 +1,6 @@
 # Coming Soon
 
-Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 67, 30 December 2026.
+Part of the [CtrlZed User Guide](USER-GUIDE.md). Reviewed against the current code for Beta 68, 30 December 2026.
 
 This page records remaining work. It is not a release schedule. The [release record and queue](NEXT-RELEASE.md) gives the fuller development and acceptance history; the User Guide explains what can be used now.
 
@@ -31,6 +31,10 @@ Ordinary spelling, local grammar/style review, contextual thesaurus and rhyme as
 
 [Fit View to Margins and the permanent Actions menu](EDITING.md#fit-view-to-margins) passed Windows acceptance.
 
+## Beta 68 candidate
+
+[Illustrated sheets, SVG and review formatting](USER-GUIDE.md#beta-68) are in testing.
+
 ## Accepted in Beta 67
 
 [Formatted comments, replies and printable reports](REVIEW.md#formatted-comments-and-reports) passed acceptance.
@@ -55,13 +59,13 @@ The reported floating-picture display behaviour in Page Editing remains a separa
 
 ## Broader fonts and generated fonts
 
-The installed Font Finder and supported static Google Fonts workflow are available. Remaining ideas include broader online catalogues, variable-font support beyond the present supported selection, and experimental AI-generated fonts or illustrated alphabets, such as animal-shaped capitals.
+The installed Font Finder and supported static Google Fonts workflow are available. Remaining ideas include broader online catalogues, variable-font support beyond the present supported selection, and experimental AI-generated fonts or animal-shaped glyphs beyond the illustrated badges.
 
 Natural-language font requests no longer belong to an entirely unimplemented Font Finder proposal. Their usefulness now depends on the supplied installed catalogue or supported online source and the distinction between local search and an explicitly requested AI ranking.
 
 ## Further SVG artwork support
 
-Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for multi-line or styled-span text, transformed or user-space gradients, filters/effects and other embedded formats. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
+Supported outlined vector signatures and raster-to-vector tracing are available. Richer SVG artwork still needs work for flowing or nested text spans, percentage-based user-space gradients, filters/effects and other embedded formats. These unsupported elements must currently be converted into supported outlined artwork before import; a successful simple signature does not imply support for every SVG document.
 
 ## Password-manager integration
 

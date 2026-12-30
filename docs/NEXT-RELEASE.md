@@ -1,4 +1,4 @@
-# CtrlZed — Beta 67 release record and queue
+# CtrlZed — Beta 68 release record and queue
 
 Updated 30 December 2026.
 
@@ -384,3 +384,7 @@ Test searching replies by mention after reopening a DOCX. Check print preview ac
 ## Beta 67 accepted
 
 Check mixed emphasis on a reply after CZD and DOCX exchange. Filter by mention and print the resulting HTML report.
+
+## Beta 68 candidate
+
+Check a custom alphabet sheet with repeated initials, a transformed SVG gradient and a formatted reply after DOCX exchange.

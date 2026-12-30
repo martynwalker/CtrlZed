@@ -187,7 +187,7 @@ public partial class MainWindow
         }
 
         const string evenOdd="<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path fill='#000000' fill-rule='evenodd' d='M0 0H40V40H0Z M10 10H30V30H10Z'/></svg>";
-        for(int design=0;design<3;design++)
+        for(int design=0;design<6;design++)
         {
             var sheet=Alphabet65(new FontFamily("Arial"),design,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
             if(sheet.Elements().Count()!=36 || SignatureImages.FromSvg(sheet.ToString()).Vector==null)
@@ -210,6 +210,10 @@ public partial class MainWindow
             var embedded66=SignatureImages.FromSvg($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><image width='100' height='100' href='data:image/{pair66.Item1};base64,{Convert.ToBase64String(pair66.Item2)}'/></svg>");
             if(SignatureImages.FromSvg(embedded66.Svg!).Vector==null)throw new Exception("Embedded image lost");
         }
+        var span68=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'><text font-size='15' x='5'><tspan y='20'>First</tspan><tspan dy='25' font-weight='bold' fill='red'>Second</tspan></text></svg>");
+        if(XElement.Parse(span68.Svg!).Descendants().Count(x=>x.Name.LocalName=="path")!=2)throw new Exception("Missing SVG line");
+        var gradient68=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' gradientTransform='rotate(15)' spreadMethod='reflect' x2='30'><stop offset='0' stop-color='red'/><stop offset='1' stop-color='blue'/></linearGradient></defs><rect width='90' height='90' fill='url(#g)'/></svg>");
+        if(!SignatureImages.FromSvg(gradient68.Svg!).Svg!.Contains("reflect"))throw new Exception("Gradient spread lost");
         var label=SignatureImages.FromSvg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'><text x='100' y='35' font-size='24' font-family='Arial' text-anchor='middle' font-weight='bold'>Beta 64</text></svg>");
         if(label.Svg==null || !label.Svg.Contains("path") || label.Svg.Contains("<text"))
             throw new Exception("SVG label was not outlined");

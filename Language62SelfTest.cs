@@ -36,12 +36,12 @@ public partial class MainWindow
         });
         Test("Comment runs, local mentions and safe report rendering",()=>{
             var para=new Paragraph();
-            CommentStyle67.Populate(para.Inlines,"@Jo <&","123047");
+            CommentStyle67.Populate(para.Inlines,"@Jo <&","18@P47");
             var saved=CommentStyle67.Read(new FlowDocument(para));
-            if(saved.Text!="@Jo <&" || saved.Mask!="123047")throw new Exception("Formatting lost");
+            if(saved.Text!="@Jo <&" || saved.Mask!="18@P47")throw new Exception("Formatting lost");
             var note=new ReviewEntry(ReviewKind.Comment,0,2,saved.Text,"<Pat>",DateTime.MinValue){NoteStyle=saved.Mask};
             var html=Report67(new[]{new Note66(note,null,note.Author,note.Text,Tags66(note.Text))});
-            if(!html.Contains("&lt;Pat&gt;")||!html.Contains("<strong>@</strong>")||!html.Contains("&amp;")||html.Contains("<Pat>"))
+            if(!html.Contains("<sub>")||!html.Contains("<sup>")||!html.Contains("<s>")||!html.Contains("&lt;Pat&gt;")||!html.Contains("<strong>@</strong>")||!html.Contains("&amp;")||html.Contains("<Pat>"))
                 throw new Exception("Report formatting or escaping");
         });
         Test("View fitting and built-in Actions",()=>{

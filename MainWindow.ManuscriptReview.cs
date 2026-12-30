@@ -126,10 +126,28 @@ public partial class MainWindow
         };
         bar.Children.Add(names);bar.Children.Add(insert);
         DockPanel.SetDock(bar,Dock.Top);panel.Children.Add(bar);
-        var tools=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,6)};
+        var tools=new WrapPanel{Margin=new Thickness(0,0,0,6)};
         void Tool(string label,ICommand command)=>tools.Children.Add(new Button{Content=label,Command=command,CommandTarget=box,Focusable=false,Padding=new Thickness(9,3,9,3)});
         Tool("Bold",EditingCommands.ToggleBold);Tool("Italic",EditingCommands.ToggleItalic);
         Tool("Underline",EditingCommands.ToggleUnderline);
+        void Apply68(string caption,Action apply)
+        {
+            var button=new Button{Content=caption,Focusable=false,Padding=new Thickness(8,3,8,3)};
+            button.Click+=(_,_)=>{if(!box.Selection.IsEmpty)apply();box.Focus();};
+            tools.Children.Add(button);
+        }
+        Apply68("Strike",()=>{
+            var selection=box.Selection;
+            var decorations=(selection.GetPropertyValue(Inline.TextDecorationsProperty) as TextDecorationCollection)?.Clone()??new TextDecorationCollection();
+            var strike=decorations.FirstOrDefault(t=>t.Location==TextDecorationLocation.Strikethrough);
+            if(strike==null)decorations.Add(TextDecorations.Strikethrough[0]);else decorations.Remove(strike);
+            selection.ApplyPropertyValue(Inline.TextDecorationsProperty,decorations);
+        });
+        void Script68(BaselineAlignment mode)=>box.Selection.ApplyPropertyValue(Inline.BaselineAlignmentProperty,
+            Equals(box.Selection.GetPropertyValue(Inline.BaselineAlignmentProperty),mode)?BaselineAlignment.Baseline:mode);
+        Apply68("x²",()=>Script68(BaselineAlignment.Superscript));
+        Apply68("x₂",()=>Script68(BaselineAlignment.Subscript));
+        Apply68("Clear styles",()=>box.Selection.ClearAllProperties());
         Tool("Undo",ApplicationCommands.Undo);Tool("Redo",ApplicationCommands.Redo);
         DockPanel.SetDock(tools,Dock.Top);panel.Children.Add(tools);panel.Children.Add(box);w.Content=panel;
         w.Loaded+=(_,_)=>{box.Focus();box.CaretPosition=doc.ContentEnd;};
